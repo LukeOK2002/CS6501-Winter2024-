@@ -72,6 +72,8 @@ def chart(cv, t):
     for v in range(0, YMAX + 1, 5):
         y = yv(v)
         w = (CX1 - CX0) * ease(prog(t, .6 + v * .01, 1.3 + v * .01))
+        if w < 2:
+            continue
         if v == 0:
             cv.drawLine(CX0, y, CX0 + w, y, paint((70, 68, 66), stroke=2.5))
         else:
@@ -85,7 +87,7 @@ def chart(cv, t):
     for i, (yr, v) in enumerate(DATA):
         cx = CX0 + slot * (i + .5)
         k = prog(t, 1.4 + i * .42, 2.25 + i * .42)
-        g = eback(k, 1.2) if k < 1 else 1
+        g = ease(k)                      # no overshoot: the bar never shows a value it doesn't have
         h = v * g
         last = i == n - 1
         if k > 0:
@@ -94,7 +96,7 @@ def chart(cv, t):
             shaded(cv, p, c, OR_D if last else (44, 43, 48), dx=-7, dy=0)
             # value label (ink, counts up)
             va = eout(prog(t, 1.6 + i * .42, 2.2 + i * .42))
-            text(cv, f'{v * eout(k):.1f}M', cx, yv(h) - 30, font('bold' if last else 'semi', 30 if last else 27),
+            text(cv, f'{h:.1f}M', cx, yv(h) - 30, font('bold' if last else 'semi', 30 if last else 27),
                  hexc(INK), int(255 * va))
         text(cv, str(yr), cx, CY1 + 36, font('semi' if last else 'med', 26), hexc(INK if last else MUTED),
              int(255 * ga))

@@ -217,8 +217,14 @@ def poor_man(cv, t, slump, drain):
     # pocket turned out once he is empty
     if drain > .8:
         k = eback(prog(drain, .8, 1))
-        p = U((.55, -1.18))
-        cv.drawPath(rrp(p[0] - 14 * k, p[1], p[0] + 14 * k, p[1] + 30 * k, 8 * k), paint((233, 233, 233)))
+        px_, py_ = U((-.62, -1.2))
+        pk = skia.Path()
+        pk.moveTo(px_ - 16, py_)
+        pk.lineTo(px_ + 16, py_)
+        pk.cubicTo(px_ + 18 * k, py_ + 34 * k, px_ - 4, py_ + 46 * k, px_ - 14 * k, py_ + 36 * k)
+        pk.close()
+        shaded(cv, pk, (236, 236, 236), (200, 200, 200), dx=3, dy=-3)
+        cv.drawPath(pk, paint((150, 150, 150), stroke=2))
     return hp
 
 
@@ -293,7 +299,7 @@ def scene(cv, t):
     for i, k in coins:
         sx, sy = wallet[0], wallet[1] - 30
         ex, ey = BAG[0], BAG[1] - 70
-        cx, cy = (sx + ex) / 2 + 40, 700 - 30 * (i % 3)
+        cx, cy = (sx + ex) / 2 + 30, 470 - 25 * (i % 3)
         e = ease(k)
         x = (1 - e) ** 2 * sx + 2 * (1 - e) * e * cx + e * e * ex
         y = (1 - e) ** 2 * sy + 2 * (1 - e) * e * cy + e * e * ey
