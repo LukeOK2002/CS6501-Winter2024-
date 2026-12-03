@@ -94,39 +94,90 @@ def mustache(cv, x, y, r, wig=0.0):
     shaded(cv, p, (150, 146, 142), (118, 114, 110), dx=0, dy=-.03 * r)
 
 
+COAT, COAT_D, SATIN = (46, 48, 66), (30, 31, 44), (20, 20, 28)
+
+
+def cuff(cv, elbow, hand_p, r):
+    """White shirt cuff just above the wrist of a coat sleeve."""
+    dx, dy = hand_p[0] - elbow[0], hand_p[1] - elbow[1]
+    d = math.hypot(dx, dy) or 1
+    ux, uy = dx / d, dy / d
+    a = (hand_p[0] - ux * .34 * r, hand_p[1] - uy * .34 * r)
+    b = (hand_p[0] - ux * .16 * r, hand_p[1] - uy * .16 * r)
+    cv.drawPath(poly([a, b], False), paint((246, 246, 244), stroke=.36 * r))
+
+
 def rich_man(cv, t, laugh, phone_k):
     x, r = RX, RR
     bob = math.sin(t * 13) * 5 * laugh
     hy = FLOOR - 3.75 * r + bob
+
+    def Q(dx, dy):
+        return x + dx * r, hy + dy * r
+
+    # tails of the coat hang behind the legs
+    tails = poly([Q(-1.16, 2.55), Q(-1.02, 3.45), Q(-.6, 3.3), Q(0, 2.9), Q(.6, 3.3), Q(1.02, 3.45), Q(1.16, 2.55)])
+    cv.drawPath(tails, paint(COAT_D))
     # legs + shoes
     for s in (-1, 1):
-        shaded(cv, rrp(x + s * .42 * r - .24 * r, FLOOR - 1.1 * r, x + s * .42 * r + .24 * r, FLOOR - .1 * r, .12 * r), (40, 40, 40),
+        shaded(cv, rrp(x + s * .42 * r - .24 * r, FLOOR - 1.1 * r, x + s * .42 * r + .24 * r, FLOOR - .1 * r, .12 * r), (40, 40, 44),
                dx=-.06 * r, dy=0)
         sh = op(x + s * .48 * r - .36 * r, FLOOR - .26 * r, x + s * .48 * r + .36 * r, FLOOR + .03 * r)
         shaded(cv, sh, (22, 22, 22), dx=-.05 * r, dy=-.06 * r)
         cv.drawOval(R(x + s * .48 * r - .2 * r, FLOOR - .22 * r, x + s * .48 * r, FLOOR - .14 * r), paint('#ffffff', 70))
-    # tail coat behind the belly
-    coat = rrp(x - 1.45 * r, hy + .55 * r, x + 1.45 * r, FLOOR - .75 * r, 1.0 * r)
-    shaded(cv, coat, (30, 30, 30), (14, 14, 14), dx=-.14 * r, dy=-.06 * r)
+    # coat body: shoulders, then out around the belly, in to the waist
+    body = skia.Path()
+    body.moveTo(*Q(-.5, .74))
+    body.quadTo(*Q(-.92, .76), *Q(-1.18, .95))
+    body.cubicTo(*Q(-1.48, 1.12), *Q(-1.62, 1.5), *Q(-1.58, 1.9))
+    body.cubicTo(*Q(-1.55, 2.4), *Q(-1.42, 2.8), *Q(-1.12, 2.95))
+    body.lineTo(*Q(1.12, 2.95))
+    body.cubicTo(*Q(1.42, 2.8), *Q(1.55, 2.4), *Q(1.58, 1.9))
+    body.cubicTo(*Q(1.62, 1.5), *Q(1.48, 1.12), *Q(1.18, .95))
+    body.quadTo(*Q(.92, .76), *Q(.5, .74))
+    body.close()
+    shaded(cv, body, COAT, COAT_D, dx=-.14 * r, dy=-.06 * r)
     # waistcoat belly
-    bel = op(x - 1.15 * r, hy + .7 * r + bob * .3, x + 1.15 * r, FLOOR - .82 * r)
+    bel = op(x - 1.12 * r, hy + .72 * r + bob * .3, x + 1.12 * r, FLOOR - .84 * r)
     shaded(cv, bel, (136, 36, 52), (100, 24, 38), dx=-.12 * r, dy=-.12 * r)
     # shirt front + buttons
     cv.save()
     cv.clipPath(bel, skia.ClipOp.kIntersect, True)
-    cv.drawPath(poly([(x - .34 * r, hy + .7 * r), (x + .34 * r, hy + .7 * r), (x, hy + 1.65 * r)]), paint((246, 246, 246)))
+    cv.drawPath(poly([Q(-.34, .7), Q(.34, .7), Q(0, 1.65)]), paint((246, 246, 246)))
     cv.restore()
     for k in range(4):
         cv.drawCircle(x, hy + 1.85 * r + k * .3 * r, .06 * r, paint((57, 57, 57)))
     # watch chain
     ch = skia.Path()
     ch.moveTo(x, hy + 2.0 * r)
-    ch.quadTo(x + .5 * r, hy + 2.45 * r, x + .9 * r, hy + 1.95 * r)
+    ch.quadTo(x + .5 * r, hy + 2.45 * r, x + .85 * r, hy + 1.95 * r)
     cv.drawPath(ch, paint((222, 180, 84), stroke=.045 * r))
-    # coat lapels
+    # open coat fronts curve away over the sides of the belly
     for s in (-1, 1):
-        cv.drawPath(poly([(x + s * .3 * r, hy + .72 * r), (x + s * .95 * r, hy + .85 * r), (x + s * .7 * r, hy + 1.7 * r)]),
-                    paint((22, 22, 22)))
+        pn = skia.Path()
+        pn.moveTo(*Q(s * .62, 1.5))
+        pn.cubicTo(*Q(s * .98, 1.85), *Q(s * 1.04, 2.45), *Q(s * .9, 2.95))
+        pn.lineTo(*Q(s * 1.12, 2.95))
+        pn.cubicTo(*Q(s * 1.42, 2.8), *Q(s * 1.55, 2.4), *Q(s * 1.58, 1.9))
+        pn.cubicTo(*Q(s * 1.62, 1.5), *Q(s * 1.48, 1.12), *Q(s * 1.18, .95))
+        pn.close()
+        shaded(cv, pn, COAT, COAT_D, dx=-.1 * r * s, dy=-.04 * r)
+        edge = skia.Path()
+        edge.moveTo(*Q(s * .62, 1.5))
+        edge.cubicTo(*Q(s * .98, 1.85), *Q(s * 1.04, 2.45), *Q(s * .9, 2.95))
+        cv.drawPath(edge, paint(COAT_D, stroke=.05 * r))
+        # two coat buttons on each front
+        for by_ in (2.2, 2.55):
+            bx_ = 1.07 if by_ < 2.4 else 1.05
+            cv.drawCircle(*Q(s * bx_, by_), .055 * r, paint((70, 72, 92)))
+        # satin peaked lapels
+        lp = poly([Q(s * .3, .72), Q(s * .9, .82), Q(s * 1.12, .98), Q(s * .98, 1.08), Q(s * 1.02, 1.16),
+                   Q(s * .64, 1.6), Q(s * .34, .98)])
+        cv.drawPath(lp, paint(SATIN))
+        cv.drawPath(poly([Q(s * 1.0, 1.2), Q(s * .66, 1.56)], False), paint('#ffffff', 45, stroke=.04 * r))
+    # white pocket square on the breast
+    cv.drawPath(poly([Q(-1.3, 1.36), Q(-1.06, 1.33), Q(-1.12, 1.2), Q(-1.2, 1.26)]), paint((246, 246, 244)))
+    cv.drawPath(poly([Q(-1.34, 1.36), Q(-1.03, 1.33)], False), paint(COAT_D, stroke=.04 * r))
     # head (double chin first)
     cv.drawOval(R(x - .62 * r, hy + .55 * r, x + .62 * r, hy + 1.05 * r), paint(dark(RICH['skin'], .12)))
     f = dict(eyes='happy' if laugh > .4 else 'open', squint=.35, mouth=1, mopen=.75 * laugh,
@@ -147,13 +198,18 @@ def rich_man(cv, t, laugh, phone_k):
     bt.addPath(poly([(bx, by), (bx + .24 * r, by - .12 * r), (bx + .24 * r, by + .12 * r)]))
     cv.drawPath(bt, paint(INK))
     top_hat(cv, x - .05 * r, hy, r, tilt=-8 + 3 * math.sin(t * 13) * laugh)
-    # arms: left holds the bag, right holds the phone out
-    U = U_(x, FLOOR, r)
+    # arms in coat sleeves: left grips the money bag, right holds the phone out
     sl = (x - 1.25 * r, hy + 1.2 * r)
-    kz._arm(cv, [sl, (x - 1.6 * r, hy + 2.0 * r), (BAG[0] + 10, BAG[1] - 70)], (30, 30, 30), .4 * r)
+    el_l = (x - 1.6 * r, hy + 2.0 * r)
+    hd_l = (BAG[0] + 12, BAG[1] - 66)
+    kz._arm(cv, [sl, el_l, hd_l], COAT, .4 * r)
+    cuff(cv, el_l, hd_l, r)
+    hand(cv, hd_l[0], hd_l[1], .2 * r, RICH['skin'])
     sr = (x + 1.2 * r, hy + 1.2 * r)
     ph = lerp2((x + 1.5 * r, hy + 2.4 * r), (x + 2.1 * r, hy + 1.1 * r), phone_k)
-    kz._arm(cv, [sr, lerp2((x + 1.6 * r, hy + 2.0 * r), (x + 1.75 * r, hy + 1.85 * r), phone_k), ph], (30, 30, 30), .4 * r)
+    el_r = lerp2((x + 1.6 * r, hy + 2.0 * r), (x + 1.75 * r, hy + 1.85 * r), phone_k)
+    kz._arm(cv, [sr, el_r, ph], COAT, .4 * r)
+    cuff(cv, el_r, ph, r)
     return ph
 
 
@@ -183,16 +239,17 @@ def poor_man(cv, t, slump, drain):
         d = .62 + (i * 0.37 % 1) * .28
         cv.drawCircle(hc[0] + math.cos(a) * d * r, hc[1] + .12 * r + math.sin(a) * d * r * .75, .022 * r, paint((96, 76, 62), 200))
     cv.restore()
-    # torn hoodie hem, patches
+    # frayed hem along the bottom of his top (the top ends at the waistband, y = -1.32)
     hem = skia.Path()
-    hem.moveTo(*U((-.76, -1.05)))
-    for k in range(9):
-        xx = -.76 + (k + .5) * 1.52 / 9
-        hem.lineTo(*U((xx, -1.05 + (.14 if k % 2 == 0 else 0))))
-    hem.lineTo(*U((.76, -1.05)))
+    hem.moveTo(*U((-.68, -1.36)))
+    n = 8
+    for k in range(n):
+        x0_, x1_ = -.68 + k * 1.36 / n, -.68 + (k + 1) * 1.36 / n
+        hem.lineTo(*U(((x0_ + x1_) / 2, -1.36 + (.17 if k % 2 == 0 else .1))))
+        hem.lineTo(*U((x1_, -1.36)))
     hem.close()
-    cv.drawPath(hem, paint(POOR['top']))
-    for (px, py, w, h, c) in [(-.5, -2.25, .32, .3, (176, 146, 104)), (.18, -1.6, .36, .28, (92, 108, 136))]:
+    cv.drawPath(hem, paint(dark(POOR['top'], .08)))
+    for (px, py, w, h, c) in [(-.5, -2.25, .32, .3, (176, 146, 104)), (.16, -1.78, .36, .28, (92, 108, 136))]:
         cv.save()
         cv.rotate(tilt * .5, *U((0, -1.0)))
         rct = R(*U((px, py)), *U((px + w, py + h)))
@@ -214,17 +271,6 @@ def poor_man(cv, t, slump, drain):
     cv.drawRect(R(wx - 34, wy - 30, wx + 34, wy - 18), paint((80, 54, 36)))
     cv.restore()
     hand(cv, wx + 10, wy + 10, .18 * r, POOR['skin'])
-    # pocket turned out once he is empty
-    if drain > .8:
-        k = eback(prog(drain, .8, 1))
-        px_, py_ = U((-.62, -1.2))
-        pk = skia.Path()
-        pk.moveTo(px_ - 16, py_)
-        pk.lineTo(px_ + 16, py_)
-        pk.cubicTo(px_ + 18 * k, py_ + 34 * k, px_ - 4, py_ + 46 * k, px_ - 14 * k, py_ + 36 * k)
-        pk.close()
-        shaded(cv, pk, (236, 236, 236), (200, 200, 200), dx=3, dy=-3)
-        cv.drawPath(pk, paint((150, 150, 150), stroke=2))
     return hp
 
 

@@ -6,8 +6,8 @@ from mono import *
 DUR = 12.5
 HL = ['Netherlands', 'Germany', 'Denmark', 'Norway', 'Sweden', 'Switzerland', 'Austria']
 T_MAP = 4.4                       # flag starts shrinking into a badge
-T_ARC = 5.5
-T_LIGHT = 6.5
+T_ARC = 5.6                       # lines start emanating from the flag badge
+ARC_STAGGER, ARC_DUR = .16, .85
 
 # ---------------------------------------------------------------- map data (LAEA, centred 10E 52N)
 DATA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'europe.json')))
@@ -62,6 +62,31 @@ LABELS = {
 
 BADGE = (175, 1005, 128, 68)      # centre x, centre y, w, h  (Atlantic, west of France)
 NL = P(5.0, 52.2)
+ORIGIN = (BADGE[0] + BADGE[2] / 2 + 4, BADGE[1])
+
+
+def _dest(n):
+    x, y = P(*LABELS[n][0])
+    return x, y - 9
+
+
+# nearest countries are reached first
+ORDER = sorted(HL, key=lambda n: math.dist(ORIGIN, _dest(n)))
+LAND_T = {n: T_ARC + i * ARC_STAGGER + ARC_DUR for i, n in enumerate(ORDER)}
+T_GONE = max(LAND_T.values()) + .2   # flag badge disappears once every line has been drawn
+T_LEG = T_GONE + .9
+
+
+def arc_path(n):
+    sx, sy = ORIGIN
+    ex, ey = _dest(n)
+    dx, dy = ex - sx, ey - sy
+    L = math.hypot(dx, dy)
+    cx, cy = (sx + ex) / 2 + dy / L * .3 * L, (sy + ey) / 2 - dx / L * .3 * L
+    p = skia.Path()
+    p.moveTo(sx, sy)
+    p.quadTo(cx, cy, ex, ey)
+    return p
 
 
 # ---------------------------------------------------------------- flag texture (flat, rendered once at 2x)
@@ -78,9 +103,9 @@ def _make_flag():
     sh = FH / 13
     for k in range(13):
         if k % 2 == 0:
-            c.drawRect(R(0, k * sh, FW, (k + 1) * sh + .5), paint((30, 29, 32)))
+            c.drawRect(R(0, k * sh, FW, (k + 1) * sh + .5), paint((184, 36, 52)))
     cw, ch = FW * .4, sh * 7
-    c.drawRect(R(0, 0, cw, ch), paint((66, 66, 74)))
+    c.drawRect(R(0, 0, cw, ch), paint((52, 56, 112)))
     for r in range(9):
         n = 6 if r % 2 == 0 else 5
         for j in range(n):
@@ -269,6 +294,15 @@ def flag_draw(cv, t, k):
         pad = amp + 30
         supersampled(cv, (min(x0, POLE_X) - 24, y0 - pad, x0 + w + 20, y0 + h + pad * 1.2), fn)
     else:
+        g = prog(t, T_GONE, T_GONE + .55)
+        if g >= 1:
+            return
+        sc = (1 + .12 * math.sin(math.pi * prog(g, 0, .35))) * (1 - ease(prog(g, .3, 1)))
+        cv.save()
+        cv.translate(bx, by)
+        cv.scale(sc, sc)
+        cv.translate(-bx, -by)
+        cv.saveLayerAlpha(None, int(255 * (1 - prog(g, .5, 1))))
         card = rrp(x0 - 7, y0 - 7, x0 + w + 7, y0 + h + 7, 10)
         drop_shadow(cv, card, 6, 10, 45)
         cv.drawPath(card, paint('#ffffff'))
@@ -276,17 +310,20 @@ def flag_draw(cv, t, k):
         cv.clipPath(rrp(x0, y0, x0 + w, y0 + h, 5), skia.ClipOp.kIntersect, True)
         cv.drawImageRect(FLAG, R(x0, y0, x0 + w, y0 + h), SAMP)
         cv.restore()
+        cv.restore()
+        cv.restore()
+        # a soft puff where it was
+        if g > .3:
+            pk = prog(g, .3, 1)
+            cv.drawCircle(bx, by, 30 + 60 * eout(pk), paint((150, 146, 142), int(120 * (1 - pk)), stroke=3))
 
 
 def map_layer(cv, t):
     a = eout(prog(t, T_MAP + .3, T_MAP + 1.2))
     if a <= 0:
         return
-    z = 1.08 - .08 * ease(prog(t, T_MAP + .2, T_MAP + 1.6))
     cv.save()
-    cv.translate(540, 870)
-    cv.scale(z, z)
-    cv.translate(-540, -870)
+    map_zoom(cv, t)
     cv.saveLayerAlpha(None, int(255 * a))
     # graticule
     for lat in range(35, 75, 10):
@@ -306,7 +343,7 @@ def map_layer(cv, t):
     cv.restore()
     # highlighted countries lift and turn orange one after another
     for i, n in enumerate(HL):
-        k = prog(t, T_LIGHT + i * .28, T_LIGHT + i * .28 + .55)
+        k = prog(t, LAND_T[n], LAND_T[n] + .55)
         if k <= 0:
             continue
         e = eback(k, 2.2)
@@ -328,7 +365,7 @@ def map_layer(cv, t):
 def labels(cv, t):
     z = 1.0
     for i, n in enumerate(HL):
-        k = eout(prog(t, T_LIGHT + .35 + i * .28, T_LIGHT + .85 + i * .28))
+        k = eout(prog(t, LAND_T[n] + .3, LAND_T[n] + .8))
         if k <= 0:
             continue
         (lon, lat), (dx, dy) = LABELS[n]
@@ -353,35 +390,48 @@ def labels(cv, t):
         cv.restore()
 
 
-def arc(cv, t):
-    k = prog(t, T_ARC, T_ARC + 1.0)
-    fade = 1 - prog(t, T_LIGHT + .25, T_LIGHT + .8)
-    if k <= 0 or fade <= 0:
+def map_zoom(cv, t):
+    z = 1.08 - .08 * ease(prog(t, T_MAP + .2, T_MAP + 1.6))
+    cv.translate(540, 870)
+    cv.scale(z, z)
+    cv.translate(-540, -870)
+
+
+def arcs(cv, t):
+    """The habit of splitting the bill spreading out from the American flag to each country."""
+    if t < T_ARC:
         return
-    cv.saveLayerAlpha(None, int(255 * fade))
-    bx, by, bw, bh = BADGE
-    sx, sy = bx + bw / 2 + 10, by - 10
-    ex, ey = NL
-    p = skia.Path()
-    p.moveTo(sx, sy)
-    p.quadTo((sx + ex) / 2 - 40, min(sy, ey) - 230, ex, ey)
-    m = skia.PathMeasure(p, False)
-    L = m.getLength()
-    seg = skia.Path()
-    m.getSegment(0, L * ease(k), seg, True)
-    pt = paint(OR, stroke=5)
-    pt.setPathEffect(skia.DashPathEffect.Make([14, 12], -t * 40))
-    cv.drawPath(seg, pt)
-    pos, tan = m.getPosTan(L * ease(k))
-    cv.drawCircle(pos.x(), pos.y(), 9, paint(OR))
-    land = prog(t, T_ARC + 1.0, T_ARC + 1.7)
-    if land > 0:
-        cv.drawCircle(ex, ey, 10 + 50 * eout(land), paint(OR, int(220 * (1 - land)), stroke=4))
+    cv.save()
+    map_zoom(cv, t)
+    for i, n in enumerate(ORDER):
+        t0 = T_ARC + i * ARC_STAGGER
+        k = prog(t, t0, t0 + ARC_DUR)
+        if k <= 0:
+            continue
+        # once the flag has gone, each line drains into its country
+        r = ease(prog(t, T_GONE + .05 * i, T_GONE + .55 + .05 * i))
+        if r >= 1:
+            continue
+        p = arc_path(n)
+        m = skia.PathMeasure(p, False)
+        L = m.getLength()
+        seg = skia.Path()
+        m.getSegment(L * r, L * ease(k), seg, True)
+        pt = paint(OR, stroke=4.5)
+        pt.setPathEffect(skia.DashPathEffect.Make([13, 10], -t * 40))
+        cv.drawPath(seg, pt)
+        if k < 1:
+            pos, _ = m.getPosTan(L * ease(k))
+            coin(cv, pos.x(), pos.y(), 1.0, 255, r=15)
+        land = prog(t, LAND_T[n], LAND_T[n] + .6)
+        if 0 < land < 1:
+            ex, ey = _dest(n)
+            cv.drawCircle(ex, ey, 10 + 44 * eout(land), paint(OR, int(220 * (1 - land)), stroke=4))
     cv.restore()
 
 
 def legend(cv, t):
-    k = eout(prog(t, T_LIGHT + 2.4, T_LIGHT + 3.0))
+    k = eout(prog(t, T_LEG, T_LEG + .6))
     if k <= 0:
         return
     f = font('med', 27)
@@ -406,7 +456,7 @@ def draw(cv, t, fi):
     cv.clipPath(card_path(), skia.ClipOp.kIntersect, True)
     k = flag_scene(cv, t)
     map_layer(cv, t)
-    arc(cv, t)
+    arcs(cv, t)
     flag_draw(cv, t, k)
     labels(cv, t)
     legend(cv, t)

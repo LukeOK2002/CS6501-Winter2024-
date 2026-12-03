@@ -32,7 +32,7 @@ def restaurant_bg(cv, t):
     arch.lineTo(wx1, wy1)
     arch.close()
     drop_shadow(cv, arch, 6, 10, 30)
-    cv.drawPath(arch, paint((248, 246, 243)))
+    shaded(cv, arch, (138, 94, 62), (112, 74, 48), dx=-5, dy=-5)
     inner = skia.Path()
     inner.moveTo(wx0 + 16, wy1 - 16)
     inner.lineTo(wx0 + 16, wy0 + 105)
@@ -41,24 +41,25 @@ def restaurant_bg(cv, t):
     inner.close()
     cv.save()
     cv.clipPath(inner, skia.ClipOp.kIntersect, True)
-    cv.drawRect(R(wx0, wy0, wx1, wy1), paint(shader=lin(0, wy0, 0, wy1, [(40, 40, 48), (74, 72, 80)])))
+    cv.drawRect(R(wx0, wy0, wx1, wy1), paint(shader=lin(0, wy0, 0, wy1, [(22, 30, 66), (52, 62, 112), (98, 90, 138)], [0, .6, 1])))
     for i, (sx, sy) in enumerate([(150, 560), (210, 520), (270, 590), (240, 640), (170, 650), (290, 540)]):
         tw = .6 + .4 * math.sin(t * 2.2 + i * 1.7)
         cv.drawCircle(sx, sy, 2.2, paint('#ffffff', int(200 * tw)))
-    glow(cv, 262, 600, 50, (255, 255, 255), 30, mid=1)
+    glow(cv, 262, 600, 60, (255, 236, 170), 50, mid=1)
     moon = skia.Op(cp(262, 600, 24), cp(274, 592, 21), skia.PathOp.kDifference_PathOp)
-    cv.drawPath(moon, paint((246, 243, 236)))
+    cv.drawPath(moon, paint((252, 236, 178)))
     # skyline
     for bx, bw, bh in [(124, 40, 120), (160, 34, 170), (190, 46, 95), (232, 30, 150), (258, 52, 110)]:
-        cv.drawRect(R(bx, wy1 - bh, bx + bw, wy1), paint((30, 30, 36)))
+        cv.drawRect(R(bx, wy1 - bh, bx + bw, wy1), paint((26, 28, 52)))
         for k in range(int(bh / 24)):
             for j in range(int(bw / 14)):
                 if (k * 7 + j * 3 + bx) % 5 == 0:
                     cv.drawRect(R(bx + 5 + j * 13, wy1 - bh + 10 + k * 24, bx + 11 + j * 13, wy1 - bh + 18 + k * 24),
-                                paint((244, 228, 200), 200))
+                                paint((255, 206, 112), 230))
     cv.restore()
-    cv.drawRect(R(wx0 + 8, (wy0 + wy1) / 2 + 40, wx1 - 8, (wy0 + wy1) / 2 + 48), paint((248, 246, 243)))
-    cv.drawRect(R((wx0 + wx1) / 2 - 4, wy0 + 10, (wx0 + wx1) / 2 + 4, wy1), paint((248, 246, 243)))
+    cv.drawRect(R(wx0 + 8, (wy0 + wy1) / 2 + 40, wx1 - 8, (wy0 + wy1) / 2 + 48), paint((126, 85, 56)))
+    cv.drawRect(R((wx0 + wx1) / 2 - 4, wy0 + 10, (wx0 + wx1) / 2 + 4, wy1), paint((126, 85, 56)))
+    cv.drawRect(R(wx0 - 10, wy1 - 6, wx1 + 10, wy1 + 10), paint((150, 104, 70)))      # sill
     # framed print
     shaded(cv, rrp(560, 520, 690, 690, 6), (250, 248, 245), (226, 221, 215), dx=-5, dy=-5)
     cv.drawRect(R(578, 538, 672, 672), paint((214, 208, 200)))
@@ -123,12 +124,22 @@ def bottle(cv, x, y):
 
 def table(cv):
     top = poly([(20, TABLE_BACK), (1060, TABLE_BACK), (1080, TABLE_FRONT), (0, TABLE_FRONT)])
-    cv.drawPath(top, paint((251, 250, 248)))
+    cv.drawPath(top, paint(shader=lin(0, TABLE_BACK, 0, TABLE_FRONT, [(206, 152, 102), (222, 170, 118)])))
+    cv.save()
+    cv.clipPath(top, skia.ClipOp.kIntersect, True)
+    for k, gy in enumerate((TABLE_BACK + 16, TABLE_BACK + 34, TABLE_BACK + 52)):      # wood grain
+        g = skia.Path()
+        g.moveTo(0, gy)
+        for xx in range(0, W + 60, 60):
+            g.quadTo(xx + 30, gy + (3 if (xx // 60 + k) % 2 else -3), xx + 60, gy)
+        cv.drawPath(g, paint((176, 124, 80), 110, stroke=2))
+    cv.restore()
     l, tp, rr, b = CARD
-    cv.drawRect(R(0, TABLE_FRONT, W, b), paint(shader=lin(0, TABLE_FRONT, 0, b, [(240, 237, 232), (222, 217, 210)])))
-    cv.drawRect(R(0, TABLE_FRONT, W, TABLE_FRONT + 10), paint((220, 214, 207)))
+    cv.drawRect(R(0, TABLE_FRONT, W, b), paint(shader=lin(0, TABLE_FRONT, 0, b, [(176, 122, 78), (146, 98, 60)])))
+    cv.drawRect(R(0, TABLE_FRONT, W, TABLE_FRONT + 10), paint((134, 90, 56)))
     for fx in (150, 330, 520, 700, 880):
-        cv.drawRect(R(fx - 3, TABLE_FRONT + 10, fx + 3, b), paint((210, 204, 196), 90, blur=6))
+        cv.drawRect(R(fx - 2, TABLE_FRONT + 10, fx + 2, b), paint((120, 80, 48), 150))
+        cv.drawRect(R(fx + 2, TABLE_FRONT + 10, fx + 5, b), paint((200, 150, 104), 90))
 
 
 def card_machine(cv, x, y, tick=0.0, rot=0):
@@ -454,11 +465,12 @@ def bedside_table(cv, t2, phone_here, lit, shake):
 
 def bed_back(cv):
     hb = rrp(790, 992, 824, 1300, 14)
-    shaded(cv, hb, (98, 95, 92), (76, 74, 72), dx=-6, dy=-6)
-    cv.drawRect(R(148, 1150, 812, 1252), paint((112, 108, 104)))
-    cv.drawRect(R(148, 1230, 812, 1252), paint((92, 89, 86)))
+    shaded(cv, hb, (172, 120, 78), (140, 94, 58), dx=-6, dy=-6)
+    cv.drawRect(R(148, 1150, 812, 1252), paint((184, 130, 86)))
+    cv.drawLine(160, 1190, 800, 1190, paint((160, 110, 70), 120, stroke=2))
+    cv.drawRect(R(148, 1230, 812, 1252), paint((150, 102, 64)))
     for lx in (160, 800):
-        cv.drawRect(R(lx - 10, 1250, lx + 10, 1290), paint((92, 89, 86)))
+        cv.drawRect(R(lx - 10, 1250, lx + 10, 1290), paint((140, 94, 58)))
     cv.drawRRect(skia.RRect.MakeRectXY(R(140, 1116, 808, 1172), 18, 18), paint((248, 247, 245)))
     pl = rrp(650, 1060, 792, 1136, 34)
     shaded(cv, pl, (252, 252, 251), (226, 225, 223), dx=6, dy=-6)
@@ -483,19 +495,19 @@ def duvet_path(s, breath):
 def duvet(cv, s, breath):
     p = duvet_path(s, breath)
     drop_shadow(cv, p, 6, 10, 35)
-    shaded(cv, p, (206, 204, 201), (178, 176, 173), dx=6, dy=-10)
+    shaded(cv, p, (150, 182, 150), (118, 150, 118), dx=6, dy=-10)
     cv.save()
     cv.clipPath(p, skia.ClipOp.kIntersect, True)
     for k in range(9):                      # subtle stitched quilting
         xx = 180 + k * 70
-        cv.drawLine(xx, 1040, xx - 10, 1200, paint((188, 186, 183), 140, stroke=2.5))
+        cv.drawLine(xx, 1040, xx - 10, 1200, paint((124, 156, 124), 150, stroke=2.5))
     cv.restore()
     for fx, fy0, fy1 in [(300, 1110, 1180), (430, 1100, 1185), (560, 1104 + 20 * s, 1172)]:
         q = skia.Path()
         q.moveTo(fx, fy0)
         q.quadTo(fx + 20, (fy0 + fy1) / 2, fx + 6, fy1)
-        cv.drawPath(q, paint((172, 170, 167), 170, stroke=4))
-    cv.drawRRect(skia.RRect.MakeRectXY(R(126, 1180, 780, 1200), 10, 10), paint((190, 188, 185)))
+        cv.drawPath(q, paint((112, 142, 112), 170, stroke=4))
+    cv.drawRRect(skia.RRect.MakeRectXY(R(126, 1180, 780, 1200), 10, 10), paint((126, 158, 126)))
 
 
 def tee_arm(cv, x, yf, r, sp, s, el, hd, hand_r=.18):
