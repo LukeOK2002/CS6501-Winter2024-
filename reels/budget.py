@@ -21,11 +21,13 @@ T_BADGE = T_FREE + 1.1
 
 # budget column
 BX0, BX1, BY0, BY1 = 130, 380, 545, 1205     # generous padding below the column for the badge
-PX = (BY1 - BY0) / PAY
+INSET = 12                                   # blocks sit inside the column with a white margin all round
+SY0, SY1 = BY0 + INSET - 2, BY1 - INSET + 2  # stacking range (GAP/2 is trimmed off each block's ends)
+PX = (SY1 - SY0) / PAY
 GAP = 4
 ROW_X = 466
 ROW_GAP = 67
-REQ_TOP = BY1 - sum(v for _, v, _ in CATS[:NREQ]) * PX - REQ * PX
+REQ_TOP = SY1 - sum(v for _, v, _ in CATS[:NREQ]) * PX - REQ * PX
 
 # neutral ramp, darkest at the bottom; orange is kept for the requests
 GREYS = {'rent': (62, 60, 66), 'food': (90, 88, 94), 'bus': (118, 115, 120), 'fun': (144, 140, 144),
@@ -111,7 +113,7 @@ def state(t):
 def block_geom(t):
     """Top/bottom y for each category block (stacked bottom-up) and for the left-over space."""
     drops, rm, grow, left = state(t)
-    y = BY1
+    y = SY1
     out = []
     for i, (name, v, kind) in enumerate(CATS):
         h = v * PX
@@ -119,7 +121,7 @@ def block_geom(t):
             h *= (1 - grow)                              # the space it held becomes left-over
         out.append((y - h, y, drops[i]))
         y -= h
-    return out, (BY0, y)
+    return out, (SY0, y)
 
 
 def budget_column(cv, t):
@@ -134,8 +136,9 @@ def budget_column(cv, t):
     # free space: soft diagonal hatching
     if fy1 - fy0 > 1:
         cv.save()
-        cv.clipPath(col, skia.ClipOp.kIntersect, True)
-        cv.clipRect(R(BX0, fy0, BX1, fy1 - (GAP / 2 if t > T_DROP[-1] else 0)))
+        free_ = rrp(BX0 + INSET, fy0 + GAP / 2, BX1 - INSET, fy1 - (GAP / 2 if t > T_DROP[-1] else 0),
+                    min(10, max(1, (fy1 - fy0) / 2 - GAP)))
+        cv.clipPath(free_, skia.ClipOp.kIntersect, True)
         for k in range(-20, 40):
             x = BX0 + k * 16
             cv.drawLine(x, BY1, x + (BY1 - BY0), BY0, paint((214, 209, 203), stroke=2))
@@ -156,7 +159,7 @@ def budget_column(cv, t):
         top = y1 - h
         c = GREYS[kind]
         cv.saveLayerAlpha(None, int(255 * min(1, d * 2)))
-        r = rrp(BX0 + 8, top + GAP / 2 + off, BX1 - 8, y1 - GAP / 2 + off, min(10, max(1, h / 2 - GAP)))
+        r = rrp(BX0 + INSET, top + GAP / 2 + off, BX1 - INSET, y1 - GAP / 2 + off, min(10, max(1, h / 2 - GAP)))
         shaded(cv, r, c, dark(c, .25), dx=-6, dy=0)
         cv.restore()
     cv.restore()
@@ -176,7 +179,7 @@ def budget_column(cv, t):
         sc = 1 - .3 * e
         cv.scale(sc, sc)
         cv.saveLayerAlpha(None, int(255 * min(1, d * 2) * (1 - prog(rm, .4, 1))))
-        r = rrp(BX0 + 8 - cx, -h / 2 + GAP / 2, BX1 - 8 - cx, h / 2 - GAP / 2, 10)
+        r = rrp(BX0 + INSET - cx, -h / 2 + GAP / 2, BX1 - INSET - cx, h / 2 - GAP / 2, 10)
         pulse = math.sin(math.pi * prog(t, T_DROP[NREQ] + .5, T_DROP[NREQ] + 1.2))
         if pulse > 0:
             glow(cv, 0, 0, 170, OR, int(90 * pulse), mid=1)
