@@ -1,10 +1,33 @@
 """Slide 1 - "We've all been there." Restaurant tap-to-pay, then next-morning notification."""
 from mono import *
 
-DUR = 11.5
-T_WIPE = 3.5          # circle wipe start
-T2 = T_WIPE + .7      # bedroom scene local zero
+DUR = 8.0
+T_WIPE = 3.3          # circle wipe start (the wipe takes .75 s)
 T_SCALE = 6.0 / T_WIPE  # restaurant beats are authored on a 6 s timeline and played faster
+
+# Bedroom beats are authored on their own timeline ("beat time"); this maps seconds since the wipe began to beat
+# time, so the request lands just after the wipe, he sits up fast, and the slide ends at DUR.
+BED_KEYS = [(0.0, 0.0),
+            (0.8, 1.4),     # phone lights up  (wipe done at .75)
+            (0.9, 1.65),    # notification drops in
+            (1.15, 2.2),    # ...fully in; he has woken
+            (1.2, 2.6),     # starts to sit up
+            (1.6, 3.45),    # sat up (0.4 s)
+            (1.95, 3.95),   # grabs the phone
+            (2.4, 4.55),    # phone up to read
+            (2.5, 4.65),    # shock
+            (3.3, 5.9),     # hand to head
+            (DUR - T_WIPE, 7.3)]
+
+
+def bed_t(t):
+    x = t - T_WIPE
+    if x <= BED_KEYS[0][0]:
+        return BED_KEYS[0][1]
+    for (x0, y0), (x1, y1) in zip(BED_KEYS, BED_KEYS[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return BED_KEYS[-1][1]
 
 ANNA = bw(dict(skin=SKIN_LIGHT, hair='#3A2620', style='long', top=(150, 46, 66)))
 TOMAS = bw(dict(skin=SKIN_MED, hair='#6B4A32', style='short', beard=True, beardc='#6B4A32', top=(98, 146, 102)))
@@ -556,8 +579,9 @@ def to_local(px, py, piv, ang):
 
 
 def bedroom(cv, t):
-    t2 = t - T2
-    bedroom_bg(cv, t2)
+    t2r = t - T_WIPE                       # real seconds in the bedroom (for idle motion)
+    t2 = bed_t(t)                          # beat time (for the story beats)
+    bedroom_bg(cv, t2r)
 
     lit = eout(prog(t2, 1.4, 1.6))
     sit = ease(prog(t2, 2.6, 3.45))
@@ -567,8 +591,8 @@ def bedroom(cv, t):
     lift_ = ease(prog(t2, 3.95, 4.55))
     shock = prog(t2, 4.65, 5.0)
     stress = ease(prog(t2, 5.35, 5.9))
-    breath = math.sin(t2 * 2.4) * 3 * (1 - sit)
-    shake = math.sin(t2 * 80) * 3 if 1.4 < t2 < 3.9 else 0
+    breath = math.sin(t2r * 2.4) * 3 * (1 - sit)
+    shake = math.sin(t2r * 80) * 3 if 1.4 < t2 < 3.9 else 0
 
     bedside_table(cv, t2, not grab, lit, shake)
     bed_back(cv)
@@ -653,7 +677,7 @@ def bedroom(cv, t):
     if t2 < 2.3:
         za = 1 - prog(t2, 2.0, 2.3)
         for k in range(3):
-            z = ((t2 * .45) + k / 3) % 1
+            z = ((t2r * .45) + k / 3) % 1
             text(cv, 'z', hcx + 30 + z * 60 + k * 6, hcy - 70 - z * 150, font('bold', 26 + z * 22),
                  hexc((120, 120, 120)), int(255 * math.sin(z * math.pi) * za))
     # shock lines
@@ -721,21 +745,20 @@ def draw(cv, t, fi):
         rad_ = 1300 * wp
         cv.save()
         cv.clipPath(cp(cx_, cy_, rad_), skia.ClipOp.kIntersect, True)
-        z = 1 + .03 * ease(prog(t, T2, DUR))
+        z = 1 + .03 * ease(prog(t, T_WIPE, DUR))
         cv.translate(540, 900)
         cv.scale(z, z)
         cv.translate(-540, -900)
         cv.translate(600, 1300)
         cv.scale(1.13, 1.13)
         cv.translate(-600, -1300)
-        zf = 1 + .28 * ease(prog(t, T2 + 4.4, T2 + 6.6))
+        zf = 1 + .28 * ease(prog(bed_t(t), 4.4, 6.6))
         cv.translate(700, 1000)
         cv.scale(zf, zf)
         cv.translate(-700, -1000)
-        bedroom(cv, max(t, T2))
+        bedroom(cv, t)
         cv.restore()
-        t2 = t - T2
-        nk = eback(prog(t2, 1.65, 2.2))
+        nk = eback(prog(bed_t(t), 1.65, 2.2))
         notification(cv, 540, 505 + 30 * (1 - min(1, nk)), nk)
         if wp < 1:
             cv.drawCircle(cx_, cy_, rad_, paint(OR, 255, stroke=8))
