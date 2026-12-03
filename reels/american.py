@@ -2,8 +2,11 @@
 import json
 import numpy as np
 from mono import *
+from ireland_chart import wrap
 
 DUR = 12.5
+TITLE = wrap([("Sending payment requests is largely an American tradition which has taken root in ", INK),
+              ("several European countries.", OR)], font('bold', 54), 910)
 HL = ['Netherlands', 'Germany', 'Denmark', 'Norway', 'Sweden', 'Switzerland', 'Austria']
 T_MAP = 4.4                       # flag starts shrinking into a badge
 T_ARC = 5.6                       # lines start emanating from the flag badge
@@ -20,10 +23,10 @@ def laea(lon, lat):
     return k * math.cos(p) * math.sin(l - L0), -k * (math.cos(P0) * math.sin(p) - math.sin(P0) * math.cos(p) * math.cos(l - L0))
 
 
-BOX = [laea(lo, la) for lo, la in [(-11, 36), (-11, 60), (31, 36), (31, 71), (10, 71.5), (10, 35), (-9, 43), (28, 44)]]
+BOX = [laea(lo, la) for lo, la in [(-11, 31.5), (-11, 60), (31, 30.5), (31, 71), (10, 71.5), (10, 31), (-9, 43), (28, 44)]]
 mnx, mxx = min(p[0] for p in BOX), max(p[0] for p in BOX)
 mny, mxy = min(p[1] for p in BOX), max(p[1] for p in BOX)
-MX0, MY0, MX1, MY1 = 70, 440, 1010, 1300
+MX0, MY0, MX1, MY1 = 70, 500, 1010, 1372
 S = min((MX1 - MX0) / (mxx - mnx), (MY1 - MY0) / (mxy - mny))
 OX = (MX0 + MX1) / 2 - S * (mnx + mxx) / 2
 OY = (MY0 + MY1) / 2 - S * (mny + mxy) / 2
@@ -57,10 +60,10 @@ LABELS = {
     'Netherlands': ((5.6, 52.3), (-170, 10)),
     'Germany': ((10.4, 51.2), (175, 30)),
     'Austria': ((14.6, 47.6), (150, 46)),
-    'Switzerland': ((8.2, 46.8), (-60, 110)),
+    'Switzerland': ((8.2, 46.8), (50, 175)),
 }
 
-BADGE = (175, 1005, 128, 68)      # centre x, centre y, w, h  (Atlantic, west of France)
+BADGE = (*P(-14.5, 44.5), 128, 68)      # centre x, centre y, w, h  (Atlantic, west of France)
 NL = P(5.0, 52.2)
 ORIGIN = (BADGE[0] + BADGE[2] / 2 + 4, BADGE[1])
 
@@ -341,24 +344,22 @@ def map_layer(cv, t):
     for n, p in ALL:
         cv.drawPath(p, paint((206, 201, 195), stroke=1.6))
     cv.restore()
-    # highlighted countries lift and turn orange one after another
+    # highlighted countries fill with orange inside their own borders, one after another
     for i, n in enumerate(HL):
         k = prog(t, LAND_T[n], LAND_T[n] + .55)
         if k <= 0:
             continue
-        e = eback(k, 2.2)
         p = COUNTRY[n]
-        lift = 9 * e
-        cv.save()
-        cv.translate(0, 4)
-        cv.drawPath(p, paint(INK, int(55 * min(1, k * 2)), blur=8))
-        cv.restore()
-        cv.save()
-        cv.translate(0, -lift)
         c = mix((252, 251, 249), OR, eout(min(1, k * 1.6)))
-        shaded(cv, p, c, mix(c, OR_D, .6), dx=-3, dy=-4)
-        cv.drawPath(p, paint(mix(c, OR_D, .9), stroke=1.6))
+        cv.save()
+        cv.clipPath(p, skia.ClipOp.kIntersect, True)
+        cv.drawPath(p, paint(c))
+        # inner shade along the border so the fill reads as sitting inside it
+        cv.drawPath(p, paint(mix(c, OR_D, .7), int(140 * min(1, k * 2)), stroke=7, blur=3))
         cv.restore()
+    for n, p in ALL:
+        if n in HL:
+            cv.drawPath(p, paint((252, 251, 249), stroke=1.6))
     cv.restore()
 
 
@@ -437,7 +438,7 @@ def legend(cv, t):
     f = font('med', 27)
     s = 'Countries where requests to split payments are most common'
     tw = f.measureText(s)
-    x0, y = 92, 1330 + 16 * (1 - k)
+    x0, y = 92, 456 - 12 * (1 - k)
     pill = rrp(x0 - 22, y - 30, x0 + 52 + tw + 22, y + 30, 30)
     cv.saveLayerAlpha(None, int(255 * k))
     drop_shadow(cv, pill, 5, 8, 35)
@@ -449,9 +450,7 @@ def legend(cv, t):
 
 def draw(cv, t, fi):
     cv.clear(col('#ffffff'))
-    header_lines(cv, t, [[("This is largely an ", INK), ("American", INK)],
-                         [("tradition which has taken root", INK)],
-                         [("in ", INK), ("certain European countries.", OR)]], y0=128, size=58, gap=76)
+    header_lines(cv, t, TITLE, y0=124, size=54, gap=70)
     cv.save()
     cv.clipPath(card_path(), skia.ClipOp.kIntersect, True)
     k = flag_scene(cv, t)
