@@ -349,7 +349,7 @@ def money_bag(cv, t, arrived):
     neck = poly([(-24, -112), (24, -112), (34, -134), (-34, -134)])
     shaded(cv, neck, (202, 172, 126), (176, 146, 100), dx=-4, dy=0)
     cv.drawRRect(skia.RRect.MakeRectXY(R(-28, -118, 28, -108), 5, 5), paint((120, 86, 54)))
-    text(cv, '€', 0, -50, font('bold', 64), hexc(OR))
+    coin(cv, 0, -48, 1, 255, r=30)
     if shake > .3:                                   # seams straining
         for dx in (-30, 0, 30):
             cv.drawLine(dx, -90, dx + 6 * math.sin(t * 60), -60, paint((150, 120, 80), int(200 * shake), stroke=3))
@@ -362,7 +362,7 @@ for _i in range(30):
     a = math.radians(_rb.uniform(-165, -15))
     sp = _rb.uniform(650, 1250)
     BURST.append(dict(vx=math.cos(a) * sp, vy=math.sin(a) * sp, gy=FLOOR + _rb.uniform(-30, 110),
-                      spin=_rb.uniform(5, 14), r=_rb.uniform(15, 24), glyph=_i % 4 == 0))
+                      spin=_rb.uniform(5, 14)))
 
 
 def burst(cv, t):
@@ -389,20 +389,14 @@ def burst(cv, t):
             spin = tl * c['spin']
         if not (CARD[0] - 40 < x < CARD[2] + 40):
             continue
-        if c['glyph']:
-            text(cv, '€', x, y, font('bold', c['r'] * 2.2), hexc(OR))
-        else:
-            coin_small(cv, x, y, c['r'], spin)
+        coin_small(cv, x, y, 22, spin)
 
 
 def coin_small(cv, x, y, r, spin):
-    sx = max(.15, abs(math.cos(spin)))
+    """Same orange € coin as everywhere else; it wobbles rather than flipping so the € always shows."""
     cv.save()
-    cv.translate(x, y)
-    cv.scale(sx, 1)
-    shaded(cv, cp(0, 0, r), OR, OR_D, dx=-r * .15, dy=-r * .15)
-    if sx > .5:
-        text(cv, '€', 0, 0, font('bold', r * 1.25), '#ffffff')
+    cv.rotate(28 * math.sin(spin), x, y)
+    coin(cv, x, y, 1, 255, r=r)
     cv.restore()
 
 

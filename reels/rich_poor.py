@@ -25,15 +25,10 @@ def cam(t, p):
 
 # ---------------------------------------------------------------- props
 def coin_small(cv, x, y, r=17, spin=0.0, a=255):
-    sx = max(.15, abs(math.cos(spin)))
+    """Same orange € coin as everywhere else; it wobbles rather than flipping so the € always shows."""
     cv.save()
-    cv.translate(x, y)
-    cv.scale(sx, 1)
-    cv.saveLayerAlpha(None, int(a))
-    shaded(cv, cp(0, 0, r), OR, OR_D, dx=-r * .15, dy=-r * .15)
-    if sx > .5:
-        text(cv, '€', 0, 0, font('bold', r * 1.25), '#ffffff')
-    cv.restore()
+    cv.rotate(28 * math.sin(spin), x, y)
+    coin(cv, x, y, 1, a, r=r)
     cv.restore()
 
 
@@ -52,7 +47,7 @@ def money_bag(cv, x, y, s=1.0):
     neck = poly([(-24, -52), (24, -52), (34, -74), (-34, -74)])
     shaded(cv, neck, (202, 172, 126), (176, 146, 100), dx=-4, dy=0)
     cv.drawRRect(skia.RRect.MakeRectXY(R(-28, -58, 28, -48), 5, 5), paint((120, 86, 54)))
-    text(cv, '€', 0, 10, font('bold', 64), hexc(OR))
+    coin(cv, 0, 12, 1, 255, r=30)
     cv.restore()
 
 
