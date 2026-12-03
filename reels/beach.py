@@ -19,7 +19,10 @@ T_TEXT = 4.0
 T_SHAKE, T_BURST = 4.35, 4.8
 
 THROWER = dict(skin=SKIN_MED, hair='#5A3A26', style='short', top=(38, 158, 156), pants=(40, 62, 112), shoes=(232, 190, 158))
-CATCHER = dict(skin=SKIN_TAN, hair='#1E1714', style='curly', top=(246, 196, 70), pants=(204, 76, 66), shoes=(200, 148, 108))
+# long straight blonde hair (centre parting, past the shoulders) and a goatee; style='long' keeps the back hair
+# behind the torso and hides the ears, 'cut' swaps in the hair shapes drawn below
+CATCHER = dict(skin=SKIN_TAN, hair=(240, 208, 128), style='long', cut='straight', goatee=(206, 158, 70),
+               brow=(170, 124, 60), top=(246, 196, 70), pants=(204, 76, 66), shoes=(200, 148, 108))
 
 CATCH_T = [.85, 2.1, 3.35]                # the three catches, all within 3.5 s
 FLIGHTS = [  # (start, end, kind)
@@ -163,6 +166,83 @@ def ball_state(t):
 
 
 # ---------------------------------------------------------------- characters
+def _curtain(x, y, r, s):
+    """One side of a centre-parted head of long straight hair (s=-1 left, +1 right)."""
+    q = skia.Path()
+    q.moveTo(x + s * .03 * r, y - 1.07 * r)
+    q.cubicTo(x + s * .72 * r, y - 1.13 * r, x + s * 1.13 * r, y - .74 * r, x + s * 1.15 * r, y - .08 * r)
+    q.cubicTo(x + s * 1.17 * r, y + .55 * r, x + s * 1.19 * r, y + 1.2 * r, x + s * 1.16 * r, y + 1.86 * r)
+    q.lineTo(x + s * 1.03 * r, y + 1.8 * r)               # straight-cut ends, slightly uneven
+    q.lineTo(x + s * .95 * r, y + 1.88 * r)
+    q.lineTo(x + s * .84 * r, y + 1.74 * r)
+    q.cubicTo(x + s * .86 * r, y + 1.0 * r, x + s * .88 * r, y + .32 * r, x + s * .81 * r, y - .2 * r)
+    q.cubicTo(x + s * .72 * r, y - .56 * r, x + s * .38 * r, y - .76 * r, x + s * .03 * r, y - .9 * r)
+    q.close()
+    return q
+
+
+def _straight_back(cv, x, y, r, sp):
+    hc = sp['hair']
+    p = skia.Path()
+    p.moveTo(x - 1.1 * r, y)
+    p.arcTo(R(x - 1.1 * r, y - 1.12 * r, x + 1.1 * r, y + 1.08 * r), 180, 180, False)
+    p.cubicTo(x + 1.16 * r, y + .7 * r, x + 1.2 * r, y + 1.2 * r, x + 1.14 * r, y + 1.72 * r)
+    p.lineTo(x - 1.14 * r, y + 1.72 * r)
+    p.cubicTo(x - 1.2 * r, y + 1.3 * r, x - 1.16 * r, y + .7 * r, x - 1.1 * r, y)
+    p.close()
+    shaded(cv, p, dark(hc, .14), dark(hc, .3), dx=-.1 * r, dy=0)
+
+
+def _straight_front(cv, x, y, r, sp):
+    hc = sp['hair']
+    for s in (-1, 1):
+        q = _curtain(x, y, r, s)
+        shaded(cv, q, hc, dark(hc, .2), dx=-.07 * r * s, dy=-.05 * r, hi=(light(hc, .35), 90))
+        # a few strand lines running down the hair
+        cv.save()
+        cv.clipPath(q, skia.ClipOp.kIntersect, True)
+        for k, f in enumerate((.3, .55, .8)):
+            ln = skia.Path()
+            ln.moveTo(x + s * (.12 + .5 * f) * r, y - (1.0 - .1 * f) * r)
+            ln.cubicTo(x + s * (.6 + .4 * f) * r, y - .8 * r, x + s * (.86 + .25 * f) * r, y - .2 * r,
+                       x + s * (.88 + .22 * f) * r, y + (1.2 + .2 * k) * r)
+            cv.drawPath(ln, paint(dark(hc, .24), 150, stroke=.035 * r))
+        cv.restore()
+    # parting
+    cv.drawPath(poly([(x, y - 1.07 * r), (x + .02 * r, y - .9 * r)], False), paint(dark(hc, .3), stroke=.04 * r))
+
+
+def _goatee(cv, x, y, r, c):
+    """Slim moustache joined to a small pointed chin tuft (a classic goatee); the mouth is drawn on top."""
+    g = skia.Path()
+    g.moveTo(x - .22 * r, y + .47 * r)
+    g.cubicTo(x - .24 * r, y + .32 * r, x - .1 * r, y + .24 * r, x, y + .28 * r)
+    g.cubicTo(x + .1 * r, y + .24 * r, x + .24 * r, y + .32 * r, x + .22 * r, y + .47 * r)
+    g.cubicTo(x + .22 * r, y + .64 * r, x + .12 * r, y + .82 * r, x, y + .94 * r)
+    g.cubicTo(x - .12 * r, y + .82 * r, x - .22 * r, y + .64 * r, x - .22 * r, y + .47 * r)
+    g.close()
+    hole = skia.Path()                                   # bare skin round the mouth
+    hole.addOval(R(x - .17 * r, y + .385 * r, x + .17 * r, y + .64 * r))
+    g = skia.Op(g, hole, skia.PathOp.kDifference_PathOp)
+    shaded(cv, g, c, dark(c, .18), dx=-.02 * r, dy=-.02 * r)
+
+
+_kz_back, _kz_front = kz._back_hair, kz._front_hair
+
+
+def _back_hair(cv, x, y, r, sp):
+    (_straight_back if sp.get('cut') == 'straight' else _kz_back)(cv, x, y, r, sp)
+
+
+def _front_hair(cv, x, y, r, sp):
+    (_straight_front if sp.get('cut') == 'straight' else _kz_front)(cv, x, y, r, sp)
+    if sp.get('goatee'):
+        _goatee(cv, x, y, r, sp['goatee'])
+
+
+kz._back_hair, kz._front_hair = _back_hair, _front_hair
+
+
 def tee_arm(cv, x, yf, sp, s, el, hd, lift=0.0):
     sh = U_at(x, yf, (s * .6, -2.7 + lift))
     e, h_ = U_at(x, yf, el), U_at(x, yf, hd)
