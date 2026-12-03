@@ -235,10 +235,26 @@ def poor_man(cv, t, slump, drain):
         p.moveTo(ex - .07 * r, hc[1] + .22 * r)
         p.quadTo(ex + .03 * r, hc[1] + .3 * r, ex + .17 * r, hc[1] + .22 * r)
         cv.drawPath(p, paint((170, 130, 120), stroke=.04 * r))
-    for i in range(26):
-        a = .6 + (i * 0.618 % 1) * 1.9
-        d = .62 + (i * 0.37 % 1) * .28
-        cv.drawCircle(hc[0] + math.cos(a) * d * r, hc[1] + .12 * r + math.sin(a) * d * r * .75, .022 * r, paint((96, 76, 62), 200))
+    # stubble: staggered rows that follow the round jaw, clipped to the face
+    cv.save()
+    cv.clipPath(cp(hc[0], hc[1], .97 * r), skia.ClipOp.kIntersect, True)
+    mx_, my_ = hc[0], hc[1] + .41 * r
+    for row, rad in enumerate((.64, .73, .82, .91)):
+        a0, a1 = math.radians(30 + row * 3), math.radians(150 - row * 3)
+        n = int(6 + rad * 11)
+        for k in range(n):
+            a = a0 + (a1 - a0) * (k + .5 * (row % 2)) / n
+            jr = rad + .02 * math.sin(k * 2.3 + row)
+            x = hc[0] + math.cos(a) * jr * r
+            y = hc[1] + math.sin(a) * jr * r
+            if math.hypot(x - mx_, (y - my_) * 1.4) < .27 * r:
+                continue
+            cv.drawCircle(x, y, .02 * r, paint((96, 76, 62), 175))
+    # upper lip: a short arc concentric with the face, just above the mouth
+    for k in range(7):
+        a = math.radians(66 + k * 8)
+        cv.drawCircle(hc[0] + math.cos(a) * .29 * r, hc[1] + math.sin(a) * .29 * r, .018 * r, paint((96, 76, 62), 150))
+    cv.restore()
     cv.restore()
     # frayed hem along the bottom of his top (the top ends at the waistband, y = -1.32)
     hem = skia.Path()

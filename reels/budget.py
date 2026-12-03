@@ -216,14 +216,6 @@ def rows(cv, t, blocks, free):
 
 
 def header_card(cv, t):
-    a = eout(prog(t, .6, 1.1))
-    sw = prog(t, T_FREE + .3, T_FREE + .8)
-    out_, in_ = eout(prog(sw, 0, .45)), eout(prog(sw, .55, 1))
-    if out_ < 1:
-        text(cv, 'A tight monthly budget', 100, 470 - 10 * out_, font('semi', 32), hexc(INK), int(255 * a * (1 - out_)), anchor='l')
-    if in_ > 0:
-        text(cv, 'The same budget, without requests', 100, 480 - 10 * in_, font('semi', 32), hexc(INK), int(255 * in_), anchor='l')
-    text(cv, 'Take-home pay ' + eur(PAY), 100, 514, font('med', 26), hexc(MUTED), int(255 * a), anchor='l')
     # % of pay spent, top right
     sa = eout(prog(t, T_TIGHT + .2, T_TIGHT + .7))
     if sa > 0:

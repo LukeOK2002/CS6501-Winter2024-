@@ -8,7 +8,7 @@ USERS = [(2020, 1.2), (2021, 1.7), (2022, 2.2), (2023, 2.7), (2024, 3.0), (2025,
 PER_USER = 6            # assumed payment requests sent per customer per year
 DATA = [(y, u * PER_USER) for y, u in USERS]
 
-CX0, CX1, CY0, CY1 = 170, 960, 650, 1185      # plot area (y grows downward; CY1 = baseline)
+CX0, CX1, CY0, CY1 = 170, 960, 490, 1185      # plot area (y grows downward; CY1 = baseline)
 YMAX = 25
 
 
@@ -62,10 +62,6 @@ def bar_path(x0, x1, ytop, ybase, r=10):
 def chart(cv, t):
     l, tp, rr, b = CARD
     cv.drawRect(R(l, tp, rr, b), paint(shader=lin(0, tp, 0, b, [(240, 237, 233), (230, 226, 221)])))
-    # chart heading inside the card
-    ha = eout(prog(t, .5, 1.1))
-    text(cv, 'Payment requests sent on Revolut in Ireland', 110, 490, font('semi', 32), hexc(INK), int(255 * ha), anchor='l')
-    text(cv, 'Estimated, millions per year', 110, 535, font('med', 26), hexc(MUTED), int(255 * ha), anchor='l')
 
     # grid + y labels
     ga = eout(prog(t, .7, 1.4))
@@ -133,7 +129,7 @@ def chart(cv, t):
         s1, s2 = f'{mult:.2f}×'.replace('.00', ''), ' more requests than in 2020'
         f1, f2 = font('bold', 34), font('med', 26)
         w1, w2 = f1.measureText(s1), f2.measureText(s2)
-        bx, by = 200, 682
+        bx, by = 200, 560
         e = eback(bk)
         cv.save()
         cv.translate(bx, by)
