@@ -1,9 +1,10 @@
 """Slide 1 - "We've all been there." Restaurant tap-to-pay, then next-morning notification."""
 from mono import *
 
-DUR = 14.0
-T_WIPE = 6.0          # circle wipe start
-T2 = 6.7              # bedroom scene local zero
+DUR = 11.5
+T_WIPE = 3.5          # circle wipe start
+T2 = T_WIPE + .7      # bedroom scene local zero
+T_SCALE = 6.0 / T_WIPE  # restaurant beats are authored on a 6 s timeline and played faster
 
 ANNA = bw(dict(skin=SKIN_LIGHT, hair='#3A2620', style='long', top=(150, 46, 66)))
 TOMAS = bw(dict(skin=SKIN_MED, hair='#6B4A32', style='short', beard=True, beardc='#6B4A32', top=(98, 146, 102)))
@@ -182,14 +183,15 @@ def phone_upright(cv, x, y, s=1.0, rot=0, lit=0.0):
 
 def restaurant(cv, t):
     restaurant_bg(cv, t)
+    tr = t * T_SCALE                                # beat time (oscillations below stay on real time t)
     # --- timing
-    w_in = ease(prog(t, .2, 1.1))                   # waiter slides in
-    reach = ease(prog(t, 1.5, 2.45))                # payer reaches to the machine
+    w_in = ease(prog(tr, .2, 1.1))                   # waiter slides in
+    reach = ease(prog(tr, 1.5, 2.45))                # payer reaches to the machine
     tap_t = 2.55
-    bump = math.sin(math.pi * prog(t, 2.45, 2.75)) * (1 - prog(t, 2.45, 2.75))
-    back = ease(prog(t, 3.6, 4.4))                  # arm returns
-    cheer = ease(prog(t, 3.3, 3.9)) * (1 - ease(prog(t, 5.0, 5.6)))
-    tick = prog(t, 2.75, 3.15)
+    bump = math.sin(math.pi * prog(tr, 2.45, 2.75)) * (1 - prog(tr, 2.45, 2.75))
+    back = ease(prog(tr, 3.6, 4.4))                  # arm returns
+    cheer = ease(prog(tr, 3.3, 3.9))                # they keep celebrating into the wipe
+    tick = prog(tr, 2.75, 3.15)
 
     for x in XS:
         chair_back(cv, x)
@@ -198,15 +200,15 @@ def restaurant(cv, t):
     wx = 1190 - 265 * w_in
     wl = -1.3
     person(cv, wx, WYF, R1, WAITER, dict(legs=None, lift=wl, tilt=-3 * w_in,
-                                          face=dict(look=(-1, .2), mouth=.7, blink=blink_at(t, (1.9, 4.6)))))
+                                          face=dict(look=(-1, .2), mouth=.7, blink=blink_at(tr, (1.9, 4.6)))))
     waiter_vest(cv, wx, WYF, R1, wl)
 
     # ---- diners (no arms yet; arms go above the table)
     talk = lambda ph: max(0, math.sin(t * 9 + ph)) * .55
-    a_face = dict(look=(1, 0), mouth=.8, mopen=talk(0) if t < 2.2 else .0, blink=blink_at(t, (1.2, 4.9)))
-    t_face = dict(look=(-1, 0), mouth=.6, blink=blink_at(t, (.7, 3.9)))
-    m_face = dict(look=(1, 0), mouth=.7, mopen=talk(2) if 1.0 < t < 2.3 else 0, blink=blink_at(t, (2.0, 5.3)))
-    if t > 2.3:
+    a_face = dict(look=(1, 0), mouth=.8, mopen=talk(0) if tr < 2.2 else .0, blink=blink_at(tr, (1.2, 4.9)))
+    t_face = dict(look=(-1, 0), mouth=.6, blink=blink_at(tr, (.7, 3.9)))
+    m_face = dict(look=(1, 0), mouth=.7, mopen=talk(2) if 1.0 < tr < 2.3 else 0, blink=blink_at(tr, (2.0, 5.3)))
+    if tr > 2.3:
         a_face.update(look=(1, -.3))
         t_face.update(look=(1, -.3))
         m_face.update(look=(1, -.3))
@@ -218,9 +220,9 @@ def restaurant(cv, t):
     person(cv, XS[0], YF1 + bob(0), R1, ANNA, dict(legs=None, tilt=4 * cheer, face=a_face))
     person(cv, XS[1], YF1 + bob(1), R1, TOMAS, dict(legs=None, tilt=-3 * cheer, face=t_face))
     person(cv, XS[2], YF1 + bob(2), R1, AMARA, dict(legs=None, tilt=3 * cheer, face=m_face))
-    p_face = dict(look=(1, -.3) if t > 1.3 else (-1, 0), mouth=.8, blink=blink_at(t, (1.0, 5.2)))
-    if t > 3.0:
-        p_face.update(mouth=1, eyes='happy' if t > 3.3 else 'open', mopen=.45 * cheer)
+    p_face = dict(look=(1, -.3) if tr > 1.3 else (-1, 0), mouth=.8, blink=blink_at(tr, (1.0, 5.2)))
+    if tr > 3.0:
+        p_face.update(mouth=1, eyes='happy' if tr > 3.3 else 'open', mopen=.45 * cheer)
     person(cv, XS[3], YF1, R1, PAYER, dict(legs=None, face=p_face, tilt=-2 * reach * (1 - back)))
     collar(cv, XS[3], YF1, R1, (230, 228, 224))
 
@@ -277,25 +279,26 @@ def restaurant(cv, t):
         arm(cv, x3, YF1, R1, PAYER, 1, (1.05, -1.55), (.75, -1.3))
 
     # ---- contactless waves + euro coin
-    if 2.35 < t < 3.4:
+    if 2.35 < tr < 3.4:
         for i in range(3):
-            ph = prog(t, 2.35 + i * .12, 2.95 + i * .12)
+            ph = prog(tr, 2.35 + i * .12, 2.95 + i * .12)
             if 0 < ph < 1:
                 a = int(255 * math.sin(math.pi * ph))
                 p = skia.Path()
                 rr_ = 16 + 34 * ph + i * 8
                 p.addArc(R(mx - rr_, my - 60 - rr_, mx + rr_, my - 60 + rr_), 215, 110)
                 cv.drawPath(p, paint(OR, a, stroke=5))
-    pc = prog(t, tap_t + .25, tap_t + .8)
+    pc = prog(tr, tap_t + .25, tap_t + .8)
     cx_, cy_ = coin_pos(t)
     if pc > 0:
-        burst(cv, cx_, cy_, prog(t, tap_t + .3, tap_t + 1.3))
+        burst(cv, cx_, cy_, prog(tr, tap_t + .3, tap_t + 1.3))
         coin(cv, cx_, cy_, eback(pc), 255)
 
 
 def coin_pos(t):
-    float_ = eout(prog(3.0, 2.8, 4.2)) * 0 + eout(prog(t, 2.8, 4.4))
-    return 770 + 0 * float_, 900 - 40 * float_ + math.sin(t * 2.5) * 4 * prog(t, 3.5, 4.5)
+    tr = t * T_SCALE
+    float_ = eout(prog(tr, 2.8, 4.4))
+    return 770, 900 - 40 * float_ + math.sin(t * 2.5) * 4 * prog(tr, 3.5, 4.5)
 
 
 def burst(cv, x, y, k):
@@ -536,6 +539,13 @@ def neckline(cv, x, yf, r, lift=0):
     cv.restore()
 
 
+def to_screen(p, piv, ang):
+    """Point drawn inside cv.rotate(ang, piv) -> where it lands on screen."""
+    a = math.radians(ang)
+    dx, dy = p[0] - piv[0], p[1] - piv[1]
+    return piv[0] + dx * math.cos(a) - dy * math.sin(a), piv[1] + dx * math.sin(a) + dy * math.cos(a)
+
+
 def to_local(px, py, piv, ang):
     """Screen point -> person-local r units (for a body rotated by ang around piv)."""
     a = math.radians(ang)
@@ -606,14 +616,31 @@ def bedroom(cv, t):
     up = (1.15, -2.45)
     hp = lerp2(lerp2(rest_hd, tbl, reach), up, lift_)
     el = lerp2(lerp2((1.0, -1.75), (1.35, -2.0), reach), (1.55, -1.7), lift_)
-    hpos = tee_arm(cv, piv[0], yf, R2, PAYER_BED, 1, el, hp, hand_r=0)
+    hpos = to_screen(tee_arm(cv, piv[0], yf, R2, PAYER_BED, 1, el, hp, hand_r=0), piv, ang)
     cv.restore()
     if not arms_on_top:
         if show_arms:
             hand(cv, hpos[0], hpos[1], .18 * R2, PAYER_BED['skin'])
         duvet(cv, sit, breath)
     if grab:
-        phone_back(cv, hpos[0] + 2, hpos[1] - 34, .95, rot=ang - 14 + 10 * lift_, lit=1.0)
+        # the phone leaves the table exactly where it stood, gripped at its base, and turns toward him
+        # (a quick edge-on flip from screen-out to screen-in) as he lifts it
+        k = ease(lift_)
+        grip = (4, -26)                              # phone centre relative to the hand that reached for it
+        off = lerp2(grip, (2, -34), k)
+        px_, py_ = hpos[0] + off[0], hpos[1] + off[1]
+        rot = lerp(-6, ang - 14 + 10 * lift_, k)
+        flip = prog(t2, 4.05, 4.4)
+        sx = max(.06, abs(math.cos(math.pi * flip)))
+        cv.save()
+        cv.translate(px_, py_)
+        cv.rotate(rot)
+        cv.scale(sx, 1)
+        if flip < .5:
+            phone_front(cv, 0, 0, 1.0, 0, s=lerp(1.0, .95, k), rot=0)
+        else:
+            phone_back(cv, 0, 0, lerp(1.0, .95, k), rot=0, lit=1.0)
+        cv.restore()
     if arms_on_top:
         hand(cv, hpos[0], hpos[1], .18 * R2, PAYER_BED['skin'])
 
