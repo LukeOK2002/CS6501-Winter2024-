@@ -338,20 +338,21 @@ def bedroom_bg(cv, t2):
     wx0, wx1, wy0, wy1 = 110, 360, 640, 900
     frame = rrp(wx0, wy0, wx1, wy1, 10)
     drop_shadow(cv, frame, 6, 10, 30)
-    cv.drawPath(frame, paint((248, 246, 243)))
+    shaded(cv, frame, (186, 132, 88), (156, 108, 68), dx=-4, dy=-4)
     cv.save()
     cv.clipRect(R(wx0 + 14, wy0 + 14, wx1 - 14, wy1 - 14))
-    cv.drawRect(R(wx0, wy0, wx1, wy1), paint(shader=lin(0, wy0, 0, wy1, [mix((140, 140, 150), (246, 242, 234), sun),
-                                                                       mix((176, 174, 178), (234, 228, 218), sun)])))
+    # dawn sky warming into a clear blue morning
+    cv.drawRect(R(wx0, wy0, wx1, wy1), paint(shader=lin(0, wy0, 0, wy1, [mix((92, 104, 150), (138, 190, 230), sun),
+                                                                       mix((196, 150, 150), (252, 214, 170), sun)])))
     sy = 900 - 150 * sun
-    glow(cv, 280, sy, 120, (255, 248, 232), 170 * sun, mid=1)
-    cv.drawCircle(280, sy, 30, paint((255, 252, 246)))
+    glow(cv, 280, sy, 120, (255, 220, 140), 170 * sun, mid=1)
+    cv.drawCircle(280, sy, 30, paint((255, 222, 120)))
     for hx_, hw in [(110, 90), (190, 60), (240, 120)]:
-        cv.drawOval(R(hx_, 860, hx_ + hw * 1.6, 960), paint(mix((112, 112, 118), (206, 202, 196), sun)))
+        cv.drawOval(R(hx_, 860, hx_ + hw * 1.6, 960), paint(mix((70, 96, 84), (124, 170, 110), sun)))
     cv.restore()
-    cv.drawRect(R((wx0 + wx1) / 2 - 4, wy0 + 8, (wx0 + wx1) / 2 + 4, wy1 - 8), paint((248, 246, 243)))
-    cv.drawRect(R(wx0 + 8, (wy0 + wy1) / 2 - 4, wx1 - 8, (wy0 + wy1) / 2 + 4), paint((248, 246, 243)))
-    cv.drawRRect(skia.RRect.MakeRectXY(R(wx0 - 10, wy1 - 4, wx1 + 10, wy1 + 10), 4, 4), paint((240, 237, 233)))
+    cv.drawRect(R((wx0 + wx1) / 2 - 4, wy0 + 8, (wx0 + wx1) / 2 + 4, wy1 - 8), paint((176, 124, 82)))
+    cv.drawRect(R(wx0 + 8, (wy0 + wy1) / 2 - 4, wx1 - 8, (wy0 + wy1) / 2 + 4), paint((176, 124, 82)))
+    cv.drawRRect(skia.RRect.MakeRectXY(R(wx0 - 10, wy1 - 4, wx1 + 10, wy1 + 10), 4, 4), paint((160, 110, 70)))
     # curtains, swaying very slightly
     for i, (cx0, cx1) in enumerate(((wx0 - 40, wx0 + 30), (wx1 - 30, wx1 + 40))):
         sw = math.sin(t2 * 1.1 + i * 2) * 4
@@ -362,14 +363,14 @@ def bedroom_bg(cv, t2):
         c.lineTo(cx0 + sw, wy1 + 60)
         c.cubicTo(cx0 + sw, wy1, cx0 + sw * .3, wy0 + 200, cx0, wy0 - 30)
         c.close()
-        shaded(cv, c, (180, 176, 172), (152, 148, 144), dx=-8, dy=0)
+        shaded(cv, c, (224, 180, 92), (194, 148, 64), dx=-8, dy=0)
         for k in range(1, 3):
             xx = cx0 + (cx1 - cx0) * k / 3
             q = skia.Path()
             q.moveTo(xx, wy0 - 20)
             q.quadTo(xx + sw * .4, wy0 + 260, xx + sw, wy1 + 50)
-            cv.drawPath(q, paint((152, 148, 144), 120, stroke=3))
-    cv.drawRRect(skia.RRect.MakeRectXY(R(wx0 - 60, wy0 - 40, wx1 + 60, wy0 - 28), 6, 6), paint((88, 86, 86)))
+            cv.drawPath(q, paint((186, 138, 56), 130, stroke=3))
+    cv.drawRRect(skia.RRect.MakeRectXY(R(wx0 - 60, wy0 - 40, wx1 + 60, wy0 - 28), 6, 6), paint((120, 82, 52)))
     # wall clock (just after eight)
     ccx, ccy = 478, 790
     drop_shadow(cv, cp(ccx, ccy, 50), 5, 8, 35)
@@ -435,15 +436,17 @@ def phone_back(cv, x, y, s=1.0, rot=0, lit=1.0):
 
 def bedside_table(cv, t2, phone_here, lit, shake):
     body = rrp(TBL_X0, TBL_TOP + 8, TBL_X1, 1300, 8)
-    shaded(cv, body, (126, 122, 118), (100, 97, 94), dx=-6, dy=-6)
-    cv.drawRRect(skia.RRect.MakeRectXY(R(TBL_X0 - 8, TBL_TOP, TBL_X1 + 8, TBL_TOP + 14), 5, 5), paint((108, 105, 102)))
-    cv.drawRect(R(TBL_X0 + 12, 1176, TBL_X1 - 12, 1179), paint((100, 97, 94)))
-    cv.drawRRect(skia.RRect.MakeRectXY(R(884, 1146, 916, 1154), 4, 4), paint((74, 72, 70)))
+    shaded(cv, body, (186, 132, 88), (156, 108, 68), dx=-6, dy=-6)
+    cv.drawRRect(skia.RRect.MakeRectXY(R(TBL_X0 - 8, TBL_TOP, TBL_X1 + 8, TBL_TOP + 14), 5, 5), paint((164, 114, 74)))
+    cv.drawRect(R(TBL_X0 + 12, 1176, TBL_X1 - 12, 1179), paint((146, 100, 62)))
+    cv.drawRect(R(TBL_X0 + 12, 1236, TBL_X1 - 12, 1239), paint((146, 100, 62)))
+    for ky in (1150, 1210):
+        cv.drawRRect(skia.RRect.MakeRectXY(R(884, ky - 4, 916, ky + 4), 4, 4), paint((214, 172, 92)))
     # lamp (off)
     cv.drawOval(R(918, TBL_TOP - 8, 962, TBL_TOP + 2), paint((64, 62, 64)))
     cv.drawRect(R(936, 1020, 944, TBL_TOP - 4), paint((64, 62, 64)))
     shade = poly([(908, 1028), (972, 1028), (960, 962), (920, 962)])
-    shaded(cv, shade, (238, 236, 232), (212, 210, 206), dx=-6, dy=0)
+    shaded(cv, shade, (246, 230, 196), (222, 200, 160), dx=-6, dy=0)
     # folded glasses
     for sx in (-1, 1):
         cv.drawRRect(skia.RRect.MakeRectXY(R(902 + sx * 11 - 10, TBL_TOP - 12, 902 + sx * 11 + 10, TBL_TOP - 1), 4, 4),

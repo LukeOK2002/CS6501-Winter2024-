@@ -11,6 +11,7 @@ POOR = bw(dict(skin=(226, 186, 156), hair='#6A4E3A', style='curly', top=(128, 12
 RX, RR = 372, 70          # rich man x, head radius
 PX, PR = 790, 62          # poor man x, head radius
 BAG = (RX - 118, 1196)    # money bag centre (rich man's left hand)
+SENDS = [(.75, '€42.50'), (1.3, '€18.00'), (1.85, '€63.90'), (2.4, '€9.40'), (2.95, '€27.00')]
 
 
 def zoom(t):
@@ -292,7 +293,7 @@ def scene(cv, t):
 
     pop = eback(prog(t, 0, .5))
     phone_k = ease(prog(t, .4, .9))
-    laugh = ease(prog(t, 1.3, 1.8))
+    laugh = ease(prog(t, .95, 1.4))
     drain = prog(t, .95, 3.0)
     slump = ease(drain)
 
@@ -319,33 +320,53 @@ def scene(cv, t):
     cv.translate(-RX, -FLOOR)
     bag_s = 1 + .03 * collected + .06 * math.sin(math.pi * prog(t, 1.0 + (collected - 1) * .2 + .75, 1.0 + (collected - 1) * .2 + .95)) if collected else 1
     money_bag(cv, BAG[0], BAG[1], bag_s)
+    tap = sum(math.sin(math.pi * prog(t, ts - .12, ts + .08)) for ts, _ in SENDS)
     ph = rich_man(cv, t, laugh, phone_k)
+    ph = (ph[0], ph[1] + 8 * tap)
+    cam_phone = (ph[0] + 4, ph[1] - 30)
     if phone_k > 0:
         phone_screen(cv, ph[0] + 4, ph[1] - 30, rot=12, lit=phone_k)
         hand(cv, ph[0], ph[1], .2 * RR, RICH['skin'])
     cv.restore()
 
-    # request bubble from the phone toward the poor man
-    rk = eback(prog(t, .7, 1.1))
-    if rk > 0:
-        bx, by = 590, 905
+    # a stream of payment requests fired off from his phone, each new one pushing the last up
+    for j, (ts, amt) in enumerate(SENDS):
+        rk = prog(t, ts, ts + .4)
+        if rk <= 0:
+            continue
+        newer = sum(1 for ts2, _ in SENDS[j + 1:] if t >= ts2 - .22)
+        rise = sum(ease(prog(t, ts2 - .22, ts2 + .1)) for ts2, _ in SENDS[j + 1:])   # make room before the next pops
+        fade = 1 - prog(rise, 2.55, 2.95)
+        if fade <= 0:
+            continue
+        bx, by = 600, 905 - 92 * rise
+        sc = eback(rk) * (1 - .08 * min(rise, 2))
         cv.save()
         cv.translate(bx, by)
-        cv.scale(rk, rk)
+        cv.scale(sc, sc)
+        cv.saveLayerAlpha(None, int(255 * fade))
         bub = rrp(-120, -40, 120, 40, 40)
-        tail = poly([(-60, 30), (-95, 75), (-20, 36)])
         drop_shadow(cv, bub, 6, 10, 40)
-        cv.drawPath(tail, paint('#ffffff'))
+        if newer == 0:
+            cv.drawPath(poly([(-60, 30), (-95, 75), (-20, 36)]), paint('#ffffff'))
         cv.drawPath(bub, paint('#ffffff'))
         coin(cv, -80, 0, 1, 255, r=24)
         text(cv, 'Request', -44, -12, font('med', 20), hexc(MUTED), anchor='l')
-        text(cv, '€42.50', -44, 14, font('bold', 28), hexc(INK), anchor='l')
+        text(cv, amt, -44, 14, font('bold', 28), hexc(INK), anchor='l')
         cv.restore()
+        cv.restore()
+    # "sent" pulse at the phone each time
+    if phone_k > 0:
+        for ts, _ in SENDS:
+            pk = prog(t, ts - .05, ts + .4)
+            if 0 < pk < 1:
+                px_, py_ = cam_phone
+                cv.drawCircle(px_, py_, 30 + 50 * eout(pk), paint(OR, int(200 * (1 - pk)), stroke=4))
 
     for i, k in coins:
         sx, sy = wallet[0], wallet[1] - 30
         ex, ey = BAG[0], BAG[1] - 70
-        cx, cy = (sx + ex) / 2 + 30, 470 - 25 * (i % 3)
+        cx, cy = (sx + ex) / 2 + 30, 160 - 20 * (i % 3)
         e = ease(k)
         x = (1 - e) ** 2 * sx + 2 * (1 - e) * e * cx + e * e * ex
         y = (1 - e) ** 2 * sy + 2 * (1 - e) * e * cy + e * e * ey
