@@ -3,28 +3,33 @@ once the Revolut requests are dropped."""
 from mono import *
 from ireland_chart import wrap
 
-DUR = 11.5
+DUR = 12.0
 TITLE = wrap([("Not paying Revolut requests allows for ", INK), ("more financial flexibility.", OR)], font('bold', 56), 900)
 
 PAY = 1900                                   # monthly take-home pay (EUR)
-CATS = [('Rent', 1150, 'rent'), ('Food', 420, 'food'), ('Gym', 45, 'gym'), ('Revolut requests', 213, 'req')]
+CATS = [('Rent', 700, 'rent'), ('Food', 420, 'food'), ('Transport', 150, 'bus'), ('Entertainment', 240, 'fun'),
+        ('Gym', 45, 'gym'), ('Vapes', 60, 'vape'), ('Revolut requests', 213, 'req')]     # stacked bottom-up
+NREQ = len(CATS) - 1                         # the requests block sits on top of the stack
 LEFT0 = PAY - sum(v for _, v, _ in CATS)     # 72
 REQ = 213
 
-T_DROP = [1.3, 1.85, 2.35, 2.85]             # each category drops into the budget
-T_TIGHT = 3.7                                # "left over" + % spent appear
-T_RM = 5.2                                   # requests are struck out and removed
+T_DROP = [1.2, 1.55, 1.9, 2.25, 2.6, 2.95, 3.45]   # each category drops into the budget
+T_TIGHT = 4.2                                # "left over" + % spent appear
+T_RM = 5.7                                   # requests are struck out and removed
 T_FREE = T_RM + .7                           # left-over space opens up
 T_BADGE = T_FREE + 1.1
 
 # budget column
-BX0, BX1, BY0, BY1 = 140, 380, 590, 1300
+BX0, BX1, BY0, BY1 = 130, 380, 545, 1205     # generous padding below the column for the badge
 PX = (BY1 - BY0) / PAY
 GAP = 4
-ROW_X = 470
-ROW_GAP = 74
+ROW_X = 466
+ROW_GAP = 67
+REQ_TOP = BY1 - sum(v for _, v, _ in CATS[:NREQ]) * PX - REQ * PX
 
-GREYS = {'rent': (70, 68, 74), 'food': (118, 114, 118), 'gym': (166, 161, 162)}
+# neutral ramp, darkest at the bottom; orange is kept for the requests
+GREYS = {'rent': (62, 60, 66), 'food': (90, 88, 94), 'bus': (118, 115, 120), 'fun': (144, 140, 144),
+         'gym': (168, 164, 165), 'vape': (192, 188, 188)}
 
 
 def eur(v):
@@ -55,6 +60,35 @@ def icon(cv, kind, x, y, a=255):
         for s in (-1, 1):
             cv.drawRRect(skia.RRect.MakeRectXY(R(x + s * 13 - 4, y - 12, x + s * 13 + 4, y + 12), 2, 2), ink)
             cv.drawRRect(skia.RRect.MakeRectXY(R(x + s * 20 - 3, y - 8, x + s * 20 + 3, y + 8), 2, 2), ink)
+    elif kind == 'bus':
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 15, y - 17, x + 15, y + 12), 6, 6), ink)
+        pale = paint((238, 235, 231), a)
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 11, y - 12, x + 11, y - 1), 2, 2), pale)
+        cv.drawRect(R(x - .8, y - 12, x + .8, y - 1), ink)
+        for s in (-1, 1):
+            cv.drawCircle(x + s * 8, y + 5, 2.6, pale)
+            cv.drawRRect(skia.RRect.MakeRectXY(R(x + s * 9 - 4, y + 10, x + s * 9 + 4, y + 17), 2, 2), ink)
+    elif kind == 'fun':                                  # clapperboard
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 16, y - 4, x + 16, y + 16), 3, 3), ink)
+        cv.save()
+        cv.rotate(-16, x - 16, y - 6)
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 16, y - 14, x + 16, y - 6), 2, 2), ink)
+        for k in range(3):
+            cv.drawPath(poly([(x - 10 + k * 10, y - 14), (x - 5 + k * 10, y - 14), (x - 9 + k * 10, y - 6),
+                              (x - 14 + k * 10, y - 6)]), paint((238, 235, 231), a))
+        cv.restore()
+        for k in range(3):
+            cv.drawPath(poly([(x - 10 + k * 10, y - 4), (x - 5 + k * 10, y - 4), (x - 9 + k * 10, y + 2),
+                              (x - 14 + k * 10, y + 2)]), paint((238, 235, 231), a))
+    elif kind == 'vape':
+        for cx_, cy_, rr_ in ((x + 9, y - 13, 6), (x + 15, y - 7, 5), (x + 4, y - 18, 4.5), (x + 13, y - 16, 4)):
+            cv.drawCircle(cx_, cy_, rr_, paint((178, 174, 172), a))
+        cv.save()
+        cv.rotate(-40, x, y)
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 5, y - 9, x + 5, y + 20), 4, 4), ink)
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 3, y - 16, x + 3, y - 8), 2, 2), ink)
+        cv.drawCircle(x, y + 10, 2.4, paint(OR, a))
+        cv.restore()
     elif kind == 'req':
         coin(cv, x, y, 1.0, a, r=17)
     elif kind == 'left':
@@ -127,12 +161,14 @@ def budget_column(cv, t):
         cv.restore()
     cv.restore()
     # the requests block: highlighted, then struck out and carried away
-    y0, y1, d = blocks[3]
+    y0, y1, d = blocks[NREQ]
     if d > 0 and rm < 1:
         h = REQ * PX
-        top = BY1 - sum(v for _, v, _ in CATS[:3]) * PX - h
+        top = REQ_TOP
         off = -(BY1 - BY0) * .6 * (1 - d)
         cv.save()
+        if rm <= 0:                                       # stays inside the column until it is removed
+            cv.clipPath(col, skia.ClipOp.kIntersect, True)
         e = ease(rm)
         cx, cy = (BX0 + BX1) / 2, top + h / 2
         cv.translate(cx - 330 * e, cy + off + 40 * e)
@@ -141,7 +177,7 @@ def budget_column(cv, t):
         cv.scale(sc, sc)
         cv.saveLayerAlpha(None, int(255 * min(1, d * 2) * (1 - prog(rm, .4, 1))))
         r = rrp(BX0 + 8 - cx, -h / 2 + GAP / 2, BX1 - 8 - cx, h / 2 - GAP / 2, 10)
-        pulse = math.sin(math.pi * prog(t, T_DROP[3] + .5, T_DROP[3] + 1.2))
+        pulse = math.sin(math.pi * prog(t, T_DROP[NREQ] + .5, T_DROP[NREQ] + 1.2))
         if pulse > 0:
             glow(cv, 0, 0, 170, OR, int(90 * pulse), mid=1)
         shaded(cv, r, OR, OR_D, dx=-6, dy=0)
@@ -167,23 +203,33 @@ def rows(cv, t, blocks, free):
     items = []        # top-to-bottom: (key, label, amount, kind, desired y, alpha, anchor y)
     fy0, fy1 = free
     items.append(('left', 'Left over', left, 'left', (fy0 + fy1) / 2, la, (fy0 + fy1) / 2))
-    for i in range(3, -1, -1):
+    for i in range(NREQ, -1, -1):
         name, v, kind = CATS[i]
         y0, y1, d = blocks[i]
         a = min(1, d * 1.6)
         if kind == 'req':
             a *= 1 - prog(t, T_RM + .5, T_RM + 1.0)
-            anchor = BY1 - sum(vv for _, vv, _ in CATS[:3]) * PX - REQ * PX / 2
+            anchor = REQ_TOP + REQ * PX / 2
         else:
             anchor = y1 - v * PX / 2
         items.append((kind, name, v * min(1, d * 1.15), kind, anchor, a, anchor))
-    # spread labels so they never overlap (gap shrinks with a fading row)
-    ys = [it[4] for it in items]
-    for i in range(len(ys) - 2, -1, -1):
-        ys[i] = min(ys[i], ys[i + 1] - ROW_GAP * max(items[i + 1][5], items[i][5]))
-    ys[0] = max(ys[0], 560)
+    # spread labels so they never overlap: closest fit to each block's centre with a minimum gap between
+    # rows (pool-adjacent-violators); a fading row hands its gap over smoothly
+    gaps = [ROW_GAP * (items[i][5] + items[i + 1][5]) / 2 for i in range(len(items) - 1)]
+    cum = [0]
+    for g in gaps:
+        cum.append(cum[-1] + g)
+    pools = []                                           # [mean target, count]
+    for it, c in zip(items, cum):
+        pools.append([it[4] - c, 1])
+        while len(pools) > 1 and pools[-2][0] > pools[-1][0]:
+            (m1, n1), (m2, n2) = pools.pop(), pools.pop()
+            pools.append([(m1 * n1 + m2 * n2) / (n1 + n2), n1 + n2])
+    zs = [m for m, n in pools for _ in range(n)]
+    ys = [z + c for z, c in zip(zs, cum)]
+    ys[0] = max(ys[0], 556)                              # keep the top row clear of the % pill
     for i in range(1, len(ys)):
-        ys[i] = max(ys[i], ys[i - 1] + ROW_GAP * min(1, max(items[i - 1][5], items[i][5])))
+        ys[i] = max(ys[i], ys[i - 1] + gaps[i - 1])
     for (key, label, amt, kind, _, a, anchor), y in zip(items, ys):
         if a <= 0.01:
             continue
@@ -197,17 +243,17 @@ def rows(cv, t, blocks, free):
         cv.drawPath(lp, paint(OR if hl else (150, 146, 142), stroke=2.5))
         cv.drawCircle(BX1 + 8, anchor, 4.5, paint(OR if hl else (150, 146, 142)))
         # icon disc, name, amount
-        cv.drawCircle(ROW_X + 26, y, 28, paint((250, 228, 212) if hl else (238, 235, 231)))
+        cv.drawCircle(ROW_X + 26, y, 27, paint((250, 228, 212) if hl else (238, 235, 231)))
         icon(cv, kind, ROW_X + 26, y)
-        fn = font('bold' if hl else 'semi', 31)
-        text(cv, label, ROW_X + 70, y, fn, hexc(INK), anchor='l')
-        fa = font('bold', 32)
+        fn = font('bold' if hl else 'semi', 30)
+        text(cv, label, ROW_X + 68, y, fn, hexc(INK), anchor='l')
+        fa = font('bold', 31)
         text(cv, eur(amt), 975, y, fa, hexc(OR if (hl or (kind == 'left' and grow > 0)) else INK), anchor='r')
         if hl:
             sk = eout(prog(t, T_RM - .2, T_RM + .3))
             if sk > 0:
                 w = fn.measureText(label) + 20
-                x0 = ROW_X + 60
+                x0 = ROW_X + 58
                 cv.drawLine(x0, y + 1, x0 + w * sk, y + 1, paint(INK, stroke=4))
                 cv.drawLine(975 - fa.measureText(eur(amt)) - 6, y + 1,
                             975 - fa.measureText(eur(amt)) - 6 + (fa.measureText(eur(amt)) + 12) * sk, y + 1,
@@ -224,7 +270,7 @@ def header_card(cv, t):
         f = font('bold', 30)
         s = f'{pct:.0f}% of pay spent'
         tw = f.measureText(s)
-        x1, y = 980, 492
+        x1, y = 980, 478
         pill = rrp(x1 - tw - 44, y - 30, x1, y + 30, 30)
         cv.saveLayerAlpha(None, int(255 * sa))
         drop_shadow(cv, pill, 4, 8, 35)
@@ -241,7 +287,7 @@ def badge(cv, t):
     f1, f2 = font('bold', 40), font('med', 28)
     s1, s2 = '+' + eur(REQ), ' freed up every month'
     w = f1.measureText(s1) + f2.measureText(s2)
-    cx, cy = 540, 1338
+    cx, cy = 540, 1298
     cv.save()
     cv.translate(cx, cy)
     cv.scale(e, e)
