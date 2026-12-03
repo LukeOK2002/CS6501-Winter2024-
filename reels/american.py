@@ -1,5 +1,6 @@
 """Slide 2 - American tradition taking root in Europe: waving flag -> map with highlighted countries."""
 import json
+import numpy as np
 from mono import *
 
 DUR = 12.5
@@ -63,21 +64,23 @@ BADGE = (175, 1005, 128, 68)      # centre x, centre y, w, h  (Atlantic, west of
 NL = P(5.0, 52.2)
 
 
-# ---------------------------------------------------------------- flag image (flat, rendered once)
+# ---------------------------------------------------------------- flag texture (flat, rendered once at 2x)
 FW, FH = 660, 348
+TS = 2
 
 
 def _make_flag():
-    info = skia.ImageInfo.Make(FW, FH, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType)
+    info = skia.ImageInfo.Make(FW * TS, FH * TS, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType)
     surf = skia.Surface.MakeRaster(info)
     c = surf.getCanvas()
-    c.clear(col('#ffffff'))
+    c.scale(TS, TS)
+    c.clear(col((250, 249, 246)))
     sh = FH / 13
     for k in range(13):
         if k % 2 == 0:
             c.drawRect(R(0, k * sh, FW, (k + 1) * sh + .5), paint((30, 29, 32)))
     cw, ch = FW * .4, sh * 7
-    c.drawRect(R(0, 0, cw, ch), paint((74, 74, 82)))
+    c.drawRect(R(0, 0, cw, ch), paint((66, 66, 74)))
     for r in range(9):
         n = 6 if r % 2 == 0 else 5
         for j in range(n):
@@ -89,54 +92,99 @@ def _make_flag():
                 an = -math.pi / 2 + q * math.pi / 5
                 pts.append((u + rr * math.cos(an), v + rr * math.sin(an)))
             c.drawPath(poly(pts), paint('#ffffff'))
-    return surf.makeImageSnapshot()
+    # faint stitched seams between the stripes
+    for k in range(1, 13):
+        y = k * sh
+        x_start = cw if k < 7 else 0
+        c.drawLine(x_start, y, FW, y, paint((128, 126, 124), 60, stroke=.8))
+    return surf.makeImageSnapshot().withDefaultMipmaps()
 
 
 FLAG = _make_flag()
-SAMP = skia.SamplingOptions(skia.FilterMode.kLinear)
+SAMP = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
+FLAG_SHADER = FLAG.makeShader(skia.TileMode.kClamp, skia.TileMode.kClamp, SAMP)
+
+# ---------------------------------------------------------------- cloth simulation (analytic waves on a mesh)
+NU, NV = 72, 30
+_U = np.linspace(0, 1, NU + 1)
+_V = np.linspace(0, 1, NV + 1)
+UU, VV = np.meshgrid(_U, _V)                  # (NV+1, NU+1)
+IDX = []
+for _j in range(NV):
+    for _i in range(NU):
+        _a = _j * (NU + 1) + _i
+        IDX += [_a, _a + 1, _a + NU + 1, _a + 1, _a + NU + 2, _a + NU + 1]
+TEX = [skia.Point(float(u * FW * TS), float(v * FH * TS)) for v in _V for u in _U]
+LIGHT = np.array([-.45, -.6, .66])
+LIGHT /= np.linalg.norm(LIGHT)
+HALF = LIGHT + np.array([0., 0., 1.])
+HALF /= np.linalg.norm(HALF)
+TRI = skia.Vertices.VertexMode.kTriangles_VertexMode
 
 
-def wave(u, t, amp):
-    a = amp * (.15 + .85 * u)
-    return a * math.sin(u * 7.5 - t * 4.2) + a * .35 * math.sin(u * 13 - t * 6.1 + 1)
+def cloth(t, x0, y0, w, h, amp):
+    """Mesh positions and shading for a flag pinned at its hoist, rippling in a gusty breeze.
+    amp = depth of the folds in px (0 = flat)."""
+    tp = .95 * t + .1 * math.sin(.8 * t)                       # wave clock, with gusts
+    gust = 1 + .2 * math.sin(.6 * t + .4) + .08 * math.sin(1.9 * t)
+    env = (1 - np.exp(-3.4 * UU)) * (.6 + .4 * UU)              # pinned at the pole, freer at the fly
+    ph1 = 2 * math.pi * (1.3 * UU - tp) + 1.2 * VV              # main diagonal ripples
+    ph2 = 2 * math.pi * (2.45 * UU - 1.55 * tp) - .9 * VV + 1.3
+    ph3 = 2 * math.pi * (4.1 * UU - 2.2 * tp) + 2.3 * VV        # flutter at the free end
+    Z = amp * gust * (env * (np.sin(ph1) + .3 * np.sin(ph2)) + .16 * UU ** 3 * np.sin(ph3))
+    du, dv = w / NU, h / NV
+    Zx = np.gradient(Z, du, axis=1)
+    Zy = np.gradient(Z, dv, axis=0)
+    # cloth tilted out of the picture plane covers less width (foreshortening)
+    step = du / np.sqrt(1 + Zx ** 2)
+    X = x0 + np.concatenate([np.zeros((NV + 1, 1)), np.cumsum((step[:, 1:] + step[:, :-1]) / 2, axis=1)], axis=1)
+    # seen from slightly above, plus a little gravity droop toward the fly
+    Y = y0 + VV * h + .36 * Z + .4 * amp * UU ** 1.7 * (.35 + .65 * VV)
+    nz = 1 / np.sqrt(1 + Zx ** 2 + Zy ** 2)
+    nx, ny = -Zx * nz, -Zy * nz
+    rel = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2] - LIGHT[2]
+    depth = np.clip(-Z / (amp + 1e-3), 0, 1)                     # folds that recede get a touch darker
+    shade = np.clip(1 + 1.35 * np.minimum(rel, 0) - .08 * depth, .45, 1)
+    spec = np.clip(nx * HALF[0] + ny * HALF[1] + nz * HALF[2], 0, 1)
+    hi = np.clip(1.6 * np.maximum(rel, 0) + 6 * np.maximum(spec ** 24 - HALF[2] ** 24, 0), 0, 1)
+    return X, Y, shade, hi
 
 
-def wave_slope(u, t, amp):
-    e = .004
-    return (wave(u + e, t, amp) - wave(u - e, t, amp)) / (2 * e)
+def flag_mesh(c, t, x0, y0, w, h, amp):
+    X, Y, shade, hi = cloth(t, x0, y0, w, h, amp)
+    pos = [skia.Point(float(x), float(y)) for x, y in zip(X.ravel(), Y.ravel())]
+    sv = (shade.ravel() * 255).astype(int)
+    cols = [int(0xFF000000 | (s << 16) | (s << 8) | s) for s in sv]
+    p = skia.Paint()
+    p.setShader(FLAG_SHADER)
+    c.drawVertices(skia.Vertices.MakeCopy(TRI, pos, TEX, cols, IDX), p, skia.BlendMode.kModulate)
+    ha = (hi.ravel() * 90).astype(int)
+    cols2 = [int((a << 24) | 0xFFFFFF) for a in ha]
+    c.drawVertices(skia.Vertices.MakeCopy(TRI, pos, None, cols2, IDX), skia.Paint(), skia.BlendMode.kDst)   # kDst = vertex colours only
+    return X, Y
 
 
-def flag_wavy(cv, t, x0, y0, w, h, amp, alpha=255):
-    """Draw the flag image sliced into 1px columns displaced by a travelling wave, with cloth shading."""
-    cv.saveLayerAlpha(None, int(alpha))
-    n = max(2, int(w))
-    sx = FW / n
-    # soft shadow
-    sp = skia.Path()
-    for i in range(n + 1):
-        u = i / n
-        sp.lineTo(x0 + u * w, y0 + wave(u, t, amp)) if i else sp.moveTo(x0, y0 + wave(0, t, amp))
-    for i in range(n, -1, -1):
-        u = i / n
-        sp.lineTo(x0 + u * w, y0 + h + wave(u, t, amp))
-    sp.close()
-    cv.save()
-    cv.translate(10, 16)
-    cv.drawPath(sp, paint(INK, 40, blur=16))
-    cv.restore()
-    for i in range(n):
-        u = (i + .5) / n
-        d = wave(u, t, amp)
-        sl = wave_slope(u, t, amp)
-        squeeze = 1 - .03 * abs(sl) / max(amp, 1)
-        dst = R(x0 + i * w / n, y0 + d + h * (1 - squeeze) / 2, x0 + (i + 1) * w / n + .6, y0 + d + h * (1 + squeeze) / 2)
-        cv.drawImageRect(FLAG, R(i * sx, 0, (i + 1) * sx, FH), dst, SAMP, paint())
-        shade = clamp(sl / (amp * 9 + 1e-3), -1, 1) if amp > .5 else 0
-        if shade > 0:
-            cv.drawRect(dst, paint((0, 0, 0), int(95 * shade)))
-        elif shade < 0:
-            cv.drawRect(dst, paint((255, 255, 255), int(70 * -shade)))
-    cv.restore()
+def supersampled(cv, box, fn, S=4):
+    """Render fn(canvas) at S x resolution inside box (screen px) and box-filter it down: clean edges on the mesh."""
+    l, tp, r, b = int(math.floor(box[0])), int(math.floor(box[1])), int(math.ceil(box[2])), int(math.ceil(box[3]))
+    w, h = r - l, b - tp
+    if w <= 0 or h <= 0:
+        return
+    surf = skia.Surface.MakeRasterN32Premul(w * S, h * S)
+    c = surf.getCanvas()
+    c.clear(0)
+    c.scale(S, S)
+    c.translate(-l, -tp)
+    fn(c)
+    img = surf.makeImageSnapshot()
+    lin_s = skia.SamplingOptions(skia.FilterMode.kLinear)
+    while S > 1:
+        S //= 2
+        s2 = skia.Surface.MakeRasterN32Premul(w * S, h * S)
+        s2.getCanvas().clear(0)
+        s2.getCanvas().drawImageRect(img, R(0, 0, w * S, h * S), lin_s)
+        img = s2.makeImageSnapshot()
+    cv.drawImage(img, l, tp)
 
 
 def clouds(cv, t, a=1.0):
@@ -150,6 +198,14 @@ def clouds(cv, t, a=1.0):
         cv.drawPath(p, paint('#ffffff', int(200 * a)))
 
 
+FX0, FY0 = 250, 640            # hoist corner of the flag
+POLE_X = FX0 - 13             # pole centre
+
+
+def pole_alpha(t):
+    return 1 - prog(t, T_MAP, T_MAP + .5)
+
+
 def flag_scene(cv, t):
     l, tp, rr, b = CARD
     k = ease(prog(t, T_MAP, T_MAP + 1.1))
@@ -158,28 +214,60 @@ def flag_scene(cv, t):
     bot = mix((246, 244, 241), (226, 223, 219), k)
     cv.drawRect(R(l, tp, rr, b), paint(shader=lin(0, tp, 0, b, [top, bot])))
     clouds(cv, t, 1 - k)
-    # pole (fades out)
-    pa = int(255 * (1 - prog(t, T_MAP, T_MAP + .5)))
-    fx0, fy0 = 250, 640
+    pa = int(255 * pole_alpha(t))
     if pa > 0:
-        pole = rrp(fx0 - 19, fy0 - 40, fx0 - 1, b + 20, 9)
         cv.saveLayerAlpha(None, pa)
-        shaded(cv, pole, (96, 92, 90), (64, 60, 58), dx=-5, dy=0)
-        shaded(cv, cp(fx0 - 10, fy0 - 52, 17), (70, 66, 64), (40, 38, 38), dx=-4, dy=-4)
+        px = POLE_X
+        # metal pole: cylindrical shading
+        pole = rrp(px - 9, FY0 - 50, px + 9, b + 20, 9)
+        cv.drawPath(pole, paint(shader=lin(px - 9, 0, px + 9, 0,
+                                           [(74, 72, 74), (150, 148, 146), (196, 194, 191), (120, 118, 118), (62, 60, 62)],
+                                           [0, .3, .42, .7, 1])))
+        # collar under the finial
+        cv.drawRRect(skia.RRect.MakeRectXY(R(px - 13, FY0 - 58, px + 13, FY0 - 48), 4, 4),
+                     paint(shader=lin(px - 13, 0, px + 13, 0, [(70, 68, 68), (180, 178, 175), (64, 62, 62)], [0, .4, 1])))
+        # ball finial
+        fy = FY0 - 78
+        cv.drawCircle(px, fy, 20, paint(shader=rad(px - 7, fy - 8, 26, [(222, 220, 216), (140, 138, 136), (70, 68, 68)], [0, .5, 1])))
+        cv.drawCircle(px - 7, fy - 8, 5, paint('#ffffff', 170))
+        # halyard: from the top of the pole down to a cleat
+        rope = paint((88, 84, 82), stroke=2.4)
+        hp = skia.Path()
+        hp.moveTo(px + 6, fy + 12)
+        hp.quadTo(px + 12, FY0 - 20, FX0 + 4, FY0 + 10)
+        hp.moveTo(FX0 + 4, FY0 + FH - 10)
+        hp.quadTo(px + 14, FY0 + FH + 140, px + 8, b - 120)
+        cv.drawPath(hp, rope)
+        cv.drawRRect(skia.RRect.MakeRectXY(R(px + 6, b - 128, px + 14, b - 104), 3, 3), paint((70, 68, 68)))
         cv.restore()
     return k
 
 
 def flag_draw(cv, t, k):
-    fx0, fy0 = 250, 640
     bx, by, bw, bh = BADGE
-    x0 = lerp(fx0, bx - bw / 2, k)
-    y0 = lerp(fy0, by - bh / 2, k)
+    x0 = lerp(FX0, bx - bw / 2, k)
+    y0 = lerp(FY0, by - bh / 2, k)
     w = lerp(FW, bw, k)
     h = lerp(FH, bh, k)
-    amp = 26 * (1 - k)
+    amp = 46 * (1 - k)
+    pa = pole_alpha(t)
     if k < 1:
-        flag_wavy(cv, t, x0, y0, w, h, amp)
+        def fn(c):
+            flag_mesh(c, t, x0, y0, w, h, amp)
+            if pa > 0:
+                # canvas heading sleeve at the hoist, with two grommets clipped to the pole
+                c.saveLayerAlpha(None, int(255 * pa))
+                sl = R(x0 - 4, y0 - 1, x0 + 14, y0 + h + 1)
+                c.drawRect(sl, paint(shader=lin(x0 - 4, 0, x0 + 14, 0, [(214, 211, 206), (246, 244, 240), (200, 197, 192)], [0, .45, 1])))
+                for gy in (y0 + 12, y0 + h - 12):
+                    c.drawCircle(x0 + 5, gy, 5, paint((96, 92, 90), stroke=2.6))
+                    clip = skia.Path()
+                    clip.moveTo(x0 + 1, gy)
+                    clip.quadTo(POLE_X + 4, gy - 9, POLE_X - 10, gy - 1)
+                    c.drawPath(clip, paint((70, 68, 68), stroke=3))
+                c.restore()
+        pad = amp + 30
+        supersampled(cv, (min(x0, POLE_X) - 24, y0 - pad, x0 + w + 20, y0 + h + pad * 1.2), fn)
     else:
         card = rrp(x0 - 7, y0 - 7, x0 + w + 7, y0 + h + 7, 10)
         drop_shadow(cv, card, 6, 10, 45)

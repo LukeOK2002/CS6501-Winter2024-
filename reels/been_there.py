@@ -5,12 +5,12 @@ DUR = 14.0
 T_WIPE = 6.0          # circle wipe start
 T2 = 6.7              # bedroom scene local zero
 
-ANNA = bw(dict(skin=SKIN_LIGHT, hair='#2C2826', style='long', top=(70, 70, 76)))
-TOMAS = bw(dict(skin=SKIN_MED, hair='#4A4440', style='short', beard=True, beardc='#4A4440', top=(166, 160, 152)))
-AMARA = bw(dict(skin=SKIN_DEEP, hair='#1C1A1B', style='curly', top=(204, 197, 188)))
-PAYER = bw(dict(skin=SKIN_TAN, hair='#1E1C1D', style='short', top=(92, 92, 100), glasses=True))
+ANNA = bw(dict(skin=SKIN_LIGHT, hair='#3A2620', style='long', top=(150, 46, 66)))
+TOMAS = bw(dict(skin=SKIN_MED, hair='#6B4A32', style='short', beard=True, beardc='#6B4A32', top=(98, 146, 102)))
+AMARA = bw(dict(skin=SKIN_DEEP, hair='#1C1412', style='curly', top=(122, 100, 176)))
+PAYER = bw(dict(skin=SKIN_TAN, hair='#221A16', style='short', top=(46, 72, 132), glasses=True))
 PAYER_PJ = bw(dict(PAYER, top=(172, 172, 172), glasses=False))
-WAITER = bw(dict(skin=SKIN_MED, hair='#2A2624', style='buzz', top=(34, 34, 38)))
+WAITER = bw(dict(skin=(238, 204, 176), hair='#2E2420', style='buzz', top=(34, 34, 38)))
 
 R1 = 76            # head radius, restaurant
 TABLE_BACK, TABLE_FRONT = 1222, 1292
@@ -306,18 +306,23 @@ def blink_at(t, times, dur=.16):
 
 
 # ---------------------------------------------------------------- bedroom
-PIV = (560, 1112)     # hip pivot
-R2 = 60
-YF2 = PIV[1] + 1.1 * R2
+R2 = 64
+PIV_LIE = (556, 1114)      # hip pivot while lying
+PIV_SIT = (668, 1114)      # he shuffles up toward the headboard as he sits
+PAYER_BED = bw(dict(PAYER, top=(58, 112, 168), glasses=False))    # blue t-shirt
+TBL_X0, TBL_X1, TBL_TOP = 832, 968, 1104
+PHONE_ON_TABLE = (866, 1060)
 
 
 def bedroom_bg(cv, t2):
     l, tp, rr, b = CARD
     sun = eout(prog(t2, 0, 2.2))
-    cv.drawRect(R(l, tp, rr, b), paint(shader=lin(0, tp, 0, b, [mix((214, 210, 206), (236, 231, 225), sun),
-                                                                 mix((200, 195, 190), (222, 215, 207), sun)])))
-    cv.drawRect(R(l, 1300, rr, b), paint((206, 198, 189)))
-    cv.drawRect(R(l, 1300, rr, 1306), paint((188, 180, 171)))
+    cv.drawRect(R(l, tp, rr, b), paint(shader=lin(0, tp, 0, b, [mix((206, 206, 210), (236, 233, 229), sun),
+                                                                 mix((192, 192, 196), (222, 218, 213), sun)])))
+    cv.drawRect(R(l, 1300, rr, b), paint((204, 199, 193)))
+    cv.drawRect(R(l, 1300, rr, 1306), paint((186, 181, 175)))
+    # skirting board
+    cv.drawRect(R(l, 1284, rr, 1300), paint((236, 233, 229)))
     # window
     wx0, wx1, wy0, wy1 = 110, 360, 640, 900
     frame = rrp(wx0, wy0, wx1, wy1, 10)
@@ -325,81 +330,151 @@ def bedroom_bg(cv, t2):
     cv.drawPath(frame, paint((248, 246, 243)))
     cv.save()
     cv.clipRect(R(wx0 + 14, wy0 + 14, wx1 - 14, wy1 - 14))
-    cv.drawRect(R(wx0, wy0, wx1, wy1), paint(shader=lin(0, wy0, 0, wy1, [mix((150, 150, 158), (246, 240, 230), sun),
-                                                                       mix((180, 176, 176), (236, 226, 212), sun)])))
+    cv.drawRect(R(wx0, wy0, wx1, wy1), paint(shader=lin(0, wy0, 0, wy1, [mix((140, 140, 150), (246, 242, 234), sun),
+                                                                       mix((176, 174, 178), (234, 228, 218), sun)])))
     sy = 900 - 150 * sun
-    glow(cv, 280, sy, 110, (255, 246, 224), 160 * sun, mid=1)
-    cv.drawCircle(280, sy, 30, paint((255, 252, 244)))
+    glow(cv, 280, sy, 120, (255, 248, 232), 170 * sun, mid=1)
+    cv.drawCircle(280, sy, 30, paint((255, 252, 246)))
     for hx_, hw in [(110, 90), (190, 60), (240, 120)]:
-        cv.drawOval(R(hx_, 860, hx_ + hw * 1.6, 960), paint(mix((120, 120, 124), (210, 204, 196), sun)))
+        cv.drawOval(R(hx_, 860, hx_ + hw * 1.6, 960), paint(mix((112, 112, 118), (206, 202, 196), sun)))
     cv.restore()
     cv.drawRect(R((wx0 + wx1) / 2 - 4, wy0 + 8, (wx0 + wx1) / 2 + 4, wy1 - 8), paint((248, 246, 243)))
     cv.drawRect(R(wx0 + 8, (wy0 + wy1) / 2 - 4, wx1 - 8, (wy0 + wy1) / 2 + 4), paint((248, 246, 243)))
-    # curtains
-    for cx0, cx1 in ((wx0 - 40, wx0 + 30), (wx1 - 30, wx1 + 40)):
-        c = rrp(cx0, wy0 - 30, cx1, wy1 + 60, 18)
-        shaded(cv, c, (176, 168, 160), (150, 142, 134), dx=-8, dy=0)
+    cv.drawRRect(skia.RRect.MakeRectXY(R(wx0 - 10, wy1 - 4, wx1 + 10, wy1 + 10), 4, 4), paint((240, 237, 233)))
+    # curtains, swaying very slightly
+    for i, (cx0, cx1) in enumerate(((wx0 - 40, wx0 + 30), (wx1 - 30, wx1 + 40))):
+        sw = math.sin(t2 * 1.1 + i * 2) * 4
+        c = skia.Path()
+        c.moveTo(cx0, wy0 - 30)
+        c.lineTo(cx1, wy0 - 30)
+        c.cubicTo(cx1 + sw * .3, wy0 + 200, cx1 + sw, wy1, cx1 + sw, wy1 + 60)
+        c.lineTo(cx0 + sw, wy1 + 60)
+        c.cubicTo(cx0 + sw, wy1, cx0 + sw * .3, wy0 + 200, cx0, wy0 - 30)
+        c.close()
+        shaded(cv, c, (180, 176, 172), (152, 148, 144), dx=-8, dy=0)
         for k in range(1, 3):
             xx = cx0 + (cx1 - cx0) * k / 3
-            cv.drawLine(xx, wy0 - 20, xx, wy1 + 50, paint((150, 142, 134), 120, stroke=3))
-    cv.drawRRect(skia.RRect.MakeRectXY(R(wx0 - 60, wy0 - 40, wx1 + 60, wy0 - 28), 6, 6), paint((90, 84, 80)))
+            q = skia.Path()
+            q.moveTo(xx, wy0 - 20)
+            q.quadTo(xx + sw * .4, wy0 + 260, xx + sw, wy1 + 50)
+            cv.drawPath(q, paint((152, 148, 144), 120, stroke=3))
+    cv.drawRRect(skia.RRect.MakeRectXY(R(wx0 - 60, wy0 - 40, wx1 + 60, wy0 - 28), 6, 6), paint((88, 86, 86)))
     # wall clock (just after eight)
-    ccx, ccy = 730, 850
-    drop_shadow(cv, cp(ccx, ccy, 52), 5, 8, 35)
-    shaded(cv, cp(ccx, ccy, 52), (250, 248, 245), (226, 221, 215), dx=-5, dy=-5)
-    cv.drawCircle(ccx, ccy, 52, paint((70, 66, 62), stroke=6))
+    ccx, ccy = 478, 790
+    drop_shadow(cv, cp(ccx, ccy, 50), 5, 8, 35)
+    shaded(cv, cp(ccx, ccy, 50), (250, 249, 247), (226, 224, 221), dx=-5, dy=-5)
+    cv.drawCircle(ccx, ccy, 50, paint((70, 68, 68), stroke=6))
     for k in range(12):
         a = k * math.tau / 12
-        cv.drawLine(ccx + math.cos(a) * 38, ccy + math.sin(a) * 38, ccx + math.cos(a) * 44, ccy + math.sin(a) * 44,
-                    paint((90, 86, 82), stroke=3))
+        cv.drawLine(ccx + math.cos(a) * 36, ccy + math.sin(a) * 36, ccx + math.cos(a) * 42, ccy + math.sin(a) * 42,
+                    paint((90, 88, 88), stroke=3))
     mins = 4 + t2 * .5
     am = math.radians(mins * 6 - 90)
     ah = math.radians((8 + mins / 60) * 30 - 90)
-    cv.drawLine(ccx, ccy, ccx + math.cos(ah) * 24, ccy + math.sin(ah) * 24, paint(INK, stroke=6))
-    cv.drawLine(ccx, ccy, ccx + math.cos(am) * 36, ccy + math.sin(am) * 36, paint(INK, stroke=4))
+    cv.drawLine(ccx, ccy, ccx + math.cos(ah) * 23, ccy + math.sin(ah) * 23, paint(INK, stroke=6))
+    cv.drawLine(ccx, ccy, ccx + math.cos(am) * 34, ccy + math.sin(am) * 34, paint(INK, stroke=4))
     cv.drawCircle(ccx, ccy, 5, paint(OR))
-    # sunbeam across the wall and bed
+    # sunbeam across the wall and bed, with floating dust
     beam = poly([(wx0 + 20, wy0 + 20), (wx1 - 20, wy0 + 20), (760, 1300), (430, 1300)])
-    cv.drawPath(beam, paint(shader=lin(0, wy0, 0, 1300, [((255, 252, 240), 70 * sun), ((255, 252, 240), 0)])))
+    cv.drawPath(beam, paint(shader=lin(0, wy0, 0, 1300, [((255, 252, 244), 80 * sun), ((255, 252, 244), 0)])))
+    for i in range(26):
+        fy = ((i * .383) + t2 * .018) % 1
+        y = wy0 + 40 + (1290 - wy0 - 40) * fy
+        k = (y - wy0) / (1300 - wy0)
+        xl, xr = lerp(wx0 + 20, 430, k), lerp(wx1 - 20, 760, k)
+        x = lerp(xl, xr, ((i * .618) % 1) * .9 + .05 + .03 * math.sin(t2 * .7 + i))
+        a = 200 * sun * math.sin(math.pi * fy) * (.6 + .4 * math.sin(t2 * 2 + i * 1.3))
+        cv.drawCircle(x, y, 1.8 + (i % 3) * .8, paint('#ffffff', int(max(0, a))))
 
 
-def nightstand(cv, t2, lamp=0.0):
-    shaded(cv, rrp(880, 1120, 1004, 1300, 10), (122, 114, 108), (98, 91, 86), dx=-6, dy=-6)
-    cv.drawRect(R(892, 1170, 992, 1174), paint((98, 91, 86)))
-    cv.drawCircle(942, 1150, 5, paint((70, 66, 62)))
-    # lamp
-    cv.drawRect(R(930, 1040, 940, 1120), paint((60, 58, 60)))
-    cv.drawOval(R(905, 1112, 965, 1124), paint((60, 58, 60)))
-    shade = poly([(895, 1048), (975, 1048), (960, 975), (910, 975)])
-    shaded(cv, shade, (238, 233, 226), (214, 208, 200), dx=-6, dy=0)
-    # glasses folded on the nightstand
-    for s in (-1, 1):
-        cv.drawRRect(skia.RRect.MakeRectXY(R(970 + s * 13 - 11, 1108, 970 + s * 13 + 11, 1120), 4, 4), paint(INK, stroke=3))
+def phone_front(cv, x, y, lit=0.0, shake=0.0, s=1.0, rot=-6):
+    """Phone standing upright, screen toward us. Lights up with a payment notification."""
+    x += shake
+    cv.save()
+    cv.rotate(rot, x, y)
+    if lit > 0:
+        glow(cv, x, y, 120 * s, OR, int(120 * lit), mid=1)
+    shaded(cv, rrp(x - 22 * s, y - 40 * s, x + 22 * s, y + 40 * s, 8 * s), (34, 34, 37), (16, 16, 18), dx=-3, dy=-3)
+    scr = rrp(x - 18 * s, y - 35 * s, x + 18 * s, y + 35 * s, 5 * s)
+    cv.drawPath(scr, paint((44, 44, 48)))
+    cv.drawPath(poly([(x - 18 * s, y + 6 * s), (x + 4 * s, y - 35 * s), (x + 14 * s, y - 35 * s), (x - 18 * s, y + 22 * s)]),
+                paint('#ffffff', 18))
+    if lit > 0:
+        cv.drawPath(scr, paint((250, 249, 247), int(255 * lit)))
+        cv.saveLayerAlpha(None, int(255 * lit))
+        cv.drawCircle(x, y - 8 * s, 10 * s, paint(OR))
+        text(cv, '€', x, y - 8 * s, font('bold', 13 * s), '#ffffff')
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 12 * s, y + 8 * s, x + 12 * s, y + 12 * s), 2, 2), paint((190, 188, 186)))
+        cv.drawRRect(skia.RRect.MakeRectXY(R(x - 8 * s, y + 16 * s, x + 8 * s, y + 20 * s), 2, 2), paint((210, 208, 206)))
+        cv.restore()
+    cv.restore()
+
+
+def phone_back(cv, x, y, s=1.0, rot=0, lit=1.0):
+    """Phone held up to read: we see its back, screen light spills around the edges."""
+    cv.save()
+    cv.rotate(rot, x, y)
+    if lit > 0:
+        glow(cv, x - 12 * s, y, 110 * s, OR, int(85 * lit), mid=1)
+    shaded(cv, rrp(x - 22 * s, y - 40 * s, x + 22 * s, y + 40 * s, 8 * s), (40, 40, 44), (20, 20, 22), dx=-4, dy=-4)
+    cv.drawRRect(skia.RRect.MakeRectXY(R(x - 15 * s, y - 33 * s, x + 1 * s, y - 15 * s), 5 * s, 5 * s), paint((24, 24, 26)))
+    cv.drawCircle(x - 7 * s, y - 24 * s, 4.5 * s, paint((70, 70, 76)))
+    cv.restore()
+
+
+def bedside_table(cv, t2, phone_here, lit, shake):
+    body = rrp(TBL_X0, TBL_TOP + 8, TBL_X1, 1300, 8)
+    shaded(cv, body, (126, 122, 118), (100, 97, 94), dx=-6, dy=-6)
+    cv.drawRRect(skia.RRect.MakeRectXY(R(TBL_X0 - 8, TBL_TOP, TBL_X1 + 8, TBL_TOP + 14), 5, 5), paint((108, 105, 102)))
+    cv.drawRect(R(TBL_X0 + 12, 1176, TBL_X1 - 12, 1179), paint((100, 97, 94)))
+    cv.drawRRect(skia.RRect.MakeRectXY(R(884, 1146, 916, 1154), 4, 4), paint((74, 72, 70)))
+    # lamp (off)
+    cv.drawOval(R(918, TBL_TOP - 8, 962, TBL_TOP + 2), paint((64, 62, 64)))
+    cv.drawRect(R(936, 1020, 944, TBL_TOP - 4), paint((64, 62, 64)))
+    shade = poly([(908, 1028), (972, 1028), (960, 962), (920, 962)])
+    shaded(cv, shade, (238, 236, 232), (212, 210, 206), dx=-6, dy=0)
+    # folded glasses
+    for sx in (-1, 1):
+        cv.drawRRect(skia.RRect.MakeRectXY(R(902 + sx * 11 - 10, TBL_TOP - 12, 902 + sx * 11 + 10, TBL_TOP - 1), 4, 4),
+                     paint(INK, stroke=3))
+    # phone stand + phone
+    cv.drawPath(poly([(852, TBL_TOP), (884, TBL_TOP), (878, TBL_TOP - 14), (858, TBL_TOP - 14)]), paint((70, 68, 70)))
+    if phone_here:
+        phone_front(cv, PHONE_ON_TABLE[0], PHONE_ON_TABLE[1], lit, shake)
+        if lit > 0 and t2 < 3.9:
+            for side in (-1, 1):
+                for k in range(2):
+                    a_ = int(220 * lit * (.5 + .5 * math.sin(t2 * 22 + k * 2)))
+                    p = skia.Path()
+                    rr_ = 36 + k * 12
+                    cx, cy = PHONE_ON_TABLE
+                    p.addArc(R(cx - rr_, cy - rr_, cx + rr_, cy + rr_), (180 if side < 0 else 0) - 28, 56)
+                    cv.drawPath(p, paint(INK, a_, stroke=3.5))
 
 
 def bed_back(cv):
-    hb = rrp(818, 960, 872, 1300, 22)
-    shaded(cv, hb, (96, 90, 86), (76, 70, 66), dx=-7, dy=-7)
-    cv.drawRect(R(148, 1150, 850, 1252), paint((110, 103, 97)))
-    cv.drawRect(R(148, 1230, 850, 1252), paint((90, 84, 79)))
-    for lx in (160, 836):
-        cv.drawRect(R(lx - 10, 1250, lx + 10, 1300), paint((90, 84, 79)))
-    cv.drawRRect(skia.RRect.MakeRectXY(R(140, 1116, 852, 1172), 18, 18), paint((248, 246, 242)))
-    # pillow
-    pl = rrp(668, 1060, 820, 1132, 34)
-    shaded(cv, pl, (252, 251, 249), (226, 222, 216), dx=6, dy=-6)
+    hb = rrp(790, 992, 824, 1300, 14)
+    shaded(cv, hb, (98, 95, 92), (76, 74, 72), dx=-6, dy=-6)
+    cv.drawRect(R(148, 1150, 812, 1252), paint((112, 108, 104)))
+    cv.drawRect(R(148, 1230, 812, 1252), paint((92, 89, 86)))
+    for lx in (160, 800):
+        cv.drawRect(R(lx - 10, 1250, lx + 10, 1290), paint((92, 89, 86)))
+    cv.drawRRect(skia.RRect.MakeRectXY(R(140, 1116, 808, 1172), 18, 18), paint((248, 247, 245)))
+    pl = rrp(650, 1060, 792, 1136, 34)
+    shaded(cv, pl, (252, 252, 251), (226, 225, 223), dx=6, dy=-6)
+    cv.drawLine(700, 1072, 710, 1122, paint((226, 225, 223), stroke=3))
 
 
 def duvet_path(s, breath):
     """s = 0 lying (covers to the shoulders), 1 sitting (covers the lap)."""
     p = skia.Path()
-    rx = lerp(704, 664, s)
-    ridge = lerp(1062, 1108, s) - breath
+    rx = lerp(702, 760, s)
+    ridge = lerp(1060, 1104, s) - breath
     p.moveTo(132, 1196)
     p.lineTo(132, 1124)
     p.cubicTo(140, 1080, 196, 1066, 232, 1082)
     p.cubicTo(300, 1100, 380, ridge + 8, 470, ridge + 2)
-    p.cubicTo(560, ridge - 4, rx - 30, ridge - 2 + 6 * s, rx, ridge + 12)
+    p.cubicTo(560, ridge - 4, rx - 40, ridge - 2 + 6 * s, rx, ridge + 14)
     p.cubicTo(rx + 22, ridge + 40, rx + 10, 1150, rx - 4, 1196)
     p.close()
     return p
@@ -408,116 +483,185 @@ def duvet_path(s, breath):
 def duvet(cv, s, breath):
     p = duvet_path(s, breath)
     drop_shadow(cv, p, 6, 10, 35)
-    shaded(cv, p, (204, 197, 189), (178, 170, 162), dx=6, dy=-10)
-    for fx, fy0, fy1 in [(300, 1110, 1180), (420, 1100, 1185), (520, 1104 + 30 * s, 1170)]:
+    shaded(cv, p, (206, 204, 201), (178, 176, 173), dx=6, dy=-10)
+    cv.save()
+    cv.clipPath(p, skia.ClipOp.kIntersect, True)
+    for k in range(9):                      # subtle stitched quilting
+        xx = 180 + k * 70
+        cv.drawLine(xx, 1040, xx - 10, 1200, paint((188, 186, 183), 140, stroke=2.5))
+    cv.restore()
+    for fx, fy0, fy1 in [(300, 1110, 1180), (430, 1100, 1185), (560, 1104 + 20 * s, 1172)]:
         q = skia.Path()
         q.moveTo(fx, fy0)
         q.quadTo(fx + 20, (fy0 + fy1) / 2, fx + 6, fy1)
-        cv.drawPath(q, paint((176, 168, 160), 160, stroke=4))
-    cv.drawRRect(skia.RRect.MakeRectXY(R(126, 1180, 720, 1200), 10, 10), paint((188, 180, 172)))
+        cv.drawPath(q, paint((172, 170, 167), 170, stroke=4))
+    cv.drawRRect(skia.RRect.MakeRectXY(R(126, 1180, 780, 1200), 10, 10), paint((190, 188, 185)))
+
+
+def tee_arm(cv, x, yf, r, sp, s, el, hd, hand_r=.18):
+    """Bare arm with a short t-shirt sleeve (shoulder -> elbow -> hand in r units)."""
+    U = U_(x, yf, r)
+    sh, e, h_ = U((s * .6, -2.7)), U(el), U(hd)
+    kz._arm(cv, [sh, e, h_], sp['skin'], .27 * r)
+    kz._arm(cv, [sh, lerp2(sh, e, .55)], sp['top'], .4 * r)
+    if hand_r:
+        hand(cv, h_[0], h_[1], hand_r * r, sp['skin'])
+    return h_
+
+
+def neckline(cv, x, yf, r, lift=0):
+    U = U_(x, yf, r)
+    hc = U((0, -3.85 + lift))
+    cv.save()
+    cv.clipPath(cp(hc[0], hc[1], r * 1.02), skia.ClipOp.kDifference, True)
+    p = skia.Path()
+    p.moveTo(*U((-.34, -2.98 + lift)))
+    p.quadTo(*U((0, -2.6 + lift)), *U((.34, -2.98 + lift)))
+    cv.drawPath(p, paint((40, 84, 136), stroke=.07 * r))
+    cv.restore()
+
+
+def to_local(px, py, piv, ang):
+    """Screen point -> person-local r units (for a body rotated by ang around piv)."""
+    a = math.radians(ang)
+    dx, dy = px - piv[0], py - piv[1]
+    lx = dx * math.cos(a) + dy * math.sin(a)
+    ly = -dx * math.sin(a) + dy * math.cos(a)
+    return lx / R2, (ly - 1.1 * R2) / R2
 
 
 def bedroom(cv, t):
     t2 = t - T2
     bedroom_bg(cv, t2)
-    nightstand(cv, t2)
+
+    lit = eout(prog(t2, 1.4, 1.6))
+    sit = ease(prog(t2, 2.6, 3.45))
+    sit_ov = sit + .05 * math.sin(math.pi * prog(t2, 3.2, 3.7))
+    reach = ease(prog(t2, 3.45, 3.95))
+    grab = t2 >= 3.95
+    lift_ = ease(prog(t2, 3.95, 4.55))
+    shock = prog(t2, 4.65, 5.0)
+    stress = ease(prog(t2, 5.35, 5.9))
+    breath = math.sin(t2 * 2.4) * 3 * (1 - sit)
+    shake = math.sin(t2 * 80) * 3 if 1.4 < t2 < 3.9 else 0
+
+    bedside_table(cv, t2, not grab, lit, shake)
     bed_back(cv)
 
-    buzz_on = 1.4 < t2 < 3.6
-    lit = prog(t2, 1.4, 1.6)
-    wake = prog(t2, 2.3, 2.45)
-    sit = ease(prog(t2, 2.7, 3.55))
-    sit_ov = sit + .06 * math.sin(math.pi * prog(t2, 3.3, 3.8))
-    grab = ease(prog(t2, 3.6, 4.15))
-    lift_ = ease(prog(t2, 4.15, 4.75))
-    breath = math.sin(t2 * 2.4) * 3 * (1 - sit)
+    piv = lerp2(PIV_LIE, PIV_SIT, sit)
+    ang = lerp(84, 6, sit_ov) + 14 * reach * (1 - lift_) - 8 * lift_
+    yf = piv[1] + 1.1 * R2
+    jolt = -.18 * math.sin(math.pi * shock)
 
-    ang = lerp(84, 3, sit_ov)
-    f = dict(eyes='closed', mouth=.2, mopen=.12 + .05 * math.sin(t2 * 2.4), blush=.4)
-    if wake > 0:
-        f = dict(eyes='open', blink=1 - wake, mouth=0, brows=((-6, .06), (-6, .06)), look=(.6, -.2))
-    if sit > .5:
-        f = dict(eyes='open', mouth=-.2, look=(1, .9), brows=((-10, .08), (-10, .08)))
-    if lift_ > .6:
-        f = dict(eyes='wide', wavy=True, look=(1, .6), brows=((-22, .1), (-22, .1)), blush=.2)
+    if t2 < 2.1:
+        f = dict(eyes='closed', mouth=.2, mopen=.12 + .05 * math.sin(t2 * 2.4), blush=.3)
+    elif sit < .5:
+        f = dict(eyes='open', blink=.55 if t2 < 2.4 else .3, mouth=0, look=(.1, -1), brows=((-4, .02), (-4, .02)))
+    elif lift_ < .5:
+        f = dict(eyes='open', blink=.25, mouth=-.1, look=(1, .5), brows=((-6, .04), (-6, .04)))
+    elif shock <= 0:
+        f = dict(eyes='open', mouth=0, look=(.8, .7), brows=((0, .04), (0, .04)))
+    elif t2 < 5.15:
+        f = dict(eyes='wide', o=True, look=(.6, .5), brows=((-24, .14), (-24, .14)), blush=0)
+    else:
+        f = dict(eyes='wide', wavy=True, look=(.6, .6), brows=((-24, .12), (-24, .12)), blush=0)
 
     cv.save()
-    cv.rotate(ang, *PIV)
-    person(cv, PIV[0], YF2, R2, PAYER_PJ, dict(legs=None, face=f))
+    cv.rotate(ang, *piv)
+    person(cv, piv[0], yf, R2, PAYER_BED, dict(legs=None, face=f, lift=jolt))
+    neckline(cv, piv[0], yf, R2, jolt)
     cv.restore()
 
-    duvet(cv, sit, breath)
+    arms_on_top = sit > .55
+    if arms_on_top:
+        duvet(cv, sit, breath)
 
-    # phone resting on the duvet, then picked up
-    rest = (470, 1092 - breath + 40 * sit)
-    shake = math.sin(t2 * 75) * 4 if buzz_on and grab < .5 else 0
-    if grab < .999:
-        px = rest[0] + shake
-        py = rest[1]
-        if lit > 0:
-            glow(cv, px, py - 10, 120, OR, 110 * lit, mid=1)
-        shaded(cv, rrp(px - 38, py - 10, px + 38, py + 6, 6), (34, 34, 37), (18, 18, 20), dx=-3, dy=-3)
-        if lit > 0:
-            cv.drawRRect(skia.RRect.MakeRectXY(R(px - 33, py - 10, px + 33, py - 5), 3, 3), paint(OR, int(255 * lit)))
-        if buzz_on:
-            for s_ in (-1, 1):
-                for k in range(2):
-                    a_ = int(200 * (.5 + .5 * math.sin(t2 * 20 + k)))
-                    p = skia.Path()
-                    rr_ = 52 + k * 14
-                    p.addArc(R(px - rr_, py - 12 - rr_ * .6, px + rr_, py - 12 + rr_ * .6), 180 - 25 if s_ < 0 else -25, 50)
-                    cv.drawPath(p, paint(INK, a_, stroke=3.5))
+    show_arms = sit > .3        # while lying, his arms are tucked under the duvet
+    cv.save()
+    cv.rotate(ang, *piv)
+    if not show_arms:
+        cv.clipRect(R(0, 0, 1, 1))
+    # left arm: rests, then goes to his head in disbelief
+    l_el = lerp2((-1.0, -1.75), (-1.45, -2.65), stress)
+    l_hd = lerp2((-.62, -1.4), (-.95, -3.55 + jolt), stress)
+    tee_arm(cv, piv[0], yf, R2, PAYER_BED, -1, l_el, l_hd)
+    # right arm: rest -> phone on the table -> holds it up to read
+    rest_hd = (.62, -1.4)
+    tbl = to_local(PHONE_ON_TABLE[0] - 4, PHONE_ON_TABLE[1] + 26, piv, ang)
+    up = (1.15, -2.45)
+    hp = lerp2(lerp2(rest_hd, tbl, reach), up, lift_)
+    el = lerp2(lerp2((1.0, -1.75), (1.35, -2.0), reach), (1.55, -1.7), lift_)
+    hpos = tee_arm(cv, piv[0], yf, R2, PAYER_BED, 1, el, hp, hand_r=0)
+    cv.restore()
+    if not arms_on_top:
+        if show_arms:
+            hand(cv, hpos[0], hpos[1], .18 * R2, PAYER_BED['skin'])
+        duvet(cv, sit, breath)
+    if grab:
+        phone_back(cv, hpos[0] + 2, hpos[1] - 34, .95, rot=ang - 14 + 10 * lift_, lit=1.0)
+    if arms_on_top:
+        hand(cv, hpos[0], hpos[1], .18 * R2, PAYER_BED['skin'])
 
-    # arms (drawn above the duvet once he sits up)
-    if sit > .85:
-        cv.save()
-        cv.rotate(ang, *PIV)
-        hx0, hy0 = PIV[0], YF2
-        arm(cv, hx0, hy0, R2, PAYER_PJ, -1, (-1.0, -1.7), (-.6, -1.35))
-        if grab > 0:
-            # hand travels to the phone, then lifts it in front of the chest
-            loc_rest = ((rest[0] - hx0) / R2, (rest[1] - hy0) / R2)
-            loc_up = (1.35, -2.25)
-            hp = lerp2(lerp2((.7, -1.45), loc_rest, grab), loc_up, lift_)
-            el = lerp2((1.15, -1.75), (1.6, -1.55), lift_)
-            hpos = arm(cv, hx0, hy0, R2, PAYER_PJ, 1, el, hp, hand_r=0)
-            if grab > .999:
-                phone_upright(cv, hpos[0] + 6, hpos[1] - 34, .85, rot=-8, lit=1.0)
-            hand(cv, hpos[0], hpos[1], .18 * R2, PAYER_PJ['skin'])
-        else:
-            arm(cv, hx0, hy0, R2, PAYER_PJ, 1, (1.0, -1.7), (.7, -1.45))
-        cv.restore()
+    # head centre on screen (for effects)
+    a = math.radians(ang)
+    dloc = -(3.85 - 1.1 - jolt) * R2
+    hcx, hcy = piv[0] - dloc * math.sin(a), piv[1] + dloc * math.cos(a)
 
     # zzz while asleep
-    if t2 < 2.4:
-        za = 1 - prog(t2, 2.1, 2.4)
+    if t2 < 2.3:
+        za = 1 - prog(t2, 2.0, 2.3)
         for k in range(3):
             z = ((t2 * .45) + k / 3) % 1
-            text(cv, 'z', 760 + z * 70 + k * 6, 1010 - z * 150, font('bold', 28 + z * 22), hexc((120, 116, 112)),
-                 int(255 * math.sin(z * math.pi) * za))
-
+            text(cv, 'z', hcx + 30 + z * 60 + k * 6, hcy - 70 - z * 150, font('bold', 26 + z * 22),
+                 hexc((120, 120, 120)), int(255 * math.sin(z * math.pi) * za))
+    # shock lines
+    if 0 < shock < 1 or 4.65 < t2 < 5.4:
+        k = prog(t2, 4.65, 5.4)
+        for i, ang_ in enumerate((-125, -90, -55)):
+            ra = math.radians(ang_)
+            r0, r1 = R2 * (1.25 + .25 * k), R2 * (1.6 + .35 * k)
+            cv.drawLine(hcx + math.cos(ra) * r0, hcy + math.sin(ra) * r0, hcx + math.cos(ra) * r1, hcy + math.sin(ra) * r1,
+                        paint(INK, int(255 * (1 - k)), stroke=5))
     # sweat drop
-    if lift_ > .7:
-        d = prog(t2, 4.9, 6.2)
-        hc = (PIV[0] - 3, PIV[1] - 2.75 * R2)
-        x, y = hc[0] - .95 * R2, hc[1] - .35 * R2 + d * 24
+    if t2 > 5.0:
+        d = prog(t2, 5.0, 6.4)
+        x, y = hcx + .95 * R2, hcy - .3 * R2 + d * 26
         p = skia.Path()
         p.moveTo(x, y - 20)
         p.quadTo(x + 15, y + 2, x, y + 11)
         p.quadTo(x - 15, y + 2, x, y - 20)
         cv.drawPath(p, paint((250, 250, 250), int(255 * (1 - d * .4))))
-        cv.drawPath(p, paint((150, 146, 142), int(255 * (1 - d * .4)), stroke=3))
-
+        cv.drawPath(p, paint((140, 140, 140), int(255 * (1 - d * .4)), stroke=3))
 
 
 # ---------------------------------------------------------------- frame
+SUB_A = [[("Your friend pays for a round of drinks", INK)], [("or a meal,", INK)]]
+SUB_B = [[("then the next morning,", INK)], [("the payment request", OR), (" arrives.", INK)]]
+
+
+def subtitles(cv, t):
+    """First caption for the restaurant; it hands over to the second as the scene wipes to the bedroom."""
+    f = font('med', 40)
+    out = ease(prog(t, T_WIPE, T_WIPE + .4))
+    inn = eout(prog(t, T_WIPE + .3, T_WIPE + .85))
+    if out < 1:
+        for i, segs in enumerate(SUB_A):
+            k = eout(prog(t, .35 + i * .15, .95 + i * .15)) * (1 - out)
+            x, y = 90, 226 + i * 56 + 14 * (1 - eout(prog(t, .35 + i * .15, .95 + i * .15))) - 22 * out
+            for s_, c in segs:
+                x += text(cv, s_, x, y, f, hexc(c), int(255 * k), anchor='l')
+    if inn > 0:
+        for i, segs in enumerate(SUB_B):
+            k = eout(prog(t, T_WIPE + .3 + i * .12, T_WIPE + .85 + i * .12))
+            x, y = 90, 226 + i * 56 + 22 * (1 - k)
+            for s_, c in segs:
+                x += text(cv, s_, x, y, f, hexc(c), int(255 * k), anchor='l')
+
+
 def draw(cv, t, fi):
     cv.clear(col('#ffffff'))
     header_lines(cv, t, [[("We've all been there.", INK)]], y0=128, size=78, t0=.05)
-    sub = [[("Your friend pays for a round of drinks", INK)],
-           [("or a meal, and then the next morning", INK)],
-           [("the notification", OR), (" comes in.", INK)]]
-    header_lines(cv, t, sub, y0=226, size=40, gap=56, t0=.35, stagger=.15, weight='med')
+    subtitles(cv, t)
 
     cv.save()
     cv.clipPath(card_path(), skia.ClipOp.kIntersect, True)
@@ -542,10 +686,10 @@ def draw(cv, t, fi):
         cv.translate(600, 1300)
         cv.scale(1.13, 1.13)
         cv.translate(-600, -1300)
-        zf = 1 + .3 * ease(prog(t, T2 + 4.5, T2 + 6.6))
-        cv.translate(575, 1000)
+        zf = 1 + .28 * ease(prog(t, T2 + 4.4, T2 + 6.6))
+        cv.translate(700, 1000)
         cv.scale(zf, zf)
-        cv.translate(-575, -1000)
+        cv.translate(-700, -1000)
         bedroom(cv, max(t, T2))
         cv.restore()
         t2 = t - T2

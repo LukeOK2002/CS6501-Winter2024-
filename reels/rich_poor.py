@@ -5,9 +5,9 @@ DUR = 10.0
 T_WIPE = 3.4
 FLOOR = 1300
 
-RICH = bw(dict(skin=(238, 214, 196), hair='#B9B2AA', style='buzz', top=(30, 30, 34)))
-POOR = bw(dict(skin=(214, 190, 170), hair='#6A625C', style='curly', top=(132, 124, 114), pants=(92, 88, 84),
-               shoes=(70, 64, 60)))
+RICH = bw(dict(skin=(248, 206, 186), hair='#B9B2AA', style='buzz', top=(30, 30, 34)))
+POOR = bw(dict(skin=(226, 186, 156), hair='#6A4E3A', style='curly', top=(128, 122, 88), pants=(86, 100, 124),
+               shoes=(96, 72, 56)))
 RX, RR = 372, 70          # rich man x, head radius
 PX, PR = 790, 62          # poor man x, head radius
 BAG = (RX - 118, 1196)    # money bag centre (rich man's left hand)
@@ -47,10 +47,10 @@ def money_bag(cv, x, y, s=1.0):
     body.cubicTo(78, 40, 70, -30, 20, -52)
     body.close()
     drop_shadow(cv, body, 6, 8, 40)
-    shaded(cv, body, (209, 209, 209), (180, 180, 180), dx=-8, dy=-6)
+    shaded(cv, body, (214, 186, 140), (186, 156, 110), dx=-8, dy=-6)
     neck = poly([(-24, -52), (24, -52), (34, -74), (-34, -74)])
-    shaded(cv, neck, (197, 197, 197), (170, 170, 170), dx=-4, dy=0)
-    cv.drawRRect(skia.RRect.MakeRectXY(R(-28, -58, 28, -48), 5, 5), paint((102, 102, 102)))
+    shaded(cv, neck, (202, 172, 126), (176, 146, 100), dx=-4, dy=0)
+    cv.drawRRect(skia.RRect.MakeRectXY(R(-28, -58, 28, -48), 5, 5), paint((120, 86, 54)))
     text(cv, '€', 0, 10, font('bold', 64), hexc(OR))
     cv.restore()
 
@@ -75,7 +75,7 @@ def top_hat(cv, x, y, r, tilt=-8):
     crown = poly([(x - .62 * r, y - .78 * r), (x + .62 * r, y - .78 * r), (x + .7 * r, y - 2.45 * r), (x - .7 * r, y - 2.45 * r)])
     shaded(cv, crown, (34, 34, 34), (16, 16, 16), dx=-.12 * r, dy=0)
     cv.drawOval(R(x - .7 * r, y - 2.52 * r, x + .7 * r, y - 2.38 * r), paint((51, 51, 51)))
-    cv.drawRect(R(x - .63 * r, y - 1.12 * r, x + .64 * r, y - .86 * r), paint((93, 93, 93)))
+    cv.drawRect(R(x - .63 * r, y - 1.12 * r, x + .64 * r, y - .86 * r), paint((130, 34, 48)))
     shaded(cv, op(x - 1.12 * r, y - .92 * r, x + 1.12 * r, y - .64 * r), (34, 34, 34), (16, 16, 16), dx=0, dy=-.05 * r)
     cv.drawLine(x - .5 * r, y - 2.25 * r, x - .5 * r, y - 1.25 * r, paint('#ffffff', 40, stroke=.1 * r))
     cv.restore()
@@ -91,7 +91,7 @@ def mustache(cv, x, y, r, wig=0.0):
         p.cubicTo(x + s * .76 * r, my + .1 * r, x + s * .5 * r, my + .16 * r, x + s * .32 * r, my + .1 * r)
         p.cubicTo(x + s * .18 * r, my + .06 * r, x + s * .06 * r, my + .08 * r, x, my + .06 * r)
         p.close()
-    shaded(cv, p, (67, 67, 67), (43, 43, 43), dx=0, dy=-.03 * r)
+    shaded(cv, p, (150, 146, 142), (118, 114, 110), dx=0, dy=-.03 * r)
 
 
 def rich_man(cv, t, laugh, phone_k):
@@ -110,7 +110,7 @@ def rich_man(cv, t, laugh, phone_k):
     shaded(cv, coat, (30, 30, 30), (14, 14, 14), dx=-.14 * r, dy=-.06 * r)
     # waistcoat belly
     bel = op(x - 1.15 * r, hy + .7 * r + bob * .3, x + 1.15 * r, FLOOR - .82 * r)
-    shaded(cv, bel, (115, 115, 115), (87, 87, 87), dx=-.12 * r, dy=-.12 * r)
+    shaded(cv, bel, (136, 36, 52), (100, 24, 38), dx=-.12 * r, dy=-.12 * r)
     # shirt front + buttons
     cv.save()
     cv.clipPath(bel, skia.ClipOp.kIntersect, True)
@@ -122,7 +122,7 @@ def rich_man(cv, t, laugh, phone_k):
     ch = skia.Path()
     ch.moveTo(x, hy + 2.0 * r)
     ch.quadTo(x + .5 * r, hy + 2.45 * r, x + .9 * r, hy + 1.95 * r)
-    cv.drawPath(ch, paint((229, 229, 229), stroke=.045 * r))
+    cv.drawPath(ch, paint((222, 180, 84), stroke=.045 * r))
     # coat lapels
     for s in (-1, 1):
         cv.drawPath(poly([(x + s * .3 * r, hy + .72 * r), (x + s * .95 * r, hy + .85 * r), (x + s * .7 * r, hy + 1.7 * r)]),
@@ -136,11 +136,11 @@ def rich_man(cv, t, laugh, phone_k):
     # monocle on his right eye (screen right)
     mx, my = x + .34 * r, hy + .06 * r
     cv.drawCircle(mx, my, .23 * r, paint('#ffffff', 55))
-    cv.drawCircle(mx, my, .23 * r, paint((229, 229, 229), stroke=.06 * r))
+    cv.drawCircle(mx, my, .23 * r, paint((222, 180, 84), stroke=.06 * r))
     chn = skia.Path()
     chn.moveTo(mx + .2 * r, my + .12 * r)
     chn.quadTo(mx + .55 * r, my + .9 * r, mx + .1 * r, hy + 1.2 * r)
-    cv.drawPath(chn, paint((229, 229, 229), stroke=.03 * r))
+    cv.drawPath(chn, paint((222, 180, 84), stroke=.03 * r))
     # bow tie
     bx, by = x, hy + .95 * r
     bt = poly([(bx, by), (bx - .24 * r, by - .12 * r), (bx - .24 * r, by + .12 * r)])
@@ -177,11 +177,11 @@ def poor_man(cv, t, slump, drain):
         ex = hc[0] + s * .34 * r - .07 * r
         p.moveTo(ex - .07 * r, hc[1] + .22 * r)
         p.quadTo(ex + .03 * r, hc[1] + .3 * r, ex + .17 * r, hc[1] + .22 * r)
-        cv.drawPath(p, paint((133, 133, 133), stroke=.04 * r))
+        cv.drawPath(p, paint((170, 130, 120), stroke=.04 * r))
     for i in range(26):
         a = .6 + (i * 0.618 % 1) * 1.9
         d = .62 + (i * 0.37 % 1) * .28
-        cv.drawCircle(hc[0] + math.cos(a) * d * r, hc[1] + .12 * r + math.sin(a) * d * r * .75, .022 * r, paint((90, 90, 90), 200))
+        cv.drawCircle(hc[0] + math.cos(a) * d * r, hc[1] + .12 * r + math.sin(a) * d * r * .75, .022 * r, paint((96, 76, 62), 200))
     cv.restore()
     # torn hoodie hem, patches
     hem = skia.Path()
@@ -192,7 +192,7 @@ def poor_man(cv, t, slump, drain):
     hem.lineTo(*U((.76, -1.05)))
     hem.close()
     cv.drawPath(hem, paint(POOR['top']))
-    for (px, py, w, h, c) in [(-.5, -2.25, .32, .3, (161, 161, 161)), (.18, -1.6, .36, .28, (99, 99, 99))]:
+    for (px, py, w, h, c) in [(-.5, -2.25, .32, .3, (176, 146, 104)), (.18, -1.6, .36, .28, (92, 108, 136))]:
         cv.save()
         cv.rotate(tilt * .5, *U((0, -1.0)))
         rct = R(*U((px, py)), *U((px + w, py + h)))
@@ -202,7 +202,7 @@ def poor_man(cv, t, slump, drain):
         cv.drawRect(R(rct.left() + 3, rct.top() + 3, rct.right() - 3, rct.bottom() - 3), pt)
         cv.restore()
     # knee patch
-    cv.drawRect(R(*U((.14, -.85)), *U((.46, -.6))), paint((117, 117, 117)))
+    cv.drawRect(R(*U((.14, -.85)), *U((.46, -.6))), paint((150, 120, 84)))
     # arms: one hangs, the other holds an open wallet out
     arm(cv, x, FLOOR, r, POOR, 1, (.95, -1.9), (.85 + .05 * slump, -1.25))
     hp = arm(cv, x, FLOOR, r, POOR, -1, (-1.0, -1.75), wh, hand_r=0)
@@ -210,8 +210,8 @@ def poor_man(cv, t, slump, drain):
     wx, wy = hp
     cv.save()
     cv.rotate(-14 - 10 * drain, wx, wy)
-    shaded(cv, rrp(wx - 40, wy - 24, wx + 40, wy + 16, 6), (76, 76, 76), (54, 54, 54), dx=-4, dy=-4)
-    cv.drawRect(R(wx - 34, wy - 30, wx + 34, wy - 18), paint((54, 54, 54)))
+    shaded(cv, rrp(wx - 40, wy - 24, wx + 40, wy + 16, 6), (110, 76, 52), (80, 54, 36), dx=-4, dy=-4)
+    cv.drawRect(R(wx - 34, wy - 30, wx + 34, wy - 18), paint((80, 54, 36)))
     cv.restore()
     hand(cv, wx + 10, wy + 10, .18 * r, POOR['skin'])
     # pocket turned out once he is empty

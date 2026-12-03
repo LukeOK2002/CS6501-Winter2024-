@@ -29,18 +29,14 @@ COLOR_KEYS = ('skin', 'hair', 'top', 'pants', 'shoes', 'brow', 'beardc')
 
 
 def bw(spec):
-    """Black-and-white version of a character spec (orange stays reserved for highlights)."""
-    out = dict(spec)
-    for k in COLOR_KEYS:
-        if k in out:
-            out[k] = gray(out[k])
-    return out
+    """Characters are drawn in full colour (kept as a pass-through so specs can be switched back to greyscale)."""
+    return dict(spec)
 
 
-SKIN_LIGHT = gray((243, 228, 215))
-SKIN_MED = gray((224, 196, 172))
-SKIN_TAN = gray((196, 160, 132))
-SKIN_DEEP = gray((138, 104, 84))
+SKIN_LIGHT = (247, 222, 204)
+SKIN_MED = (232, 190, 158)
+SKIN_TAN = (200, 148, 108)
+SKIN_DEEP = (128, 84, 60)
 
 kz.INK = INK
 
@@ -68,7 +64,7 @@ def mface(cv, x, y, r, f, sp):
     bl = f.get('blush', .55)
     if bl:
         for s in (-1, 1):
-            glow(cv, x + s * .56 * r, y + .34 * r, .27 * r, (90, 90, 90), 30 * bl, mid=1)
+            glow(cv, x + s * .56 * r, y + .34 * r, .27 * r, (236, 120, 120), 80 * bl, mid=1)
     ex = .34 * r
     ey = y + .06 * r
     kind = f.get('eyes', 'open')
@@ -114,8 +110,8 @@ def mface(cv, x, y, r, f, sp):
         p.close()
         cv.save()
         cv.clipPath(p, skia.ClipOp.kIntersect, True)
-        cv.drawPath(p, paint((40, 40, 40)))
-        cv.drawCircle(x, my + .3 * r * mo, .13 * r, paint((150, 150, 150)))
+        cv.drawPath(p, paint((110, 36, 44)))
+        cv.drawCircle(x, my + .3 * r * mo, .13 * r, paint((236, 118, 124)))
         cv.drawRect(R(x - w, my - .05 * r, x + w, my + .03 * r), paint('#ffffff', 230))
         cv.restore()
     elif f.get('wavy'):
@@ -128,7 +124,7 @@ def mface(cv, x, y, r, f, sp):
             p.quadTo(x1, my + (.05 if k % 2 else -.05) * r, x2, my)
         cv.drawPath(p, paint(INK, stroke=.05 * r))
     elif f.get('o'):
-        cv.drawOval(R(x - .07 * r, my - .05 * r, x + .07 * r, my + .09 * r), paint((40, 40, 40)))
+        cv.drawOval(R(x - .07 * r, my - .05 * r, x + .07 * r, my + .09 * r), paint((110, 36, 44)))
     else:
         if m < 0:
             w *= .85
