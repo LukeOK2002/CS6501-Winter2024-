@@ -7,6 +7,8 @@
 | `recipe_overhaul.mp4` | 7 s, 60 fps: a black pint is engulfed by a cartoon work cloud (hammer, saw, spanner) that billows in at 1.85 s, works, and puffs away by 4.35 s, leaving the pint slightly paler |
 | `scutter_map.mp4` | 5.1 s, 60 fps animated choropleth "How scuttered is Europe?" (fill sweeps in over 0.9 s) |
 | `scutter_extremists.mp4` | 8 s, 60 fps: "However, underground brewers have vowed to resist this change" — opens close on a man in a balaclava, pulls out to show him tipping a SCUTTER barrel into a home-brewing vat; subtitle with *scutter extremists* boxed |
+| `preemptive_drones.mp4` | 7.5 s, 60 fps: "The government has begun to take preemptive action against homebrewing sites" on a map of the island of Ireland (one shape, no border). A fighter jet sweeps in off the Atlantic; targets lock and black explosions hit Belmullet, Tubbercurry and Moville; then the CIA / *agricultural accidents* subtitle |
+| `preemptive_arrests.mp4` | 7 s, 60 fps: same title and map; a handcuff marker drops onto each of the three sites, then the *contrived pretences* subtitle |
 
 ## Rebuild
 
@@ -22,6 +24,9 @@ python3 scutter_extremists.py
 # map: download the two GISCO GeoJSONs listed in build_map.py, then
 python3 -I build_map.py NUTS_RG_03M_2016_4326_LEVL_3.geojson CNTR_RG_03M_2020_4326.geojson europe_map.json
 python3 scutter_map.py
+# Ireland map: download the two 1:1M GISCO GeoJSONs listed in build_ireland.py, then
+python3 -I build_ireland.py NUTS_RG_01M_2021_4326_LEVL_1.geojson CNTR_RG_01M_2020_4326.geojson ireland_map.json
+python3 preemptive_action.py                   # both versions; or: drones / arrests
 ```
 
 ## Physics (`sim_pint.py`)
