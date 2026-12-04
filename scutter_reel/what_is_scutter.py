@@ -35,6 +35,7 @@ T_LIQ = 6.35
 T_CAP = [1.25, 4.6, 9.7, 14.7]
 T_GLASS = (4.9, 5.8)
 GLASS_OFF = -0.3            # glass centre-line vs pint profile (sim px): flush, no gap
+GLASS_TOP = 324.0           # rim just under the edge of the head, whose crown domes above it
 T_INF = (10.15, 11.55)       # balloon inflation
 T_POP = 16.8
 T_HAND_IN = (15.0, 16.1)
@@ -331,66 +332,120 @@ def hand_tip(t):
     return P_TARGET + (back - P_TARGET) * eout(prog(t, T_POP, T_POP + .55), 3)
 
 
-def _capsule(cv, pts, w, ol=4.5):
+# ---- gloved hand: one glove silhouette (tapered fingers unioned with the back of the hand),
+# interior contour lines for the curled fingers, shirt cuff and black suit sleeve
+def _bez(p, n):
+    p = np.asarray(p, float)
+    t = np.linspace(0, 1, n)[:, None]
+    if len(p) == 3:
+        return (1 - t) ** 2 * p[0] + 2 * (1 - t) * t * p[1] + t ** 2 * p[2]
+    return ((1 - t) ** 3 * p[0] + 3 * (1 - t) ** 2 * t * p[1] + 3 * (1 - t) * t ** 2 * p[2] + t ** 3 * p[3])
+
+
+def finger(spine, w0, w1, n=28, edges=False):
+    """Tapered finger along a Bezier spine: base (open, hidden) -> rounded tip."""
+    c = _bez(spine, n)
+    d = np.gradient(c, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    nrm = np.stack([-d[:, 1], d[:, 0]], 1)
+    k = np.linspace(0, 1, n)[:, None]
+    w = (w0 + (w1 - w0) * k ** 0.8) / 2
+    # slight swell at the middle joint so it isn't a uniform tube
+    w = w * (1 + 0.06 * np.sin(np.pi * k) ** 2)
+    left, right = c + nrm * w, c - nrm * w
+    p = skia.Path()
+    p.moveTo(*left[0])
+    for q in left[1:]:
+        p.lineTo(*q)
+    r = w[-1, 0]
+    a0 = math.degrees(math.atan2(nrm[-1, 1], nrm[-1, 0]))
+    p.arcTo(skia.Rect.MakeXYWH(c[-1, 0] - r, c[-1, 1] - r, 2 * r, 2 * r), a0, -180, False)
+    for q in right[::-1]:
+        p.lineTo(*q)
+    p.close()
+    return (p, left, right) if edges else p
+
+
+def polyline(cv, pts, w=3.0):
+    p = skia.Path()
+    p.moveTo(*pts[0])
+    for q in pts[1:]:
+        p.lineTo(*q)
+    cv.drawPath(p, paint(INK, stroke=w))
+
+
+def smooth_closed(pts, tension=0.5):
+    """Closed Catmull-Rom curve through pts."""
+    P = np.asarray(pts, float)
+    n = len(P)
+    p = skia.Path()
+    p.moveTo(*P[0])
+    for i in range(n):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[(i + 1) % n], P[(i + 2) % n]
+        c1 = p1 + (p2 - p0) * tension / 3
+        c2 = p2 - (p3 - p1) * tension / 3
+        p.cubicTo(*c1, *c2, *p2)
+    p.close()
+    return p
+
+
+def union(paths):
+    b = skia.OpBuilder()
+    for q in paths:
+        b.add(q, skia.PathOp.kUnion_PathOp)
+    return b.resolve()
+
+
+def white(cv, path, ol=4.5):
+    cv.drawPath(path, paint(PAPER))
+    cv.drawPath(path, paint(INK, stroke=ol))
+
+
+def stroke_curve(cv, pts, w=3.0):
     p = skia.Path()
     p.moveTo(*pts[0])
     if len(pts) == 3:
         p.quadTo(*pts[1], *pts[2])
     else:
-        for q in pts[1:]:
-            p.lineTo(*q)
-    cv.drawPath(p, paint(INK, stroke=w + 2 * ol))
-    cv.drawPath(p, paint(PAPER, stroke=w))
-    return p
+        p.cubicTo(*pts[1], *pts[2], *pts[3])
+    cv.drawPath(p, paint(INK, stroke=w))
 
 
-def _blob(cv, path, ol=4.5):
-    cv.drawPath(path, paint(PAPER))
-    cv.drawPath(path, paint(INK, stroke=ol))
+def _hand_local(cv):
+    """Gloved hand pinching a pin, out of a suit sleeve. Local frame: pin tip at origin, pin along
+    +x into the hand, y down. The thumb faces the viewer."""
+    # pin (behind the fingers)
+    cv.drawPath(skia.Path.Polygon([skia.Point(0, 0), skia.Point(16, -2.2), skia.Point(150, -2.2),
+                                   skia.Point(150, 2.2), skia.Point(16, 2.2)], True), paint(INK))
+    # one glove silhouette: back of the hand, index finger, thumb, and the curled middle finger
+    # filling the loop between them; the fingers are then separated by interior contour lines
+    palm = smooth_closed([(352, -56), (292, -68), (232, -72), (196, -54), (176, -30),
+                          (176, 6), (204, 44), (254, 64), (352, 58)])
+    index, i_up, i_dn = finger([(226, -48), (178, -72), (128, -58), (110, -14)], 38, 26, edges=True)
+    thumb, t_up, t_dn = finger([(270, 36), (220, 60), (156, 44), (119, 14)], 42, 28, edges=True)
+    loop = skia.Path.Polygon([skia.Point(*q) for q in np.vstack([i_dn, t_up[::-1]])], True)
+    white(cv, union([palm, index, thumb, loop]))
+    polyline(cv, i_dn[9:], 3.2)                         # underside of the index finger
+    polyline(cv, t_up[12:], 3.2)                        # top edge of the thumb
+    stroke_curve(cv, [(186, -30), (150, -34), (132, -14), (142, 16)], 3.2)   # curled middle fingertip
+    stroke_curve(cv, [(150, -76), (156, -67), (156, -57)], 2.6)               # knuckle wrinkles
+    stroke_curve(cv, [(141, -72), (148, -64), (149, -55)], 2.6)
+    # shirt cuff + suit sleeve (runs off-screen)
+    cuff = skia.Path()
+    cuff.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(330, -74, 368, 76), 8, 8))
+    white(cv, cuff)
+    cv.drawCircle(349, 40, 5, paint(INK))
+    sleeve = skia.Path.Polygon([skia.Point(362, -86), skia.Point(780, -112), skia.Point(780, 118),
+                                skia.Point(362, 88)], True)
+    cv.drawPath(sleeve, paint(INK))
 
 
 def draw_hand(cv, tip):
-    """White rubber glove pinching a pin. Local frame: pin tip at origin, pin along -x."""
     cv.save()
     cv.translate(tip[0], tip[1])
     cv.rotate(HAND_ANG)
     cv.scale(HAND_S, HAND_S)
-    # --- pin: needle + ball head (head sits just behind the pinch)
-    shaft = skia.Path()
-    shaft.moveTo(0, 0)
-    shaft.lineTo(16, -2.3)
-    shaft.lineTo(150, -2.3)
-    shaft.lineTo(150, 2.3)
-    shaft.lineTo(16, 2.3)
-    shaft.close()
-    cv.drawPath(shaft, paint(INK))
-    # --- cuff (long rubber glove cuff, runs off-screen)
-    cuff = skia.Path()
-    cuff.moveTo(292, -68)
-    cuff.lineTo(760, -92)
-    cuff.lineTo(760, 98)
-    cuff.lineTo(292, 72)
-    cuff.close()
-    _blob(cv, cuff)
-    for x0, y0, x1, y1 in ((360, -52, 430, -60), (380, 30, 470, 40), (420, -12, 520, -14)):
-        line(cv, x0, y0, x1, y1, 3, INK)
-    rim = skia.Path()
-    rim.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(280, -84, 318, 88), 15, 15))
-    _blob(cv, rim)
-    # --- back of the hand
-    palm = skia.Path()
-    palm.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(170, -76, 300, 70), 46, 46))
-    _blob(cv, palm)
-    # --- curled middle / ring / little fingers (knuckles facing forward)
-    for (x0, y0) in ((150, 44), (146, 16), (148, -12)):
-        _capsule(cv, [(x0, y0), (x0 + 74, y0)], 30)
-    # --- thumb: from the base of the palm forward to the pinch, under the pin
-    _capsule(cv, [(250, 56), (178, 46), (104, 14)], 34)
-    line(cv, 124, 22, 138, 9, 3, INK)                  # thumbnail
-    # --- index finger: from the top knuckle down to the pinch, over the pin
-    _capsule(cv, [(226, -54), (160, -50), (102, -15)], 31)
-    line(cv, 168, -62, 170, -40, 3, INK)               # knuckle crease
-    line(cv, 196, -66, 200, -44, 3, INK)
+    _hand_local(cv)
     cv.restore()
 
 
@@ -484,8 +539,8 @@ def draw_floor(cv, t):
 
 
 def glass_path(dy=0.0):
-    hs = np.linspace(0, 346, 60)
-    ws = (half_width(np.minimum(hs, 340)) + GLASS_OFF) * S_ST
+    hs = np.linspace(0, GLASS_TOP, 60)
+    ws = (half_width(hs) + GLASS_OFF) * S_ST
     hs = hs * S_ST
     p = skia.Path()
     p.moveTo(PINT_X - ws[-1], FLOOR - hs[-1] + dy)
@@ -659,9 +714,9 @@ def draw_hand_layer(cv, t):
     draw_hand(cv, tip)
     p = prog(t, 16.05, 16.6)
     if p > 0:
-        a = hand_point(hand_tip(16.3), 236, 72)
+        a = hand_point(hand_tip(16.3), 246, 63)
         b = np.array([a[0], a[1] + 128])
-        a_now = hand_point(tip, 236, 72)
+        a_now = hand_point(tip, 246, 63)
         leader(cv, [tuple(a_now), tuple(b)], eio(p))
         draw_text(cv, 'Government', min(b[0] + 70, W - L), b[1] + 38, F_LAB, INK, prog(t, 16.35, 16.7), -0.6,
                   anchor='r')

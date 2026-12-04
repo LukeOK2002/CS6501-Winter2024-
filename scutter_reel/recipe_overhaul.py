@@ -28,7 +28,8 @@ TITLE_LH = 78
 PX = W / 2
 FLOOR = 1300
 S = 1.42                        # pint scale (profile from sim_pint, 340 px tall at 1.0)
-H_STOUT, H_HEAD = 292, 336
+H_STOUT, H_HEAD = 292, 340
+HEAD_EDGE = 326                 # head meets the rim here and domes up to H_HEAD
 
 
 # ---------------------------------------------------------------- title
@@ -79,12 +80,12 @@ def draw_pint(cv, t, body):
     cv.translate(-PX, -FLOOR)
     cv.saveLayerAlpha(None, int(255 * p_in))
     cv.drawPath(profile_path(0, H_STOUT), paint(body))
-    head = profile_path(H_STOUT - 1, H_HEAD - 4, dome=7)
+    head = profile_path(H_STOUT - 1, HEAD_EDGE, dome=2 * (H_HEAD - HEAD_EDGE))   # crown proud of the rim
     cv.drawPath(head, paint(PAPER))
     cv.drawPath(head, paint(INK, stroke=4.5))
     glass = skia.Path()
-    hs = np.linspace(0, 346, 60)
-    ws = half_width(np.minimum(hs, 340)) * S        # flush with the liquid
+    hs = np.linspace(0, HEAD_EDGE - 1, 60)          # rim just under the edge of the head
+    ws = half_width(hs) * S                         # flush with the liquid
     glass.moveTo(PX - ws[-1], FLOOR - hs[-1] * S)
     for h, w in zip(hs[::-1], ws[::-1]):
         glass.lineTo(PX - w, FLOOR - h * S)

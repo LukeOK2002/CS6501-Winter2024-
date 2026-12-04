@@ -34,7 +34,8 @@ TAU_S, TAU_F = 1.0e12, 1.05e5   # yield stress solid / liquid (Bingham)
 ETA_F = 5000.0                  # liquid viscosity
 
 PINT_X = 540.0
-H_STOUT, H_HEAD = 292.0, 336.0  # top of stout / top of head (px above floor)
+H_STOUT, H_HEAD = 292.0, 340.0  # top of stout / crown of the head (px above floor)
+HEAD_DOME = 14.0                # head crown sits this far above its edges (meniscus)
 PROFILE = np.array([[0, 50], [40, 53], [120, 61], [200, 70], [250, 76], [285, 79],
                     [312, 78.5], [340, 75.5]], float)
 
@@ -53,8 +54,8 @@ def make_particles(spacing=2.5, seed=3):
         while x < w:
             jx, jy = rng.uniform(-.3, .3, 2) * spacing
             top_ok = True
-            if h > H_STOUT:     # slightly domed head
-                dome = H_HEAD - 6 * (x / w) ** 2
+            if h > H_STOUT:     # domed head, crown proud of the glass rim
+                dome = H_HEAD - HEAD_DOME * (x / w) ** 2
                 top_ok = h < dome
             if top_ok:
                 pts.append((PINT_X + x + jx, h + jy))
