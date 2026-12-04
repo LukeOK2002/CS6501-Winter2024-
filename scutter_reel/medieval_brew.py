@@ -15,19 +15,24 @@ import skia
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from slide import *     # noqa
+import scutter_extremists as X          # the balaclava-clad brewer, reused for the arrest
 
 FPS_K = 60
-DUR = 8.0
+DUR = 9.0
+T_FLOOD = (3.5, 4.0)             # black brew rises over the whole slide...
+T_DRAIN = (4.1, 4.75)            # ...and drains away off the new title and the arrest scene
+T_CUT = 4.05                     # scene and title switch, while the slide is all black
 L = 84
 TITLE = 'Scutter has been part of our culture since medieval times'
+TITLE_2 = 'We can\u2019t let them|take it from us'   # '|' = line break (no orphaned 'us')
 F_T = font('med', 66)
 TR_T = -2.2
 TITLE_LH = 76
 F_CASK = font('gael', 31)
 
 
-def title_lines():
-    return wrap(TITLE, F_T, W - 2 * L, TR_T)
+def title_lines(text=TITLE):
+    return [ln for part in text.split('|') for ln in wrap(part, F_T, W - 2 * L, TR_T)]
 
 
 # ---------------------------------------------------------------- frame geometry
@@ -867,10 +872,330 @@ def draw_scene(cv, t):
     cv.restore()
 
 
+# ---------------------------------------------------------------- today: a scutter extremist arrested
+# Laid out on a floor at A_FLOOR, then scaled up about A_PIVOT onto A_SCREEN.
+A_FLOOR = 1310.0
+A_SCALE = 1.22
+A_PIVOT = V(537, A_FLOOR)
+A_SCREEN = V(540, 1356)
+TANK_R, TANK_L = 118.0, 120.0      # radius, half-length along the (now horizontal) axis
+TANK_C = V(290, A_FLOOR - TANK_R - 2)
+MOUTH_X = TANK_C[0] + TANK_L       # centre of the open end
+
+
+def rot_about(p, c, deg):
+    a = math.radians(deg)
+    d = V(*p) - c
+    return c + V(d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a))
+
+
+def shoe(hx, F=A_FLOOR):
+    """Ordinary lace-up shoe pointing left; hx = back of the heel (as on the earlier slide)."""
+    p = skia.Path()
+    p.moveTo(hx - 6, F - 40)
+    p.cubicTo(hx + 2, F - 34, hx + 3, F - 14, hx + 1, F - 4)
+    p.quadTo(hx, F, hx - 6, F)
+    p.lineTo(hx - 86, F)
+    p.cubicTo(hx - 96, F, hx - 98, F - 8, hx - 95, F - 13)
+    p.cubicTo(hx - 91, F - 21, hx - 78, F - 24, hx - 62, F - 27)
+    p.cubicTo(hx - 46, F - 30, hx - 32, F - 40, hx - 26, F - 44)
+    p.lineTo(hx - 6, F - 40)
+    p.close()
+    return p
+
+
+def knock_all(cv, paths, w=3.0):
+    """Black pieces with one white rim round the outside of the lot (rims first, then fills)."""
+    for p in paths:
+        cv.drawPath(p, paint(PAPER, stroke=w * 2))
+    for p in paths:
+        cv.drawPath(p, paint(INK))
+
+
+def shoe_details(cv, heels):
+    for hx in heels:
+        line(cv, hx - 84, A_FLOOR - 8, hx - 30, A_FLOOR - 8, 2.6, PAPER)
+        for k in range(3):
+            x0 = hx - 46 + k * 9
+            line(cv, x0 - 4, A_FLOOR - 27 - k * 3.5, x0 + 4, A_FLOOR - 31 - k * 3.5, 2.2, PAPER)
+
+
+def draw_tipped_tank(cv, tau):
+    """The home-brewing tank from the earlier slide, knocked over: open top to the right."""
+    cv.save()
+    cv.translate(*TANK_C)
+    cv.rotate(90 - 2.5 * math.exp(-tau * 3) * math.sin(tau * 14))     # still rocking as we arrive
+    hw, hh, ry = TANK_R, TANK_L, 22
+    body = skia.Path()
+    body.moveTo(-hw, -hh)
+    body.lineTo(-hw + 6, hh)
+    body.arcTo(skia.Rect.MakeLTRB(-hw + 6, hh - ry, hw - 6, hh + ry), 180, -180, False)
+    body.lineTo(hw, -hh)
+    body.arcTo(skia.Rect.MakeLTRB(-hw, -hh - ry, hw, -hh + ry), 0, 180, False)
+    body.close()
+    inked(cv, body, PAPER, 4.5)
+    for y in (-hh + 58, hh - 48):                                  # hoops
+        k = (y + hh) / (2 * hh)
+        ll, rr = -hw + 6 * k, hw - 6 * k
+        cv.drawArc(skia.Rect.MakeLTRB(ll, y - ry, rr, y + ry), 0, 180, False, paint(INK, stroke=3))
+        cv.drawArc(skia.Rect.MakeLTRB(ll, y - ry + 9, rr, y + ry + 9), 0, 180, False, paint(INK, stroke=3))
+    cx, cy = 56, -hh + 144                                       # thermometer dial
+    cv.drawCircle(cx, cy, 23, paint(PAPER))
+    cv.drawCircle(cx, cy, 23, paint(INK, stroke=3.5))
+    na = math.radians(-40 + 140 * eout(min(1.0, tau * 0.6)))   # needle sinks as it empties
+    line(cv, cx, cy, cx + 16 * math.cos(na), cy + 16 * math.sin(na), 3, INK)
+    cv.drawCircle(cx, cy, 3.5, paint(INK))
+    tap = skia.Path()                                            # tap, now pointing up
+    tap.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-hw - 30, hh - 78, -hw + 4, hh - 62), 4, 4))
+    inked(cv, tap, PAPER, 3.5)
+    tap2 = skia.Path()
+    tap2.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-hw - 32, hh - 64, -hw - 20, hh - 46), 3, 3))
+    inked(cv, tap2, PAPER, 3.5)
+    mouth = skia.Rect.MakeLTRB(-hw, -hh - ry, hw, -hh + ry)     # the open top: dark inside
+    cv.drawOval(mouth, paint(INK))
+    cv.drawOval(mouth, paint(INK, stroke=4.5))
+    cv.restore()
+
+
+def spill_front(tau):
+    return MOUTH_X + 130 + 360 * eout(clamp(tau / 4.0), 2.0)
+
+
+def draw_spill(cv, tau):
+    """Black brew glugging out of the tank and spreading across the floor towards the men."""
+    F = A_FLOOR
+    x0 = MOUTH_X + 10
+    xf = spill_front(tau)
+    glug = 1 + 0.10 * math.sin(tau * 9.5) + 0.05 * math.sin(tau * 15.3)
+    # the pool, seen from a little above: it spreads in front of the floor line
+    n = 26
+    top, bot = [], []
+    for k in range(n + 1):
+        u = k / n
+        x = lerp(x0 - 20, xf, u)
+        lobe = 5 * math.sin(u * 17 + 1.3) + 3 * math.sin(u * 31 - tau * 0.8)
+        top.append((x, F - 9 - 3 * (1 - u)))
+        bot.append((x, F + 6 + 34 * (1 - u) ** 0.8 + lobe * (0.4 + 0.6 * (1 - u))))
+    pool = skia.Path()
+    pool.moveTo(*top[0])
+    for q in top[1:]:
+        pool.lineTo(*q)
+    pool.quadTo(xf + 18, F - 2, bot[-1][0], bot[-1][1])
+    for q in bot[::-1]:
+        pool.lineTo(*q)
+    pool.close()
+    cv.drawPath(pool, paint(INK))
+    # the glug pouring over the lip of the tank's mouth
+    h = 78 * glug
+    tongue = blob([(x0 - 34, F - h - 26), (x0 + 6, F - h + 2), (x0 + 44, F - 40), (x0 + 96, F - 12),
+                   (x0 + 120, F + 2), (x0 + 60, F + 22), (x0 - 20, F + 26), (x0 - 40, F - 20)])
+    cv.drawPath(tongue, paint(INK))
+    stroke(cv, curve([(x0 + 2, F - h + 16), (x0 + 36, F - 44), (x0 + 82, F - 20)]), 3.0, PAPER)
+    # glints on the pool
+    for k, (u0, du) in enumerate(((0.32, 0.12), (0.55, 0.16), (0.78, 0.08))):
+        xa = lerp(x0, xf, u0) + 8 * math.sin(tau * 1.3 + k)
+        xb = xa + du * (xf - x0)
+        if xb < xf - 24:
+            y = F + 6 + 10 * (1 - u0)
+            stroke(cv, curve([(xa, y + 2), ((xa + xb) / 2, y - 1), (xb, y + 2)]), 2.6, PAPER)
+    # drops thrown out by the glug
+    for k in range(5):
+        ph = (tau * 1.25 + k / 5) % 1.0
+        vx, vy = 120 + 45 * k, -300 + 22 * k
+        tt = ph * 0.62
+        x = x0 + 30 + vx * tt
+        y = F - h + 10 + vy * tt + 0.5 * 1500 * tt * tt
+        if y < F - 16:
+            r = 7.5 - 0.6 * k
+            cv.drawCircle(x, y, r + 2.5, paint(PAPER))
+            cv.drawCircle(x, y, r, paint(INK))
+
+
+# the extremist (facing left, bent forward, cuffed hands behind his back) -- leans about his hips
+HIP = V(655, 1075)
+EX_HEAD = V(536, 818)
+LEAN = -6.0
+
+
+def ex_rot(tau):
+    return LEAN + 2.4 * math.sin(tau * 2 * math.pi / 0.95) + 1.0 * math.sin(tau * 5.3)
+
+
+def draw_extremist(cv, tau):
+    th = ex_rot(tau)
+    R = lambda p: rot_about(p, HIP, th)
+    legs = [limb([(618, 1060), (606, 1180), (598, 1294)], [62, 48, 40]),
+            limb([(666, 1064), (676, 1182), (684, 1294)], [62, 48, 40])]
+    shoes = [shoe(622), shoe(708)]
+    torso_pts = [(604, 1092), (590, 1040), (568, 960), (556, 912), (572, 878), (620, 864), (668, 880),
+                 (706, 936), (718, 1004), (714, 1066), (684, 1098), (642, 1106)]
+    torso = blob([tuple(R(p)) for p in torso_pts])
+    neck = limb([R((568, 878)), R((548, 846))], [46, 42])
+    far = [limb([R((600, 888)), R((698, 962))], [40, 36]), limb([R((698, 962)), R((710, 1016))], [36, 31])]
+    knock_all(cv, far, 2.5)
+    knock_all(cv, legs + shoes + [torso, neck], 3.0)
+    shoe_details(cv, (622, 708))
+    line(cv, *R((598, 1058)), *R((712, 1046)), 3, PAPER)                   # jumper hem
+    cv.save()                                                              # the same balaclava
+    cv.translate(*R(EX_HEAD))
+    cv.rotate(-14 + th)
+    cv.translate(-X.HEAD[0], -X.HEAD[1])
+    X.draw_head(cv, tau + 0.3)
+    cv.restore()
+    el_f, el_n = R((698, 962)), R((718, 966))
+    wf, wn = R((714, 1008)), R((744, 1034))
+    near = [limb([R((630, 892)), el_n], [44, 40]), limb([el_n, wn], [40, 34])]
+    df = (wf - el_f) / np.linalg.norm(wf - el_f)
+    dn = (wn - el_n) / np.linalg.norm(wn - el_n)
+    fist = lambda c, d: blob([tuple(c + d * u + V(-d[1], d[0]) * v)
+                              for u, v in ((-10, -15), (8, -16), (18, -6), (18, 8), (6, 16), (-10, 15))])
+    knock_all(cv, near + [fist(wf + df * 16, df), fist(wn + dn * 16, dn)], 3.0)
+    # the cuffs: a steel band round each wrist, joined by a short chain
+    ends = []
+    for c, d in ((wf, df), (wn, dn)):
+        nrm = V(-d[1], d[0])
+        e1, e2 = c + nrm * 28, c - nrm * 28
+        ends.append(e1 if e1[1] > e2[1] else e2)
+    p0, p1 = ends
+    mid = (p0 + p1) / 2 + V(0, 26)
+    links = [(1 - u) ** 2 * p0 + 2 * u * (1 - u) * mid + u * u * p1 for u in (0.2, 0.5, 0.8)]
+    def band(c, d):
+        cv.save()
+        cv.translate(*c)
+        cv.rotate(math.degrees(math.atan2(d[1], d[0])))
+        o = skia.Rect.MakeLTRB(-10, -27, 10, 27)
+        cv.drawOval(o, paint(INK, stroke=11))
+        cv.drawOval(o, paint(PAPER, stroke=6))
+        cv.restore()
+    band(wf - df * 4, df)
+    for k, c in enumerate(links):
+        d = (links[min(k + 1, 2)] - links[max(k - 1, 0)])
+        cv.save()
+        cv.translate(*c)
+        cv.rotate(math.degrees(math.atan2(d[1], d[0])) + (90 if k == 1 else 0))
+        o = skia.Rect.MakeLTRB(-11, -6.5, 11, 6.5)
+        cv.drawOval(o, paint(INK, stroke=8))
+        cv.drawOval(o, paint(PAPER, stroke=3.6))
+        cv.restore()
+    band(wn - dn * 4, dn)
+    return R
+
+
+def gloved(cv, c, ang):
+    """A Garda's hand, closed round something, knuckles pointing along ang (degrees)."""
+    cv.save()
+    cv.translate(*c)
+    cv.rotate(ang)
+    p = blob([(-14, -12), (4, -14), (16, -7), (18, 6), (6, 14), (-12, 12)])
+    inked(cv, p, PAPER, 2.8)
+    for y in (-6, 0, 6):
+        line(cv, 8, y, 16, y, 1.8, INK)
+    cv.restore()
+
+
+def draw_garda(cv, tau, R):
+    """The Garda (facing left), one hand at the man's elbow, the other pressing on his back."""
+    push = 2.5 * math.sin(tau * 2 * math.pi / 0.95 + 0.6)
+    gx = 50 + push
+    cv.save()
+    cv.translate(gx, 0)
+    at_elbow = R((716, 970)) - V(gx, 0)
+    at_back = R((676, 882)) - V(gx, 0)
+    # far arm, behind his own body, out to the man's elbow
+    sh = V(822, 890)
+    el = ik(sh, at_elbow, 106, 98, -1)
+    inked(cv, limb([sh, el], [38, 35]), PAPER, 3.0)
+    inked(cv, limb([el, at_elbow], [35, 31]), PAPER, 3.0)
+    gloved(cv, at_elbow, 180 + math.degrees(math.atan2(*(at_elbow - el)[::-1])) - 180)
+    legs = [limb([(787, 1074), (781, 1190), (777, 1294)], [52, 44, 38]),
+            limb([(831, 1074), (841, 1190), (849, 1294)], [52, 44, 38])]
+    knock_all(cv, legs + [shoe(800), shoe(873)], 3.0)
+    shoe_details(cv, (800, 873))
+    jacket = blob([(771, 862), (753, 900), (747, 1000), (753, 1090), (805, 1102), (863, 1094), (871, 1000),
+                   (865, 900), (845, 862), (807, 850)])
+    inked(cv, jacket, PAPER, 3.4)
+    cv.save()
+    cv.clipPath(jacket, skia.ClipOp.kIntersect, True)
+    for y in (1000, 1046):                                         # reflective bands
+        cv.drawRect(skia.Rect.MakeLTRB(740, y - 9, 940, y + 9), paint(INK))
+        line(cv, 740, y, 940, y, 2.2, PAPER)
+    line(cv, 811, 864, 807, 1100, 2.0, INK)                        # zip
+    cv.restore()
+    cv.save()
+    cv.translate(-30, 0)
+    neck = skia.Path()
+    neck.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(817, 812, 851, 864), 10, 10))
+    inked(cv, neck, PAPER, 3.0)
+    face = blob([(867, 774), (869, 806), (853, 828), (831, 834), (813, 826), (807, 812), (801, 800),
+                 (805, 790), (807, 776), (819, 762), (845, 758)])
+    inked(cv, face, PAPER, 3.2)
+    stroke(cv, curve([(853, 790), (859, 800), (853, 810)]), 2.4)              # ear
+    cv.drawCircle(817, 789, 3.6, paint(INK))                                    # eye, on his man
+    line(cv, 809, 779, 825, 782, 2.6, INK)                                      # brow
+    line(cv, 809, 818, 821, 816, 2.4, INK)                                      # mouth
+    crown = skia.Path()
+    crown.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(803, 736, 875, 770), 14, 14))
+    cv.drawPath(crown, paint(INK))
+    cv.drawRect(skia.Rect.MakeLTRB(805, 760, 873, 774), paint(INK))
+    line(cv, 807, 760, 871, 760, 1.8, PAPER)
+    cv.drawPath(blob([(809, 770), (789, 778), (783, 784), (809, 782), (835, 776)]), paint(INK))   # peak
+    cv.drawCircle(817, 765, 5.5, paint(PAPER))                                  # badge
+    cv.drawCircle(817, 765, 2.2, paint(INK))
+    cv.restore()
+    # near arm, a hand pressing on the man's back
+    sh = V(786, 888)
+    el = ik(sh, at_back, 110, 100, -1)
+    inked(cv, limb([sh, el], [42, 38]), PAPER, 3.2)
+    inked(cv, limb([el, at_back], [38, 33]), PAPER, 3.2)
+    gloved(cv, at_back, math.degrees(math.atan2(*(at_back - el)[::-1])))
+    cv.restore()
+
+
+def draw_arrest(cv, t):
+    tau = t - T_CUT
+    cv.save()
+    cv.translate(*A_SCREEN)
+    cv.scale(A_SCALE, A_SCALE)
+    cv.translate(-A_PIVOT[0], -A_PIVOT[1])
+    line(cv, -200, A_FLOOR, W + 200, A_FLOOR, 2.0, INK, cap='butt')
+    draw_spill(cv, tau)
+    draw_tipped_tank(cv, tau)
+    R = draw_extremist(cv, tau)
+    draw_garda(cv, tau, R)
+    cv.restore()
+
+
+def draw_flood(cv, t):
+    """A tide of black brew: rises over the whole slide, then drains off the new one."""
+    if t < T_FLOOD[0] or t > T_DRAIN[1]:
+        return
+    top, bot = -40.0, H + 40.0
+    if t < T_DRAIN[0]:
+        y = lerp(bot, top, eio(prog(t, *T_FLOOD)))
+    else:
+        y = lerp(top, bot, eio(prog(t, *T_DRAIN)))
+    amp = 13
+    xs = np.linspace(-10, W + 10, 90)
+    surf = [(x, y + amp * math.sin(x * 0.018 + t * 7) + 6 * math.sin(x * 0.041 - t * 11)) for x in xs]
+    p = skia.Path()
+    p.moveTo(-10, H + 50)
+    for q in surf:
+        p.lineTo(*q)
+    p.lineTo(W + 10, H + 50)
+    p.close()
+    cv.save()
+    cv.clipRect(skia.Rect.MakeLTRB(0, 0, W, H))
+    cv.drawPath(p, paint(INK))
+    gloss = [(x, yy + 16) for x, yy in surf[8:40]]
+    cv.drawPath(poly_path(gloss, closed=False), paint(PAPER, stroke=2.4))
+    cv.restore()
+
+
 # ---------------------------------------------------------------- frame
 def draw_title(cv, t):
-    for i, ln in enumerate(title_lines()):
-        p = eout(prog(t, 0.05 + i * 0.09, 0.6 + i * 0.09), 4)
+    text, t0 = (TITLE_2, T_CUT + 0.2) if t >= T_CUT else (TITLE, 0.05)
+    for i, ln in enumerate(title_lines(text)):
+        p = eout(prog(t, t0 + i * 0.09, t0 + 0.55 + i * 0.09), 4)
         y = 160 + i * TITLE_LH
         cv.save()
         cv.clipRect(skia.Rect.MakeLTRB(0, y - 74, W, y + 22))
@@ -880,6 +1205,10 @@ def draw_title(cv, t):
 
 def draw(cv, t):
     draw_title(cv, t)
+    if t >= T_CUT:
+        draw_arrest(cv, t)
+        draw_flood(cv, t)
+        return
     a = eio(prog(t, *T_SCENE))
     if a > 0:                                   # the miniature opens out from its centre (no fade)
         cv.save()
@@ -898,6 +1227,7 @@ def draw(cv, t):
         cv.drawImage(frame_image(), 0, 0)
         cv.restore()
         draw_roundels(cv, t, k)
+    draw_flood(cv, t)
 
 
 if __name__ == '__main__':
