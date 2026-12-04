@@ -235,7 +235,7 @@ def draw_rope(cv, pts, w=2.6):
 
 # ============================================================== pop fragments
 HAND_ANG = -21.0            # degrees; hand reaches down from the upper right
-HAND_S = 1.08
+HAND_S = 1.2
 _DIR = np.array([-math.cos(math.radians(HAND_ANG)), -math.sin(math.radians(HAND_ANG))])  # tip direction
 def make_fragments():
     st = bal_state(T_POP)
@@ -332,59 +332,52 @@ def hand_tip(t):
     return P_TARGET + (back - P_TARGET) * eout(prog(t, T_POP, T_POP + .55), 3)
 
 
-# ---- gloved hand: one glove silhouette (tapered fingers unioned with the back of the hand),
-# interior contour lines for the curled fingers, shirt cuff and black suit sleeve
-def _bez(p, n):
-    p = np.asarray(p, float)
-    t = np.linspace(0, 1, n)[:, None]
-    if len(p) == 3:
-        return (1 - t) ** 2 * p[0] + 2 * (1 - t) * t * p[1] + t ** 2 * p[2]
-    return ((1 - t) ** 3 * p[0] + 3 * (1 - t) ** 2 * t * p[1] + 3 * (1 - t) * t ** 2 * p[2] + t ** 3 * p[3])
+# ---- gloved hand: index finger arched over to meet the thumb, middle/ring/little fingers curled
+# under; back of the hand, index and thumb share one glove outline. Shirt cuff + black suit sleeve.
+def catmull(pts, n=10):
+    P = np.asarray(pts, float)
+    P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    out.append(P[-2])
+    return np.array(out)
 
 
-def finger(spine, w0, w1, n=28, edges=False):
-    """Tapered finger along a Bezier spine: base (open, hidden) -> rounded tip."""
-    c = _bez(spine, n)
+def finger(joints, widths, n=10):
+    """Finger through joint points (base ... tip centre) with a width at each joint; round tip.
+    Returns (path, upper_edge, lower_edge) where 'upper' is the left side of travel."""
+    c = catmull(joints, n)
+    wj = np.asarray(widths, float)
+    s = np.linspace(0, len(joints) - 1, len(c))
+    w = np.interp(s, np.arange(len(joints)), wj) / 2
     d = np.gradient(c, axis=0)
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     nrm = np.stack([-d[:, 1], d[:, 0]], 1)
-    k = np.linspace(0, 1, n)[:, None]
-    w = (w0 + (w1 - w0) * k ** 0.8) / 2
-    # slight swell at the middle joint so it isn't a uniform tube
-    w = w * (1 + 0.06 * np.sin(np.pi * k) ** 2)
-    left, right = c + nrm * w, c - nrm * w
+    a, b = c + nrm * w[:, None], c - nrm * w[:, None]
     p = skia.Path()
-    p.moveTo(*left[0])
-    for q in left[1:]:
+    p.moveTo(*a[0])
+    for q in a[1:]:
         p.lineTo(*q)
-    r = w[-1, 0]
+    r = w[-1]
     a0 = math.degrees(math.atan2(nrm[-1, 1], nrm[-1, 0]))
     p.arcTo(skia.Rect.MakeXYWH(c[-1, 0] - r, c[-1, 1] - r, 2 * r, 2 * r), a0, -180, False)
-    for q in right[::-1]:
+    for q in b[::-1]:
         p.lineTo(*q)
     p.close()
-    return (p, left, right) if edges else p
+    return p, a, b
 
 
-def polyline(cv, pts, w=3.0):
+def blob(pts):
+    c = catmull(list(pts) + [pts[0], pts[1]], 12)
     p = skia.Path()
-    p.moveTo(*pts[0])
-    for q in pts[1:]:
+    p.moveTo(*c[0])
+    for q in c[1:]:
         p.lineTo(*q)
-    cv.drawPath(p, paint(INK, stroke=w))
-
-
-def smooth_closed(pts, tension=0.5):
-    """Closed Catmull-Rom curve through pts."""
-    P = np.asarray(pts, float)
-    n = len(P)
-    p = skia.Path()
-    p.moveTo(*P[0])
-    for i in range(n):
-        p0, p1, p2, p3 = P[i - 1], P[i], P[(i + 1) % n], P[(i + 2) % n]
-        c1 = p1 + (p2 - p0) * tension / 3
-        c2 = p2 - (p3 - p1) * tension / 3
-        p.cubicTo(*c1, *c2, *p2)
     p.close()
     return p
 
@@ -396,48 +389,54 @@ def union(paths):
     return b.resolve()
 
 
-def white(cv, path, ol=4.5):
+OL = 4.0
+
+
+def white(cv, path, ol=OL):
     cv.drawPath(path, paint(PAPER))
     cv.drawPath(path, paint(INK, stroke=ol))
 
 
-def stroke_curve(cv, pts, w=3.0):
+def poly(cv, pts, w=2.6):
     p = skia.Path()
     p.moveTo(*pts[0])
-    if len(pts) == 3:
-        p.quadTo(*pts[1], *pts[2])
-    else:
-        p.cubicTo(*pts[1], *pts[2], *pts[3])
+    for q in pts[1:]:
+        p.lineTo(*q)
     cv.drawPath(p, paint(INK, stroke=w))
 
 
 def _hand_local(cv):
-    """Gloved hand pinching a pin, out of a suit sleeve. Local frame: pin tip at origin, pin along
-    +x into the hand, y down. The thumb faces the viewer."""
-    # pin (behind the fingers)
-    cv.drawPath(skia.Path.Polygon([skia.Point(0, 0), skia.Point(16, -2.2), skia.Point(150, -2.2),
-                                   skia.Point(150, 2.2), skia.Point(16, 2.2)], True), paint(INK))
-    # one glove silhouette: back of the hand, index finger, thumb, and the curled middle finger
-    # filling the loop between them; the fingers are then separated by interior contour lines
-    palm = smooth_closed([(352, -56), (292, -68), (232, -72), (196, -54), (176, -30),
-                          (176, 6), (204, 44), (254, 64), (352, 58)])
-    index, i_up, i_dn = finger([(226, -48), (178, -72), (128, -58), (110, -14)], 38, 26, edges=True)
-    thumb, t_up, t_dn = finger([(270, 36), (220, 60), (156, 44), (119, 14)], 42, 28, edges=True)
-    loop = skia.Path.Polygon([skia.Point(*q) for q in np.vstack([i_dn, t_up[::-1]])], True)
-    white(cv, union([palm, index, thumb, loop]))
-    polyline(cv, i_dn[9:], 3.2)                         # underside of the index finger
-    polyline(cv, t_up[12:], 3.2)                        # top edge of the thumb
-    stroke_curve(cv, [(186, -30), (150, -34), (132, -14), (142, 16)], 3.2)   # curled middle fingertip
-    stroke_curve(cv, [(150, -76), (156, -67), (156, -57)], 2.6)               # knuckle wrinkles
-    stroke_curve(cv, [(141, -72), (148, -64), (149, -55)], 2.6)
-    # shirt cuff + suit sleeve (runs off-screen)
+    """Gloved hand pinching the pin, seen from the thumb side (~1.25 units per mm). Pin tip at the
+    origin, pin along +x into the hand, y down."""
+    # pin
+    cv.drawPath(skia.Path.Polygon([skia.Point(0, 0), skia.Point(14, -2), skia.Point(140, -2),
+                                   skia.Point(140, 2), skia.Point(14, 2)], True), paint(INK))
+    # curled little, ring, middle fingers (back to front): the proximal phalanx runs forward and
+    # down from the knuckle, the rest folds back under the palm; they show below the thumb
+    for joints, widths in (
+            ([(244, -2), (218, 34), (232, 56), (246, 42)], [19, 18, 17, 16]),             # little
+            ([(236, -12), (204, 30), (216, 58), (234, 40)], [22, 21, 19, 18]),            # ring
+            ([(246, -36), (196, -40), (164, -20), (160, 8)], [23, 22, 21, 20])):          # middle
+        white(cv, finger(joints, widths)[0])
+    # front silhouette: back of the hand + index finger (arched over the pinch), then the thumb
+    palm = blob([(330, -44), (284, -54), (240, -60), (220, -46), (214, -24), (210, 2),
+                 (222, 26), (252, 44), (300, 50), (330, 40)])
+    index, i_up, i_dn = finger([(236, -42), (180, -62), (140, -44), (116, -12)], [26, 22, 20, 18.5])
+    thumb, t_up, t_dn = finger([(304, 18), (238, 38), (172, 24), (121, 9)], [46, 33, 26, 22])
+    white(cv, union([palm, index, thumb]))       # one glove outline; the thumb merges into the palm
+    poly(cv, [(160, 4), (164, 12), (163, 20)], 2.4)  # thumb knuckle crease
+    # joint creases on the index finger
+    for (x, y, a) in ((180, -74, 0), (141, -55, 35)):
+        cv.save(); cv.translate(x, y); cv.rotate(a)
+        poly(cv, [(-3, 0), (1, 5), (2, 10)], 2.4)
+        cv.restore()
+    # shirt cuff + suit sleeve
     cuff = skia.Path()
-    cuff.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(330, -74, 368, 76), 8, 8))
+    cuff.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(318, -62, 350, 60), 7, 7))
     white(cv, cuff)
-    cv.drawCircle(349, 40, 5, paint(INK))
-    sleeve = skia.Path.Polygon([skia.Point(362, -86), skia.Point(780, -112), skia.Point(780, 118),
-                                skia.Point(362, 88)], True)
-    cv.drawPath(sleeve, paint(INK))
+    cv.drawCircle(334, 34, 4.5, paint(INK))
+    cv.drawPath(skia.Path.Polygon([skia.Point(344, -74), skia.Point(760, -100), skia.Point(760, 104),
+                                   skia.Point(344, 74)], True), paint(INK))
 
 
 def draw_hand(cv, tip):
