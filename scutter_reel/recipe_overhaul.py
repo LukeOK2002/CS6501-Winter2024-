@@ -1,9 +1,9 @@
 """'A scutter ban would likely require a complete overhaul of Guinness' recipe' — 5 s, 60 fps.
 
 A normal, fully black pint is engulfed by a cartoon work cloud (hammering, sawing, bangs, sawdust)
-for exactly one second; when the cloud clears the pint is slightly paler.
+that billows in, works for 1.5 s and puffs away (2.5 s in all); the pint is slightly paler after.
 
-Run: python3 recipe_overhaul.py      (STILLS=1.0,1.7,2.6 for preview frames)
+Run: python3 recipe_overhaul.py      (STILLS=1.5,2.1,3.2,4.2,5.0 for preview frames)
 """
 import os, sys, math
 import numpy as np
@@ -15,10 +15,10 @@ from slide import *     # noqa
 from sim_pint import half_width
 
 FPS_R = 60
-DUR = 5.0
+DUR = 7.0
 L = 84
 TITLE = 'A scutter ban would likely require a complete overhaul of Guinness’ recipe'
-T_CLOUD = (1.35, 2.35)          # the whole job takes one second
+T_CLOUD = (1.85, 4.35)          # cloud on screen: billows in, 1.5 s of work, dissipates
 PALER = '#3A3A3A'               # the stout afterwards (was pure black)
 
 F_T = font('med', 66)
@@ -70,7 +70,7 @@ def draw_pint(cv, t, body):
     if p_in <= 0:
         return
     # little settle-wobble once the cloud clears
-    k = prog(t, T_CLOUD[1], T_CLOUD[1] + 0.45)
+    k = prog(t, T_CLOUD[1] - 0.2, T_CLOUD[1] + 0.35)
     sq = 1 + 0.05 * math.sin(k * math.pi * 3) * (1 - k) if 0 < k < 1 else 1.0
     cv.save()
     cv.translate(0, (1 - p_in) * 40)
@@ -122,41 +122,66 @@ for i, (ang, rad) in enumerate(((200, .52), (250, .48), (305, .55), (20, .5), (7
                   (ang if rad else -90) - 55, 110))
 
 
-def cloud_scale(t):
+T_IN, T_OUT = 0.5, 0.55             # billow in / dissipate
+R2 = np.random.default_rng(5)
+for p in PUFFS:                      # middle puffs appear first, the rim billows out after them
+    d = min(1.0, math.hypot(p['x'] / 215, p['y'] / 285))
+    p['din'] = 0.17 * d + R2.uniform(0, .03)
+    p['dout'] = R2.uniform(0, .23)
+POOF = [(R2.uniform(0, 2 * math.pi), R2.uniform(0, .2), R2.uniform(24, 42)) for _ in range(13)]
+
+
+def puff_state(t, p):
     a, b = T_CLOUD
-    if t < a or t > b:
-        return 0.0
-    if t < a + 0.09:
-        return eback(prog(t, a, a + 0.09), 2.2)
-    if t > b - 0.12:
-        return 1 - ein(prog(t, b - 0.12, b), 2)
-    return 1.0
+    gi = prog(t, a + p['din'], a + p['din'] + 0.3)
+    go = prog(t, b - T_OUT + p['dout'], b - T_OUT + p['dout'] + 0.32)
+    return gi, go, min(eback(gi, 1.3), 1 - ein(go, 2))
 
 
 def draw_cloud(cv, t):
-    sc = cloud_scale(t)
-    if sc <= 0:
+    a, b = T_CLOUD
+    if not (a < t < b):
         return
-    jx = math.sin(t * 71) * 5 + math.sin(t * 43) * 3
-    jy = math.cos(t * 67) * 4
+    shake = min(eout(prog(t, a, a + T_IN), 2), 1 - prog(t, b - T_OUT, b - T_OUT + 0.2))
+    jx = (math.sin(t * 71) * 5 + math.sin(t * 43) * 3) * shake
+    jy = math.cos(t * 67) * 4 * shake
     cv.save()
     cv.translate(CX + jx, CY + jy)
-    cv.scale(sc, sc)
     circles = []
     for p in PUFFS:
-        r = p['r'] * (1 + 0.09 * math.sin(t * p['w'] + p['ph']))
-        x = p['x'] + 7 * math.sin(t * p['w'] * 1.3 + p['ph'])
-        y = p['y'] + 7 * math.cos(t * p['w'] * 1.1 + p['ph'])
-        circles.append((x, y, r))
-    for x, y, r in circles:                     # outline layer
-        cv.drawCircle(x, y, r + 6, paint(INK))
-    for x, y, r in circles:                     # white body on top -> one merged outline
+        gi, go, k = puff_state(t, p)
+        if k <= 0:
+            continue
+        spread = (0.45 + 0.55 * eout(gi, 2)) * (1 + 0.3 * eout(go, 2))
+        r = p['r'] * k * (1 + 0.09 * math.sin(t * p['w'] + p['ph']))
+        x = p['x'] * spread + 7 * math.sin(t * p['w'] * 1.3 + p['ph'])
+        y = p['y'] * spread + 7 * math.cos(t * p['w'] * 1.1 + p['ph']) - 60 * eout(go, 2)
+        circles.append((x, y, r, k))
+    for x, y, r, k in circles:                  # outline layer
+        cv.drawCircle(x, y, r + 6 * min(1, k * 3), paint(INK))
+    for x, y, r, k in circles:                  # white body on top -> one merged outline
         cv.drawCircle(x, y, r, paint(PAPER))
+    ca = min(prog(t, a + 0.3, a + 0.5), 1 - prog(t, b - T_OUT, b - T_OUT + 0.15))
     for x, y, r, a0, sweep in CURLS:            # buried puff edges
         x += 7 * math.sin(t * 11 + x)
         y += 7 * math.cos(t * 9 + y)
-        cv.drawArc(skia.Rect.MakeXYWH(x - r, y - r, 2 * r, 2 * r), a0, sweep, False, paint(INK, stroke=5.5))
+        cv.drawArc(skia.Rect.MakeXYWH(x - r, y - r, 2 * r, 2 * r), a0, sweep, False,
+                   paint(INK, ca, stroke=5.5))
     cv.restore()
+
+
+def draw_poof(cv, t):
+    """Small dust puffs thrown off as the cloud dissipates."""
+    b = T_CLOUD[1]
+    for ang, d, r in POOF:
+        k = prog(t, b - 0.45 + d, b + 0.1 + d)
+        if 0 < k < 1:
+            dist = 1 + 0.4 * eout(k, 2)
+            x = CX + math.cos(ang) * 300 * dist
+            y = CY + math.sin(ang) * 370 * dist - 70 * k
+            rr = r * eout(min(1, k * 4), 2) * (1 - ein(k, 2))
+            cv.drawCircle(x, y, rr + 5, paint(INK))
+            cv.drawCircle(x, y, rr, paint(PAPER))
 
 
 # ---------------------------------------------------------------- tools
@@ -175,11 +200,11 @@ def tool_pop(t, a, b):
     """0..1 scale: pops out of the cloud, retracts before it clears."""
     if t < a or t > b:
         return 0.0
-    return min(eback(prog(t, a, a + 0.08), 2.0), 1 - ein(prog(t, b - 0.07, b), 2))
+    return min(eback(prog(t, a, a + 0.2), 1.6), 1 - ein(prog(t, b - 0.18, b), 2))
 
 
 def draw_hammer(cv, t):
-    s = tool_pop(t, T_CLOUD[0] + 0.06, T_CLOUD[1] - 0.12)
+    s = tool_pop(t, T_CLOUD[0] + 0.32, T_CLOUD[1] - 0.52)
     if s <= 0:
         return
     # pivot inside the cloud's upper left; whack cycle ~5.5 Hz (fast up, faster down)
@@ -210,7 +235,7 @@ def draw_hammer(cv, t):
 
 
 def draw_saw(cv, t):
-    s = tool_pop(t, T_CLOUD[0] + 0.14, T_CLOUD[1] - 0.1)
+    s = tool_pop(t, T_CLOUD[0] + 0.42, T_CLOUD[1] - 0.56)
     if s <= 0:
         return
     stroke = 40 * math.sin(t * 2 * math.pi * 6.0)         # back and forth, 6 strokes/s
@@ -248,7 +273,7 @@ def draw_saw(cv, t):
 
 
 def draw_spanner(cv, t):
-    s = tool_pop(t, T_CLOUD[0] + 0.1, T_CLOUD[1] - 0.14)
+    s = tool_pop(t, T_CLOUD[0] + 0.37, T_CLOUD[1] - 0.6)
     if s <= 0:
         return
     turn = 22 * math.sin(t * 2 * math.pi * 4.2)          # ratcheting back and forth
@@ -279,10 +304,10 @@ def star_path(r1, r2, n=8, rot=0.0):
     return p
 
 
-BANGS = [(T_CLOUD[0] + 0.12 + 0.11 * i, RNG.uniform(0, 2 * math.pi), RNG.uniform(.8, 1.15))
-         for i in range(8)]
-DEBRIS = [(RNG.uniform(T_CLOUD[0] + .05, T_CLOUD[1] - .25), RNG.uniform(0, 2 * math.pi),
-           RNG.uniform(500, 900), RNG.uniform(7, 14), RNG.uniform(0, 360)) for _ in range(26)]
+BANGS = [(T_CLOUD[0] + 0.45 + 0.11 * i, RNG.uniform(0, 2 * math.pi), RNG.uniform(.8, 1.15))
+         for i in range(13)]
+DEBRIS = [(RNG.uniform(T_CLOUD[0] + .4, T_CLOUD[1] - .65), RNG.uniform(0, 2 * math.pi),
+           RNG.uniform(500, 900), RNG.uniform(7, 14), RNG.uniform(0, 360)) for _ in range(50)]
 
 
 def draw_effects(cv, t):
@@ -335,12 +360,13 @@ def draw(cv, t):
     if p > 0:
         hw = (W / 2 - L) * p
         line(cv, W / 2 - hw, FLOOR, W / 2 + hw, FLOOR, 2.2, INK, cap='butt')
-    body = INK if t < T_CLOUD[0] + 0.5 else PALER          # swapped while hidden in the cloud
+    body = INK if t < sum(T_CLOUD) / 2 else PALER          # swapped while hidden in the cloud
     draw_pint(cv, t, body)
     draw_hammer(cv, t)          # tools sit behind the cloud's edge, poking out of it
     draw_saw(cv, t)
     draw_spanner(cv, t)
     draw_cloud(cv, t)
+    draw_poof(cv, t)
     draw_effects(cv, t)
     draw_sparkles(cv, t)
 
