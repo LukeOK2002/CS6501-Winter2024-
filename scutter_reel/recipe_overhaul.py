@@ -1,42 +1,37 @@
-"""'A scutter ban would likely require a complete overhaul of Guinness' recipe' — 5 s animation.
+"""'A scutter ban would likely require a complete overhaul of Guinness' recipe' — 5 s, 60 fps.
 
-An ingredients card gets edited live: fibre-rich flaked barley is struck out, roasted barley is
-swapped for activated charcoal (it stays black), an anti-diarrhoeal is added, and the card is
-stamped REVISED. Edit the INGREDIENTS / changes below to change the jokes.
+A normal, fully black pint is engulfed by a cartoon work cloud (hammering, sawing, bangs, sawdust)
+for exactly one second; when the cloud clears the pint is slightly paler.
 
-Run: python3 recipe_overhaul.py      (STILLS=1.0,2.5 for preview frames)
+Run: python3 recipe_overhaul.py      (STILLS=1.0,1.7,2.6 for preview frames)
 """
 import os, sys, math
+import numpy as np
 import skia
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from slide import *     # noqa
+from sim_pint import half_width
 
+FPS_R = 60
 DUR = 5.0
 L = 84
 TITLE = 'A scutter ban would likely require a complete overhaul of Guinness’ recipe'
-
-INGREDIENTS = ['Water', 'Malted barley', 'Roasted barley', 'Flaked barley', 'Hops', 'Yeast', 'Nitrogen']
-STRIKE = {3: (1.05, 'fibre'), 2: (1.55, None)}          # row -> (time, note)
-SWAP = {2: (1.85, 'Activated charcoal')}               # row -> (time, replacement)
-ADD = (2.55, 'Loperamide, 2 mg')                     # new row
-STAMP_T = 3.25
+T_CLOUD = (1.35, 2.35)          # the whole job takes one second
+PALER = '#3A3A3A'               # the stout afterwards (was pure black)
 
 F_T = font('med', 66)
-F_ROW = font('med', 46)
-F_NUM = font('med', 26)
-F_HEAD = font('semi', 26)
-F_NOTE = font('med', 28)
-F_BOX = font('med', 44)
-F_STAMP = font('bold', 40)
 TR_T = -2.2
-TR_R = -1.0
-
 TITLE_LH = 78
-ROW_H = 100
+
+PX = W / 2
+FLOOR = 1300
+S = 1.42                        # pint scale (profile from sim_pint, 340 px tall at 1.0)
+H_STOUT, H_HEAD = 292, 336
 
 
+# ---------------------------------------------------------------- title
 def title_lines():
     return wrap(TITLE, F_T, W - 2 * L, TR_T)
 
@@ -50,96 +45,305 @@ def draw_title(cv, t):
         cv.clipRect(skia.Rect.MakeLTRB(0, y - 74, W, y + 22))
         draw_text(cv, ln, L, y + (1 - p) * 80, F_T, INK, 1.0, TR_T)
         cv.restore()
-    return base + (len(title_lines()) - 1) * TITLE_LH
 
 
-def draw_card(cv, t, top):
-    # header
-    hp = eout(prog(t, 0.35, 0.8))
-    draw_text(cv, 'GUINNESS DRAUGHT', L, top + 30, F_HEAD, INK, hp, 2.0)
-    draw_text(cv, 'INGREDIENTS', W - L, top + 30, F_HEAD, GREY, hp, 2.0, anchor='r')
-    rule_y = top + 54
-    line(cv, L, rule_y, lerp(L, W - L, eio(prog(t, 0.3, 0.85))), rule_y, 3, INK, cap='butt')
-    rows = INGREDIENTS + [ADD[1]]
-    for i, name in enumerate(rows):
-        is_new = i == len(INGREDIENTS)
-        y0 = rule_y + i * ROW_H
-        mid = y0 + ROW_H / 2
-        base = mid + 16
-        if is_new:
-            p = eout(prog(t, ADD[0], ADD[0] + 0.4), 3)
-        else:
-            p = eout(prog(t, 0.42 + i * 0.05, 0.85 + i * 0.05), 3)
-        if p <= 0:
-            continue
-        dy = (1 - p) * 26
-        # row rule
-        line(cv, L, y0 + ROW_H, lerp(L, W - L, p), y0 + ROW_H, 1.6, '#CFCFCF', cap='butt')
-        if is_new:
-            draw_text(cv, '+', L - 2, base + dy, F_ROW, INK, p)
-        else:
-            draw_text(cv, f'{i + 1:02d}', L, base - 4 + dy, F_NUM, GREY, p, 0.5)
-        x = L + 72
-        if is_new:
-            box_word(cv, name, x - 12, base + dy, F_BOX, reveal=prog(t, ADD[0] + .1, ADD[0] + .45),
-                     text_a=prog(t, ADD[0] + .3, ADD[0] + .55), padx=12, pad_top=40, pad_bot=16, track=TR_R)
-            continue
-        struck = STRIKE.get(i)
-        sp = prog(t, struck[0], struck[0] + 0.28) if struck else 0.0
-        ink = INK if sp <= 0 else GREY
-        tw = draw_text(cv, name, x, base + dy, F_ROW, ink, p, TR_R)
-        if sp > 0:
-            sy = base - 15
-            line(cv, x - 6, sy, x - 6 + (tw + 12) * eio(sp), sy, 4.5, INK, cap='butt')
-            if struck[1]:
-                draw_text(cv, struck[1], W - L, base - 2, F_NOTE, GREY, prog(t, struck[0] + .2, struck[0] + .45),
-                          -0.3, anchor='r')
-        sw = SWAP.get(i)
-        if sw:
-            q = prog(t, sw[0], sw[0] + 0.3)
-            if q > 0:
-                ax = x + tw + 22
-                line(cv, ax, base - 15, ax + 46 * eio(q), base - 15, 3, INK, cap='butt')
-                if q >= 1:
-                    hd = skia.Path()
-                    hd.moveTo(ax + 50, base - 15)
-                    hd.lineTo(ax + 38, base - 23)
-                    hd.lineTo(ax + 38, base - 7)
-                    hd.close()
-                    cv.drawPath(hd, paint(INK))
-                box_word(cv, sw[1], ax + 64, base, F_BOX, reveal=prog(t, sw[0] + .15, sw[0] + .5),
-                         text_a=prog(t, sw[0] + .35, sw[0] + .6), padx=12, pad_top=40, pad_bot=16, track=TR_R)
-    return rule_y
+# ---------------------------------------------------------------- pint
+def profile_path(h0, h1, off=0.0, dome=0.0):
+    hs = np.linspace(h0, h1, 40)
+    ws = (half_width(hs) + off) * S
+    p = skia.Path()
+    p.moveTo(PX - ws[0], FLOOR - h0 * S)
+    for h, w in zip(hs, ws):
+        p.lineTo(PX - w, FLOOR - h * S)
+    if dome:
+        p.quadTo(PX, FLOOR - (h1 + dome) * S, PX + ws[-1], FLOOR - h1 * S)
+    else:
+        p.lineTo(PX + ws[-1], FLOOR - h1 * S)
+    for h, w in zip(hs[::-1], ws[::-1]):
+        p.lineTo(PX + w, FLOOR - h * S)
+    p.close()
+    return p
 
 
-def draw_stamp(cv, t, cx, cy):
-    p = prog(t, STAMP_T, STAMP_T + 0.22)
-    if p <= 0:
+def draw_pint(cv, t, body):
+    p_in = eout(prog(t, 0.3, 0.9), 3)
+    if p_in <= 0:
         return
-    s = lerp(1.7, 1.0, ein(p, 2))
-    a = clamp(p * 2.5)
+    # little settle-wobble once the cloud clears
+    k = prog(t, T_CLOUD[1], T_CLOUD[1] + 0.45)
+    sq = 1 + 0.05 * math.sin(k * math.pi * 3) * (1 - k) if 0 < k < 1 else 1.0
     cv.save()
-    cv.translate(cx, cy)
-    cv.rotate(-9)
-    cv.scale(s, s)
-    txt = 'REVISED'
-    w = measure(txt, F_STAMP, 5)
-    hw, hh = w / 2 + 26, 40
-    cv.saveLayerAlpha(None, int(255 * a))
-    cv.drawRect(skia.Rect.MakeLTRB(-hw, -hh, hw, hh), paint(PAPER))
-    cv.drawRect(skia.Rect.MakeLTRB(-hw, -hh, hw, hh), paint(INK, stroke=4, join='miter'))
-    cv.drawRect(skia.Rect.MakeLTRB(-hw + 8, -hh + 8, hw - 8, hh - 8), paint(INK, stroke=1.6, join='miter'))
-    draw_text(cv, txt, -w / 2, 14, F_STAMP, INK, 1.0, 5)
+    cv.translate(0, (1 - p_in) * 40)
+    cv.translate(PX, FLOOR)
+    cv.scale(1 / math.sqrt(sq), sq)
+    cv.translate(-PX, -FLOOR)
+    cv.saveLayerAlpha(None, int(255 * p_in))
+    cv.drawPath(profile_path(0, H_STOUT), paint(body))
+    head = profile_path(H_STOUT - 1, H_HEAD - 4, dome=7)
+    cv.drawPath(head, paint(PAPER))
+    cv.drawPath(head, paint(INK, stroke=4.5))
+    glass = skia.Path()
+    hs = np.linspace(0, 346, 60)
+    ws = (half_width(np.minimum(hs, 340)) + 7) * S
+    glass.moveTo(PX - ws[-1], FLOOR - hs[-1] * S)
+    for h, w in zip(hs[::-1], ws[::-1]):
+        glass.lineTo(PX - w, FLOOR - h * S)
+    for h, w in zip(hs, ws):
+        glass.lineTo(PX + w, FLOOR - h * S)
+    cv.drawPath(glass, paint(INK, stroke=3.2))
+    w0 = (half_width(0) + 7) * S
+    cv.drawRoundRect(skia.Rect.MakeLTRB(PX - w0, FLOOR - 18, PX + w0, FLOOR), 3, 3, paint(INK, stroke=3.2))
+    for off, w, al in ((-70, 9, .55), (-50, 3.5, .45)):
+        q = skia.Path()
+        q.moveTo(PX + off - 8, FLOOR - 395)
+        q.lineTo(PX + off + 6, FLOOR - 56)
+        cv.drawPath(q, paint(PAPER, al, stroke=w))
     cv.restore()
     cv.restore()
 
 
+# ---------------------------------------------------------------- cartoon work cloud
+RNG = np.random.default_rng(12)
+CX, CY = PX, FLOOR - 250
+PUFFS = []
+for i in range(17):
+    a = i / 17 * 2 * math.pi + RNG.uniform(-.15, .15)
+    rx, ry = 215, 285
+    PUFFS.append(dict(x=math.cos(a) * rx * RNG.uniform(.75, 1.0), y=math.sin(a) * ry * RNG.uniform(.75, 1.0),
+                      r=RNG.uniform(85, 125), w=RNG.uniform(9, 15), ph=RNG.uniform(0, 6.3)))
+for i in range(6):                  # fill the middle
+    PUFFS.append(dict(x=RNG.uniform(-110, 110), y=RNG.uniform(-170, 170), r=RNG.uniform(110, 150),
+                      w=RNG.uniform(8, 12), ph=RNG.uniform(0, 6.3)))
+# interior puff edges: short arcs on the outward side of buried puffs, like a cartoonist's cloud
+CURLS = []
+for i, (ang, rad) in enumerate(((200, .52), (250, .48), (305, .55), (20, .5), (75, .52), (135, .5), (0, 0))):
+    a = math.radians(ang + RNG.uniform(-12, 12))
+    CURLS.append((math.cos(a) * 215 * rad, math.sin(a) * 285 * rad, RNG.uniform(46, 60),
+                  (ang if rad else -90) - 55, 110))
+
+
+def cloud_scale(t):
+    a, b = T_CLOUD
+    if t < a or t > b:
+        return 0.0
+    if t < a + 0.09:
+        return eback(prog(t, a, a + 0.09), 2.2)
+    if t > b - 0.12:
+        return 1 - ein(prog(t, b - 0.12, b), 2)
+    return 1.0
+
+
+def draw_cloud(cv, t):
+    sc = cloud_scale(t)
+    if sc <= 0:
+        return
+    jx = math.sin(t * 71) * 5 + math.sin(t * 43) * 3
+    jy = math.cos(t * 67) * 4
+    cv.save()
+    cv.translate(CX + jx, CY + jy)
+    cv.scale(sc, sc)
+    circles = []
+    for p in PUFFS:
+        r = p['r'] * (1 + 0.09 * math.sin(t * p['w'] + p['ph']))
+        x = p['x'] + 7 * math.sin(t * p['w'] * 1.3 + p['ph'])
+        y = p['y'] + 7 * math.cos(t * p['w'] * 1.1 + p['ph'])
+        circles.append((x, y, r))
+    for x, y, r in circles:                     # outline layer
+        cv.drawCircle(x, y, r + 6, paint(INK))
+    for x, y, r in circles:                     # white body on top -> one merged outline
+        cv.drawCircle(x, y, r, paint(PAPER))
+    for x, y, r, a0, sweep in CURLS:            # buried puff edges
+        x += 7 * math.sin(t * 11 + x)
+        y += 7 * math.cos(t * 9 + y)
+        cv.drawArc(skia.Rect.MakeXYWH(x - r, y - r, 2 * r, 2 * r), a0, sweep, False, paint(INK, stroke=5.5))
+    cv.restore()
+
+
+# ---------------------------------------------------------------- tools
+def outlined(cv, path, fill=PAPER, w=5):
+    cv.drawPath(path, paint(fill))
+    cv.drawPath(path, paint(INK, stroke=w))
+
+
+def rrect(l, t, r, b, rad):
+    p = skia.Path()
+    p.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(l, t, r, b), rad, rad))
+    return p
+
+
+def tool_pop(t, a, b):
+    """0..1 scale: pops out of the cloud, retracts before it clears."""
+    if t < a or t > b:
+        return 0.0
+    return min(eback(prog(t, a, a + 0.08), 2.0), 1 - ein(prog(t, b - 0.07, b), 2))
+
+
+def draw_hammer(cv, t):
+    s = tool_pop(t, T_CLOUD[0] + 0.06, T_CLOUD[1] - 0.12)
+    if s <= 0:
+        return
+    # pivot inside the cloud's upper left; whack cycle ~5.5 Hz (fast up, faster down)
+    ph = (t * 5.5) % 1.0
+    swing = -62 + 70 * (eout(ph / 0.65, 2) if ph < 0.65 else 1 - ein((ph - 0.65) / 0.35, 2))
+    cv.save()
+    cv.translate(CX - 130, CY - 120)
+    cv.scale(1.32 * s, 1.32 * s)
+    cv.rotate(-12 + swing)
+    # motion arcs behind the head
+    for k in (1, 2):
+        cv.drawArc(skia.Rect.MakeXYWH(-250 - 18 * k, -250 - 18 * k, 500 + 36 * k, 500 + 36 * k),
+                   -96, 22, False, paint(INK, .7 / k, stroke=4))
+    handle = rrect(-11, -235, 11, 10, 10)
+    outlined(cv, handle)
+    line(cv, -2, -200, -2, -40, 3, INK)
+    head = skia.Path()
+    head.moveTo(-58, -280)
+    head.lineTo(52, -280)
+    head.lineTo(52, -230)
+    head.lineTo(-58, -230)
+    head.lineTo(-72, -244)
+    head.lineTo(-72, -266)
+    head.close()
+    outlined(cv, head, '#FFFFFF', 5.5)
+    cv.drawRect(skia.Rect.MakeLTRB(38, -280, 52, -230), paint(INK))     # striking face
+    cv.restore()
+
+
+def draw_saw(cv, t):
+    s = tool_pop(t, T_CLOUD[0] + 0.14, T_CLOUD[1] - 0.1)
+    if s <= 0:
+        return
+    stroke = 40 * math.sin(t * 2 * math.pi * 6.0)         # back and forth, 6 strokes/s
+    cv.save()
+    cv.translate(CX + 120, CY + 120)
+    cv.rotate(18)
+    cv.translate(stroke, 0)
+    cv.scale(1.45 * s, 1.45 * s)
+    # blade: from the handle out to the right, teeth on the lower edge
+    blade = skia.Path()
+    blade.moveTo(0, -38)
+    blade.lineTo(270, -6)            # tapers towards the tip
+    n = 15
+    for i in range(n + 1):
+        x = 270 - i * 270 / n
+        y_top = 12 + (38 - 12) * (1 - x / 270) * 0 + 10
+        blade.lineTo(x, 22 if i % 1 == 0 else 22)
+        if i < n:
+            blade.lineTo(x - 270 / n / 2, 34)
+    blade.lineTo(0, 34)
+    blade.close()
+    outlined(cv, blade)
+    cv.drawCircle(230, -10, 6, paint(INK, stroke=3))
+    # handle (D-shape with a hole)
+    h = skia.Path()
+    h.moveTo(10, -52)
+    h.cubicTo(-30, -56, -70, -40, -78, 0)
+    h.cubicTo(-84, 34, -60, 52, -20, 50)
+    h.lineTo(14, 46)
+    h.close()
+    outlined(cv, h)
+    cv.drawPath(rrect(-58, -22, -18, 22, 14), paint(PAPER))
+    cv.drawPath(rrect(-58, -22, -18, 22, 14), paint(INK, stroke=5))
+    cv.restore()
+
+
+def draw_spanner(cv, t):
+    s = tool_pop(t, T_CLOUD[0] + 0.1, T_CLOUD[1] - 0.14)
+    if s <= 0:
+        return
+    turn = 22 * math.sin(t * 2 * math.pi * 4.2)          # ratcheting back and forth
+    cv.save()
+    cv.translate(CX - 150, CY + 90)
+    cv.rotate(-98 + turn)
+    cv.scale(1.3 * s, 1.3 * s)
+    ops = skia.OpBuilder()
+    ops.add(rrect(-15, -215, 15, 20, 15), skia.PathOp.kUnion_PathOp)
+    head = skia.Path()
+    head.addCircle(0, -232, 44)
+    ops.add(head, skia.PathOp.kUnion_PathOp)
+    jaw = skia.Path()
+    jaw.addRect(skia.Rect.MakeLTRB(-17, -300, 17, -228))
+    ops.add(jaw, skia.PathOp.kDifference_PathOp)
+    outlined(cv, ops.resolve(), PAPER, 5)
+    cv.drawPath(rrect(-5, -170, 5, -40, 5), paint(INK))
+    cv.restore()
+
+
+def star_path(r1, r2, n=8, rot=0.0):
+    p = skia.Path()
+    for i in range(2 * n):
+        r = r1 if i % 2 == 0 else r2
+        a = rot + i * math.pi / n
+        (p.moveTo if i == 0 else p.lineTo)(math.cos(a) * r, math.sin(a) * r)
+    p.close()
+    return p
+
+
+BANGS = [(T_CLOUD[0] + 0.12 + 0.11 * i, RNG.uniform(0, 2 * math.pi), RNG.uniform(.8, 1.15))
+         for i in range(8)]
+DEBRIS = [(RNG.uniform(T_CLOUD[0] + .05, T_CLOUD[1] - .25), RNG.uniform(0, 2 * math.pi),
+           RNG.uniform(500, 900), RNG.uniform(7, 14), RNG.uniform(0, 360)) for _ in range(26)]
+
+
+def draw_effects(cv, t):
+    if not (T_CLOUD[0] < t < T_CLOUD[1] + 0.6):
+        return
+    # comic impact stars on the cloud's rim
+    for t0, a, sz in BANGS:
+        k = prog(t, t0, t0 + 0.1)
+        if 0 < k < 1:
+            x = CX + math.cos(a) * 250
+            y = CY + math.sin(a) * 320
+            cv.save()
+            cv.translate(x, y)
+            cv.scale(sz * eout(k, 2) * 1.75, sz * eout(k, 2) * 1.75)
+            outlined(cv, star_path(52, 24, 9, a), PAPER, 5)
+            cv.drawPath(star_path(24, 11, 7, a + .3), paint(INK))
+            cv.restore()
+    # sawdust / bits flung out of the cloud
+    for t0, a, v, sz, rot in DEBRIS:
+        sz *= 1.5
+        dt = t - t0
+        if dt <= 0 or dt > 0.6:
+            continue
+        x = CX + math.cos(a) * (200 + v * dt)
+        y = CY + math.sin(a) * (240 + v * dt) + 900 * dt * dt
+        cv.save()
+        cv.translate(x, y)
+        cv.rotate(rot + dt * 720)
+        cv.drawRect(skia.Rect.MakeXYWH(-sz / 2, -sz / 3, sz, sz * .66), paint(INK, 1 - dt / 0.6))
+        cv.restore()
+
+
+def draw_sparkles(cv, t):
+    for (x, y, t0, sz) in ((PX + 120, FLOOR - 470, T_CLOUD[1] + .05, 26), (PX - 115, FLOOR - 300, T_CLOUD[1] + .18, 20),
+                           (PX + 100, FLOOR - 150, T_CLOUD[1] + .3, 16)):
+        k = prog(t, t0, t0 + 0.45)
+        if 0 < k < 1:
+            s = math.sin(k * math.pi)
+            cv.save()
+            cv.translate(x, y)
+            cv.scale(s, s)
+            cv.drawPath(star_path(sz, sz * .22, 4, 0), paint(INK))
+            cv.restore()
+
+
+# ---------------------------------------------------------------- frame
 def draw(cv, t):
-    tb = draw_title(cv, t)
-    top = tb + 132
-    draw_card(cv, t, top)
-    draw_stamp(cv, t, W - L - 150, top + 54 + 5.5 * ROW_H)
+    draw_title(cv, t)
+    p = eio(prog(t, 0.35, 1.0))
+    if p > 0:
+        hw = (W / 2 - L) * p
+        line(cv, W / 2 - hw, FLOOR, W / 2 + hw, FLOOR, 2.2, INK, cap='butt')
+    body = INK if t < T_CLOUD[0] + 0.5 else PALER          # swapped while hidden in the cloud
+    draw_pint(cv, t, body)
+    draw_hammer(cv, t)          # tools sit behind the cloud's edge, poking out of it
+    draw_saw(cv, t)
+    draw_spanner(cv, t)
+    draw_cloud(cv, t)
+    draw_effects(cv, t)
+    draw_sparkles(cv, t)
 
 
 if __name__ == '__main__':
-    print(render('recipe_overhaul', DUR, draw))
+    print(render('recipe_overhaul', DUR, draw, fps=FPS_R))

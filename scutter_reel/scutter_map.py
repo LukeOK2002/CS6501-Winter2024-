@@ -28,7 +28,7 @@ NO_DATA = {'MA', 'DZ', 'TN'}                 # North Africa: outline only
 
 # ---------------------------------------------------------------- the (invented) data
 BASE = {   # scutter per capita, 0..1
-    'IE': 0.96, 'UK': 0.70,
+    'IE': 0.84, 'UK': 0.34,
     'DE': 0.20, 'FR': 0.17, 'ES': 0.07, 'PT': 0.09, 'IT': 0.10, 'NL': 0.26, 'BE': 0.27, 'LU': 0.22,
     'CZ': 0.28, 'AT': 0.21, 'CH': 0.14, 'PL': 0.21, 'DK': 0.24, 'SE': 0.13, 'NO': 0.12, 'FI': 0.16,
     'IS': 0.19, 'EE': 0.17, 'LV': 0.17, 'LT': 0.19, 'SK': 0.18, 'HU': 0.16, 'SI': 0.15, 'HR': 0.12,
@@ -39,12 +39,27 @@ BASE = {   # scutter per capita, 0..1
 for _k in list(BASE):
     if _k not in ('IE', 'UK', 'IM', 'JE', 'GG', 'GI'):
         BASE[_k] *= 0.55
-NUTS_OVERRIDE = {'UKN': 0.86}                # Northern Ireland sits between IE and GB
+NUTS_OVERRIDE = {   # longest NUTS-code prefix wins
+    # Northern Ireland, by majority community background (2021 census): Catholic-majority areas as
+    # dark as the rest of the island, Protestant-majority areas noticeably lighter (not zero)
+    'UKN08': 0.84, 'UKN10': 0.84, 'UKN11': 0.84, 'UKN16': 0.84,     # Newry/Mourne/Down, Derry/Strabane, Mid Ulster, Fermanagh/Omagh
+    'UKN06': 0.72,                                                  # Belfast (mixed)
+    'UKN07': 0.62,                                                  # Armagh/Banbridge/Craigavon (narrow Protestant plurality)
+    'UKN12': 0.53, 'UKN13': 0.50, 'UKN14': 0.50,                    # Causeway Coast, Antrim/Newtownabbey, Lisburn/Castlereagh
+    'UKN09': 0.46, 'UKN15': 0.46,                                   # Ards/North Down, Mid & East Antrim
+    # Great Britain: see gb_values() -- patchy, north-leaning, plus a few fixed spots
+    'UKK30': 0.72,                                                  # Cornwall & Scilly
+    'UKE41': 0.30, 'UKE42': 0.32, 'UKG31': 0.20,                    # Bradford, Leeds, Birmingham
+}
+COOL = [   # lat, lon, strength, radius km  -> lighter pockets
+    (53.80, -1.55, .30, 13), (53.79, -1.76, .30, 11), (52.48, -1.90, .40, 13),       # Leeds, Bradford, Birmingham
+    (54.20, -8.55, .48, 24), (52.18, -7.60, .45, 28),                                # Sligo, Waterford (paler)
+]
 HOT = [   # lat, lon, strength, radius km   -> dark pockets
-    (53.35, -6.26, .08, 60), (51.90, -8.47, .06, 45), (53.27, -9.05, .04, 40),       # Dublin, Cork, Galway
-    (51.51, -0.13, .16, 55), (53.48, -2.24, .17, 40), (55.86, -4.25, .18, 40),       # London, Manchester, Glasgow
-    (53.41, -2.98, .14, 30), (52.49, -1.89, .12, 35), (54.98, -1.61, .14, 30),       # Liverpool, Birmingham, Newcastle
-    (53.80, -1.55, .12, 30), (55.95, -3.19, .14, 28), (51.48, -3.18, .12, 26),       # Leeds, Edinburgh, Cardiff
+    (53.35, -6.26, .45, 34), (51.90, -8.47, .40, 30), (53.27, -9.05, .30, 26),       # Dublin, Cork, Galway
+    (51.51, -0.13, .08, 45), (53.48, -2.24, .42, 30), (55.86, -4.25, 1.0, 30),       # London, Manchester, Glasgow (black)
+    (53.41, -2.98, .72, 26), (54.98, -1.61, .70, 26), (55.95, -3.19, .30, 24),       # Liverpool, Newcastle, Edinburgh
+    (50.30, -5.05, .45, 40),                                                         # west Cornwall
     (52.52, 13.40, 0.91, 42), (53.55, 9.99, 0.83, 36), (48.14, 11.58, 0.86, 36),        # Berlin, Hamburg, Munich
     (50.94, 6.96, 0.80, 34), (51.45, 7.10, 0.66, 48), (50.11, 8.68, 0.72, 30),          # Cologne, Ruhr, Frankfurt
     (48.78, 9.18, 0.63, 28), (51.34, 12.37, 0.52, 26), (52.37, 9.73, 0.47, 24),         # Stuttgart, Leipzig, Hanover
@@ -69,6 +84,36 @@ REGIONS = GEO['regions']
 R_PATH = [ring_path(r['rings']) for r in REGIONS]
 C_PATH = [ring_path(c['rings']) for c in GEO['countries']]
 LAND_PATH = [p for p, c in zip(C_PATH, GEO['countries']) if c['cc'] not in NO_DATA]
+
+
+def union_outline(paths):
+    """Union of region paths; each is grown by ~0.7 px so tiny slivers between neighbours close."""
+    b = skia.OpBuilder()
+    grow = paint(INK, stroke=1.4)
+    for p in paths:
+        q = skia.Path()
+        grow.getFillPath(p, q)
+        b.add(p, skia.PathOp.kUnion_PathOp)
+        b.add(q, skia.PathOp.kUnion_PathOp)
+    return b.resolve()
+
+
+def _regions(pred):
+    return [R_PATH[i] for i, r in enumerate(REGIONS) if pred(r['id'], r['cc'])]
+
+
+REDRAWN = {'IE', 'UK', 'ES'}
+BORDERS = [p for p, c in zip(C_PATH, GEO['countries']) if c['cc'] not in REDRAWN] + [
+    union_outline(_regions(lambda i, c: c == 'IE' or i.startswith('UKN'))),           # Ireland, united
+    union_outline(_regions(lambda i, c: c == 'UK' and not i.startswith('UKN'))),      # Great Britain
+    union_outline(_regions(lambda i, c: c == 'ES' and not i.startswith('ES51'))),     # Spain
+    union_outline(_regions(lambda i, c: i.startswith('ES51'))),                       # Catalonia, independent
+]
+# land = country shapes, except Ireland / GB / Spain / Catalonia, which come from their regions
+LAND_PATH = [p for p, c in zip(C_PATH, GEO['countries']) if c['cc'] not in NO_DATA | REDRAWN] + BORDERS[-4:]
+LAND_CLIP = skia.Path()
+for _p in LAND_PATH:
+    LAND_CLIP.addPath(_p)
 
 
 def latlon_to_xy(lat, lon):
@@ -110,12 +155,42 @@ def build_layers():
     # value field
     cc = np.array([REGIONS[i]['cc'] for i in range(len(REGIONS))])
     rid = np.array([REGIONS[i]['id'] for i in range(len(REGIONS))])
-    base_r = np.array([NUTS_OVERRIDE.get(rid[i][:3], BASE.get(cc[i], 0.12)) for i in range(len(REGIONS))])
+    def region_value(i):
+        for k in (rid[i][:5], rid[i][:4], rid[i][:3]):
+            if k in NUTS_OVERRIDE:
+                return NUTS_OVERRIDE[k]
+        return BASE.get(cc[i], 0.12)
+    base_r = np.array([region_value(i) for i in range(len(REGIONS))])
+    # Great Britain: north-leaning but deliberately messy -- each area gets a random nudge, a
+    # low-frequency blotch field spills across county lines, and the blur is wider than for Ireland
+    gb_r = np.array([c == 'UK' and not i.startswith('UKN') for c, i in zip(cc, rid)])
+    fixed = np.array([any(i.startswith(k) for k in NUTS_OVERRIDE) for i in rid])
+    cy = np.array([R_PATH[i].computeTightBounds().centerY() for i in range(len(REGIONS))])
+    y_s, y_n = latlon_to_xy(52.3, -2.0)[1], latlon_to_xy(55.2, -3.0)[1]
+    ramp = np.clip((y_s - cy) / (y_s - y_n), 0, 1)
+    ramp = ramp * ramp * (3 - 2 * ramp)
+    jit = np.random.default_rng(21).normal(0, 0.085, len(REGIONS))
+    gb_val = np.clip(0.36 + 0.20 * ramp + jit, 0.18, 0.78)
+    base_r = np.where(gb_r & ~fixed, gb_val, base_r)
     base = base_r[idx].astype(np.float32)
     m = (land > 0).astype(np.float32)
+    gbm = (gb_r[idx]).astype(np.float32) * m
+    blot = gaussian_filter(np.random.default_rng(33).standard_normal((H, W)).astype(np.float32), 16)
+    blot /= blot.std()
+    base = base + gbm * 0.085 * blot
+    irl = (np.isin(cc[idx], ['IE']) | np.char.startswith(rid[idx], 'UKN')).astype(np.float32) * m
+    blot2 = gaussian_filter(np.random.default_rng(57).standard_normal((H, W)).astype(np.float32), 12)
+    blot2 /= blot2.std()
+    base = base + irl * 0.075 * blot2
     sm = gaussian_filter(base * m, 9) / np.maximum(gaussian_filter(m, 9), 1e-3)
-    ie = (cc[idx] == 'IE')
-    base = np.where(ie, base, sm)           # keep Ireland's edge crisp against NI / sea
+    sm_isles = gaussian_filter(base * m, 2.5) / np.maximum(gaussian_filter(m, 2.5), 1e-3)
+    sm_gb = gaussian_filter(base * m, 6) / np.maximum(gaussian_filter(m, 6), 1e-3)
+    isl = (np.isin(cc[idx], ['IE']) | np.char.startswith(rid[idx], 'UKN')).astype(np.float32) * m
+    wi = gaussian_filter(isl, 3)            # island of Ireland: small areas, tight blur
+    wg = gaussian_filter(gbm, 3)            # Great Britain: wider blur so values spill over borders
+    base = sm * (1 - wi - wg).clip(0, 1) + sm_isles * wi + sm_gb * wg
+    # near-black clamp for the Republic + Catholic-majority NI (soft edge: no hard border)
+    dark = (gaussian_filter(((base_r[idx] >= 0.9) & np.isin(cc[idx], ['IE', 'UK'])).astype(np.float32), 2.0))
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     hot = np.zeros((H, W), np.float32)
     for lat, lon, s, rkm in HOT:
@@ -127,8 +202,12 @@ def build_layers():
     n1 /= n1.std()
     n2 = gaussian_filter(rng.standard_normal((H, W)).astype(np.float32), 4)
     n2 /= n2.std()
-    V = base + hot * (1 - base) + 0.03 * n1 + 0.016 * n2
-    V = np.where(ie, np.maximum(V, 0.93), V)
+    cool = np.zeros((H, W), np.float32)
+    for lat, lon, s, rkm in COOL:
+        x0, y0 = latlon_to_xy(lat, lon)
+        sg = rkm * KM
+        cool += s * np.exp(-((xx - x0) ** 2 + (yy - y0) ** 2) / (2 * sg * sg))
+    V = (base + hot * (1 - base)) * (1 - np.clip(cool, 0, .8)) + 0.03 * n1 + 0.016 * n2
     V = np.clip(V, 0, 1)
     V = 0.035 + 0.965 * V
     grey = 255 - 255 * V                     # 0 = black
@@ -210,7 +289,9 @@ def draw_map(cv, t):
         _CACHE[key] = fill_image(t)
     cv.drawImage(_CACHE[key], 0, 0)
     rv = reveal(t)
-    # regional borders appear with their fill
+    # regional borders appear with their fill (clipped to land so estuaries stay clean)
+    cv.save()
+    cv.clipPath(LAND_CLIP, skia.ClipOp.kIntersect, True)
     for i, p in enumerate(R_PATH):
         if rv[i] <= 0 or NODATA[i]:
             continue
@@ -218,8 +299,9 @@ def draw_map(cv, t):
             cv.drawPath(p, paint(PAPER, 0.2 * rv[i], stroke=0.6))
         else:
             cv.drawPath(p, paint(INK, 0.10 * rv[i], stroke=0.7))
+    cv.restore()
     # country borders + coastlines from the start
-    for p in C_PATH:
+    for p in BORDERS:
         cv.drawPath(p, paint(INK, oa, stroke=1.15))
 
 
