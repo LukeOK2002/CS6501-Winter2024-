@@ -9,6 +9,7 @@
 | `scutter_extremists.mp4` | 8 s, 60 fps: "However, underground brewers have vowed to resist this change" — opens close on a man in a balaclava, pulls out to show him tipping a SCUTTER barrel into a home-brewing vat; subtitle with *scutter extremists* boxed |
 | `preemptive_drones.mp4` | 7.5 s, 60 fps: "The government has begun to take preemptive action against homebrewing sites" on a map of the island of Ireland (one shape, no border). A fighter jet sweeps in off the Atlantic; targets lock and black explosions hit Belmullet, Tubbercurry and Moville; then the CIA / *agricultural accidents* subtitle |
 | `preemptive_arrests.mp4` | 7 s, 60 fps: same title and map; a handcuff marker drops onto each of the three sites, then the *contrived pretences* subtitle |
+| `medieval_brew.mp4` | 8 s, 60 fps: "Scutter has been part of our culture since medieval times" as a black-and-white Insular miniature in the manner of the Book of Kells: a plaited interlace frame with triskele roundels draws itself in, then under a spiral-banded arch a haloed monk stirs a cauldron of scutter over a fire, steam rising in spiral curls; a cask lettered *sciodar* (Bunchló GC) and a barley sheaf either side, figures ringed with dots |
 
 ## Rebuild
 
@@ -27,6 +28,7 @@ python3 scutter_map.py
 # Ireland map: download the two 1:1M GISCO GeoJSONs listed in build_ireland.py, then
 python3 -I build_ireland.py NUTS_RG_01M_2021_4326_LEVL_1.geojson CNTR_RG_01M_2020_4326.geojson ireland_map.json
 python3 preemptive_action.py                   # both versions; or: drones / arrests
+python3 medieval_brew.py                       # needs Bunchló GC for the cask lettering
 ```
 
 ## Physics (`sim_pint.py`)
