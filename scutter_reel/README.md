@@ -6,6 +6,7 @@
 | `fianna_fail_quote.png` | static quote slide |
 | `recipe_overhaul.mp4` | 7 s, 60 fps: a black pint is engulfed by a cartoon work cloud (hammer, saw, spanner) that billows in at 1.85 s, works, and puffs away by 4.35 s, leaving the pint slightly paler |
 | `scutter_map.mp4` | 5.1 s, 60 fps animated choropleth "How scuttered is Europe?" (fill sweeps in over 0.9 s) |
+| `scutter_extremists.mp4` | 8 s, 60 fps: "However, underground brewers have vowed to resist this change" — opens close on a man in a balaclava, pulls out to show him tipping a SCUTTER barrel into a home-brewing vat; subtitle with *scutter extremists* boxed |
 
 ## Rebuild
 
@@ -17,6 +18,7 @@ python3 sim_pint.py pint_sim.npz               # ~90 s, physics for the pint
 python3 what_is_scutter.py                     # STILLS=2.5,7.0 for preview PNGs
 python3 quote_slide.py
 python3 recipe_overhaul.py
+python3 scutter_extremists.py
 # map: download the two GISCO GeoJSONs listed in build_map.py, then
 python3 -I build_map.py NUTS_RG_03M_2016_4326_LEVL_3.geojson CNTR_RG_03M_2020_4326.geojson europe_map.json
 python3 scutter_map.py
