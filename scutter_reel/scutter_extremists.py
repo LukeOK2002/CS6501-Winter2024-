@@ -313,8 +313,19 @@ def draw_head(cv, t):
         cv.drawOval(sc, paint(INK, stroke=1.4))
         cv.drawCircle(cx + dx * 0.8, ey + dy * 0.6, 4.2, paint(INK))
         cv.drawCircle(cx + dx * 0.8 + 1.4, ey + dy * 0.6 - 1.4, 1.1, paint(PAPER))
-        if bl > 0:                                  # lids (the balaclava's black) come down
-            cv.drawRect(skia.Rect.MakeLTRB(cx - 10, ey - 7, cx + 10, ey - 7 + 14 * bl), paint(INK))
+        if bl > 0:                                  # eyelid comes down, confined to the eye itself
+            cv.save()
+            cv.clipRRect(skia.RRect.MakeOval(sc), skia.ClipOp.kIntersect, True)
+            edge = ey - 6 + 12.5 * bl               # lid's lower edge, bowed down like a real lid
+            lid = skia.Path()
+            lid.moveTo(cx - 10, ey - 7)
+            lid.lineTo(cx + 10, ey - 7)
+            lid.lineTo(cx + 10, edge - 1.5)
+            lid.quadTo(cx, edge + 2.5 * (1 - bl) + 1.5, cx - 10, edge - 1.5)
+            lid.close()
+            cv.drawPath(lid, paint(INK))
+            cv.restore()
+            cv.drawOval(sc, paint(INK, stroke=1.4))
     # brows pulled down: the slot's upper edge dips towards the middle
     brow = skia.Path()
     brow.moveTo(ex - 32, ey - 10)
