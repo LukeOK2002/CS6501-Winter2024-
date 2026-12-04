@@ -174,11 +174,6 @@ def draw_vat(cv, t):
     na = math.radians(-40 + 6 * math.sin(t * 3))
     line(cv, cx, cy, cx + 17 * math.cos(na), cy + 17 * math.sin(na), 3, INK)
     cv.drawCircle(cx, cy, 3.5, paint(INK))
-    # 'HOME BREW' tag
-    tw = measure('HOME BREW', font('bold', 21), 0.5)
-    tag = skia.Rect.MakeLTRB(VAT_X - 40 - tw / 2 - 12, VAT_TOP + 128, VAT_X - 40 + tw / 2 + 12, VAT_TOP + 172)
-    cv.drawRect(tag, paint(INK))
-    draw_text(cv, 'HOME BREW', tag.centerX(), tag.centerY() + 8, font('bold', 21), PAPER, 1.0, 0.5, anchor='c')
     # tap near the bottom
     tap = skia.Path()
     tap.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(l - 30, FLOOR - 96, l + 4, FLOOR - 80), 4, 4))
@@ -345,8 +340,25 @@ def union(paths):
     return ob.resolve()
 
 
-NEAR_SH, NEAR_EL = (652.0, 894.0), (626.0, 986.0)
+NEAR_SH, NEAR_EL = (660.0, 894.0), (628.0, 986.0)
 FAR_SH, FAR_EL = (784.0, 896.0), (796.0, 992.0)
+SHOE_HEELS = (782.0, 676.0)     # back foot, front foot
+
+
+def shoe_path(hx):
+    """Side view of an ordinary lace-up shoe pointing left; hx = back of the heel."""
+    F = FLOOR
+    p = skia.Path()
+    p.moveTo(hx - 6, F - 40)                               # back of the collar
+    p.cubicTo(hx + 2, F - 34, hx + 3, F - 14, hx + 1, F - 4)  # heel counter
+    p.quadTo(hx, F, hx - 6, F)
+    p.lineTo(hx - 86, F)                                   # sole
+    p.cubicTo(hx - 96, F, hx - 98, F - 8, hx - 95, F - 13)    # toe
+    p.cubicTo(hx - 91, F - 21, hx - 78, F - 24, hx - 62, F - 27)  # toe cap up to the vamp
+    p.cubicTo(hx - 46, F - 30, hx - 32, F - 40, hx - 26, F - 44)  # laces / tongue
+    p.lineTo(hx - 6, F - 40)
+    p.close()
+    return p
 
 
 def draw_man(cv, t):
@@ -355,29 +367,30 @@ def draw_man(cv, t):
     for joints, widths in (([(735, 1052), (748, 1192), (760, 1302)], [62, 48, 40]),
                            ([(678, 1052), (664, 1192), (650, 1302)], [62, 48, 40])):
         parts.append(limb(joints, widths))
-    for heel, toe in (((786, 1306), (722, 1330)), ((676, 1306), (606, 1330))):
-        parts.append(blob([(heel[0], heel[1] - 24), (heel[0] + 4, toe[1]), (toe[0], toe[1]),
-                           (toe[0] - 2, toe[1] - 16), ((heel[0] + toe[0]) / 2, heel[1] - 26)]))
+    for hx in SHOE_HEELS:
+        parts.append(shoe_path(hx))
     parts.append(blob([(694, 846), (662, 858), (642, 884), (636, 950), (646, 1040), (652, 1074),
                        (706, 1088), (764, 1072), (776, 1040), (794, 950), (798, 884), (776, 858),
                        (740, 846)]))
     neck = skia.Path()
     neck.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(694, 806, 742, 856), 12, 12))
     parts.append(neck)
-    parts.append(limb([NEAR_SH, NEAR_EL], [48, 40]))
     parts.append(limb([FAR_SH, FAR_EL], [48, 40]))
     body = union(parts)
     cv.drawPath(body, paint(PAPER, stroke=6))
     cv.drawPath(body, paint(INK))
-    # a few white lines: the near arm against the chest, the jumper's hem, the boot soles
-    up = catmull([NEAR_SH, NEAR_EL], 10)
-    d = np.gradient(up, axis=0)
-    d /= np.linalg.norm(d, axis=1, keepdims=True)
-    inner = up + np.stack([d[:, 1], -d[:, 0]], 1) * -20      # right-hand edge of the upper arm
-    cv.drawPath(poly_path(inner[3:], closed=False), paint(PAPER, stroke=3))
+    # white lines: the jumper's hem, the shoes' soles and laces
     line(cv, 660, 1044, 772, 1044, 3, PAPER)
-    for heel, toe in (((786, 1306), (722, 1330)), ((676, 1306), (606, 1330))):
-        line(cv, toe[0] + 2, toe[1] - 5, heel[0] + 2, toe[1] - 5, 2.5, PAPER)
+    for hx in SHOE_HEELS:                          # sole, heel block and laces
+        sole = skia.Path()
+        sole.moveTo(hx - 84, FLOOR - 8)
+        sole.lineTo(hx - 30, FLOOR - 8)
+        sole.lineTo(hx - 28, FLOOR - 1)
+        cv.drawPath(sole, paint(PAPER, stroke=2.6))
+        line(cv, hx - 26, FLOOR - 10, hx + 2, FLOOR - 10, 2.6, PAPER)
+        for k in range(3):
+            x0 = hx - 46 + k * 9
+            line(cv, x0 - 4, FLOOR - 27 - k * 3.5, x0 + 4, FLOOR - 31 - k * 3.5, 2.2, PAPER)
     draw_head(cv, t)
 
 
@@ -408,9 +421,10 @@ def draw_far_fingers(cv, t):
 
 
 def draw_near_arm(cv, t):
-    """Near forearm under the front of the barrel, steadying the pour."""
+    """Near arm, shoulder to glove, in front of the body: one shape with a white outline all round.
+    The hand is under the front of the barrel, steadying the pour."""
     h = barrel_pt(t, -64, B_R + 10)
-    knock(cv, union([limb([NEAR_EL, tuple(h)], [40, 33]), glove(h, t)]), 3)
+    knock(cv, union([limb([NEAR_SH, NEAR_EL, tuple(h)], [48, 41, 33]), glove(h, t)]), 3)
 
 
 def top_glove(c, t):
