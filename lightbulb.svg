@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 744" width="480" height="744">
+  <title>Light bulb</title>
+
+  <!-- Glass: yellow bulb with a dark outline -->
+  <path d="M 240 541.2 L 335.2 541.2 Q 351.2 541.2 351.2 525.2 L 351.2 517.2
+           C 351.2 429.2 395.4 405.76 431.59 321.2
+           A 208.4 208.4 0 1 0 48.41 321.2
+           C 84.6 405.76 128.8 429.2 128.8 517.2 L 128.8 525.2 Q 128.8 541.2 144.8 541.2 Z"
+        fill="#F7EA09" stroke="#1E1E22" stroke-width="13.6" stroke-linejoin="round"/>
+
+  <!-- Filament: two support wires with pointed tips -->
+  <path d="M 228.94 542.76 L 178.52 197.51 L 170.16 180.4 L 167.04 199.18 L 217.46 544.44 Z
+           M 262.54 544.44 L 312.96 199.18 L 309.84 180.4 L 301.48 197.51 L 251.06 542.76 Z"
+        fill="#1E1E22"/>
+
+  <!-- Filament: zigzag coil strung between the wires (clipped to their outer edges) -->
+  <defs>
+    <clipPath id="between-wires">
+      <path d="M 158.58 141.2 L 321.42 141.2 L 289.88 357.2 L 190.12 357.2 Z"/>
+    </clipPath>
+  </defs>
+  <path d="M 179.14 255.99 L 180.6 251.42 L 195.45 204.98 L 210.3 251.42 L 225.15 204.98
+           L 240 251.42 L 254.85 204.98 L 269.7 251.42 L 284.55 204.98 L 299.4 251.42 L 300.86 255.99"
+        fill="none" stroke="#1E1E22" stroke-width="14.4"
+        stroke-linejoin="miter" stroke-miterlimit="8" clip-path="url(#between-wires)"/>
+
+  <!-- Screw base: three slanted thread bands and the contact tip -->
+  <g fill="#1E1E22">
+    <path d="M 160 552.4 L 320 552.4 L 320 565.6 L 160 587.2 Z"/>
+    <path d="M 160 604.92 L 320 583.32 L 320 602.52 L 160 624.12 Z"/>
+    <path d="M 160 641.84 L 320 620.24 L 320 639.44 L 160 661.04 Z"/>
+    <path d="M 174.87 676.75 L 320 657.16 L 320 666.97 L 240 719.6 Z"/>
+  </g>
+</svg>
