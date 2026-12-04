@@ -28,7 +28,7 @@ F_S = font('med', 38)
 TR_S = -1.0
 SUB_LH = 52
 F_LAB = font('med', 24)
-F_STENCIL = font('bold', 36)
+F_STENCIL = font('bold', 31)
 
 FLOOR = 1330
 STAGE_TOP = 560                 # the camera window (title and subtitle sit above it)
@@ -142,8 +142,9 @@ def draw_barrel(cv, t):
         cv.drawRect(skia.Rect.MakeLTRB(u0 - 5, -r, u0 + 5, r), paint(INK))
     # stencil label between the inner hoops
     tw = measure('SCUTTER', F_STENCIL, 1.5)
-    cv.drawRect(skia.Rect.MakeLTRB(-tw / 2 - 10, -24, tw / 2 + 10, 24), paint(PAPER))
-    draw_text(cv, 'SCUTTER', 0, 13, F_STENCIL, INK, 1.0, 1.5, anchor='c')
+    tx = -22                                          # clear of the hand over the back end
+    cv.drawRect(skia.Rect.MakeLTRB(tx - tw / 2 - 8, -22, tx + tw / 2 + 8, 22), paint(PAPER))
+    draw_text(cv, 'SCUTTER', tx, 11, F_STENCIL, INK, 1.0, 1.5, anchor='c')
     # bung in the front end
     cv.drawRect(skia.Rect.MakeLTRB(-B_LEN / 2 - 7, 6, -B_LEN / 2 + 1, 26), paint(INK))
     cv.restore()
@@ -340,8 +341,8 @@ def union(paths):
     return ob.resolve()
 
 
-NEAR_SH, NEAR_EL = (660.0, 894.0), (628.0, 986.0)
-FAR_SH, FAR_EL = (784.0, 896.0), (796.0, 992.0)
+L_SH = (662.0, 892.0)           # shoulder on the viewer's left: arm over the top of the barrel
+R_SH, R_EL = (784.0, 896.0), (796.0, 992.0)   # shoulder on the right: outlined arm under the barrel
 SHOE_HEELS = (782.0, 676.0)     # back foot, front foot
 
 
@@ -375,7 +376,6 @@ def draw_man(cv, t):
     neck = skia.Path()
     neck.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(694, 806, 742, 856), 12, 12))
     parts.append(neck)
-    parts.append(limb([FAR_SH, FAR_EL], [48, 40]))
     body = union(parts)
     cv.drawPath(body, paint(PAPER, stroke=6))
     cv.drawPath(body, paint(INK))
@@ -398,33 +398,27 @@ def bulge_r(u):
     return B_R + 9 * (1 - (u / (B_LEN / 2)) ** 2)
 
 
-FAR_U = 40.0
+TOP_U = 72.0                    # where the top hand grips the barrel's upper edge
 
 
-def draw_far_arm(cv, t):
-    """Far arm: behind the barrel (and merged into the black jumper); its hand reaches over the
-    barrel's top edge."""
-    h = barrel_pt(t, FAR_U, -bulge_r(FAR_U) - 10)
-    cv.drawPath(union([limb([(724.0, 934.0), tuple(h)], [40, 34]), top_glove(h, t)]), paint(INK))
-
-
-def draw_far_fingers(cv, t):
-    """The far hand's fingers, curled over the rim onto the near side of the barrel."""
+def draw_top_arm(cv, t):
+    """Left-shoulder arm: comes forward over the back end of the barrel and grips its top edge.
+    Plain black, so it grows out of the jumper at the shoulder and shows against the barrel."""
     ang, a, n = barrel_frame(t)
-    e = barrel_pt(t, FAR_U, -bulge_r(FAR_U))              # point on the top edge
-    pts = [e - n * 8 - a * 22, e - n * 8 + a * 20, e + n * 14 + a * 19, e + n * 24 + a * 10,
-           e + n * 24 - a * 10, e + n * 14 - a * 21]
-    cv.drawPath(blob([tuple(q) for q in pts]), paint(INK))
-    for k in (-1, 0, 1):                                 # gaps between the fingers
-        p, q = e + a * (k * 10) + n * 6, e + a * (k * 10) + n * 22
+    h = barrel_pt(t, TOP_U, -bulge_r(TOP_U) - 4)
+    el = barrel_pt(t, 80, -25)
+    arm = union([limb([L_SH, tuple(el), tuple(h)], [46, 41, 34]), top_glove(h, t)])
+    cv.drawPath(arm, paint(INK))
+    for k in (-1, 0, 1):                                 # gaps between the fingers over the rim
+        p, q = h + a * (k * 10) + n * 10, h + a * (k * 10) + n * 26
         line(cv, p[0], p[1], q[0], q[1], 2.2, PAPER)
 
 
-def draw_near_arm(cv, t):
-    """Near arm, shoulder to glove, in front of the body: one shape with a white outline all round.
-    The hand is under the front of the barrel, steadying the pour."""
-    h = barrel_pt(t, -64, B_R + 10)
-    knock(cv, union([limb([NEAR_SH, NEAR_EL, tuple(h)], [48, 41, 33]), glove(h, t)]), 3)
+def draw_under_arm(cv, t):
+    """Right-shoulder arm, shoulder to glove, crossing in front of the body to cradle the barrel
+    from below: one shape with a white outline all round."""
+    h = barrel_pt(t, 38, B_R + 10)
+    knock(cv, union([limb([R_SH, R_EL, tuple(h)], [48, 41, 33]), glove(h, t)]), 3)
 
 
 def top_glove(c, t):
@@ -534,11 +528,10 @@ def draw_world(cv, t):
     draw_vat(cv, t)
     draw_bubbles(cv, t)
     draw_man(cv, t)
-    draw_far_arm(cv, t)
     draw_pour(cv, t)
     draw_barrel(cv, t)
-    draw_far_fingers(cv, t)
-    draw_near_arm(cv, t)
+    draw_top_arm(cv, t)
+    draw_under_arm(cv, t)
 
 
 def draw(cv, t):
