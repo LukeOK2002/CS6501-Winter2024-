@@ -55,20 +55,46 @@ COOL = [   # lat, lon, strength, radius km  -> lighter pockets
     (53.80, -1.55, .30, 13), (53.79, -1.76, .30, 11), (52.48, -1.90, .40, 13),       # Leeds, Bradford, Birmingham
     (54.20, -8.55, .48, 24), (52.18, -7.60, .45, 28),                                # Sligo, Waterford (paler)
 ]
-HOT = [   # lat, lon, strength, radius km   -> dark pockets
-    (53.35, -6.26, .45, 34), (51.90, -8.47, .40, 30), (53.27, -9.05, .30, 26),       # Dublin, Cork, Galway
-    (51.51, -0.13, .08, 45), (53.48, -2.24, .42, 30), (55.86, -4.25, 1.0, 30),       # London, Manchester, Glasgow (black)
-    (53.41, -2.98, .72, 26), (54.98, -1.61, .70, 26), (55.95, -3.19, .30, 24),       # Liverpool, Newcastle, Edinburgh
-    (50.30, -5.05, .45, 40),                                                         # west Cornwall
-    (52.52, 13.40, 0.91, 42), (53.55, 9.99, 0.83, 36), (48.14, 11.58, 0.86, 36),        # Berlin, Hamburg, Munich
-    (50.94, 6.96, 0.80, 34), (51.45, 7.10, 0.66, 48), (50.11, 8.68, 0.72, 30),          # Cologne, Ruhr, Frankfurt
-    (48.78, 9.18, 0.63, 28), (51.34, 12.37, 0.52, 26), (52.37, 9.73, 0.47, 24),         # Stuttgart, Leipzig, Hanover
-    (51.05, 13.74, 0.44, 22), (49.45, 11.08, 0.47, 24), (53.08, 8.80, 0.41, 22),        # Dresden, Nuremberg, Bremen
-    (48.86, 2.35, 0.94, 58), (45.76, 4.84, 0.72, 34), (43.30, 5.37, 0.69, 32),          # Paris, Lyon, Marseille
-    (50.63, 3.06, 0.69, 30), (44.84, -0.58, 0.58, 30), (43.60, 1.44, 0.58, 30),         # Lille, Bordeaux, Toulouse
-    (47.22, -1.55, 0.44, 24), (48.57, 7.75, 0.44, 22), (43.70, 7.26, 0.47, 22),         # Nantes, Strasbourg, Nice
-    (41.39, 2.17, .97, 56), (36.72, -4.42, .97, 54), (36.51, -4.88, .75, 34),        # Barcelona, Málaga, Marbella
+# City hot spots are granular rather than airbrushed: the map is cut into small, municipality-sized
+# cells and a cell near a city is either darkened by the city's full strength or not at all. The
+# chance that a cell is "on" follows a Gaussian of its distance from the centre, so each city is a
+# solid core that breaks up into scattered dark cells, with no soft halo.
+HOT = [   # lat, lon, strength, sigma km
+    # island of Ireland / Great Britain (regional variation; Glasgow black)
+    (53.35, -6.26, .45, 20), (51.90, -8.47, .40, 18), (53.27, -9.05, .30, 16),       # Dublin, Cork, Galway
+    (51.51, -0.13, .40, 20), (53.48, -2.24, .45, 18), (55.86, -4.25, 1.0, 21),       # London, Manchester, Glasgow (black)
+    (53.41, -2.98, .72, 16), (54.98, -1.61, .70, 16), (55.95, -3.19, .32, 15),       # Liverpool, Newcastle, Edinburgh
+    (50.30, -5.05, .45, 24),                                                         # west Cornwall
+    # big non-capital cities (toned down)
+    (53.55, 9.99, .48, 18), (48.14, 11.58, .50, 18), (50.94, 6.96, .46, 17),          # Hamburg, Munich, Cologne
+    (51.45, 7.10, .40, 24), (50.11, 8.68, .42, 16), (48.78, 9.18, .38, 15),           # Ruhr, Frankfurt, Stuttgart
+    (51.34, 12.37, .32, 14), (52.37, 9.73, .30, 14), (51.05, 13.74, .28, 14),         # Leipzig, Hanover, Dresden
+    (49.45, 11.08, .30, 14), (53.08, 8.80, .27, 14),                                  # Nuremberg, Bremen
+    (45.76, 4.84, .42, 17), (43.30, 5.37, .40, 16), (50.63, 3.06, .40, 16),           # Lyon, Marseille, Lille
+    (44.84, -0.58, .35, 15), (43.60, 1.44, .35, 15), (47.22, -1.55, .28, 14),         # Bordeaux, Toulouse, Nantes
+    (48.57, 7.75, .28, 14), (43.70, 7.26, .30, 14),                                   # Strasbourg, Nice
+    # Barcelona (capital of an independent Catalonia here) and Malaga: far darker than the rest of Spain
+    (41.39, 2.17, .78, 26), (36.72, -4.42, .78, 26), (36.51, -4.88, .55, 16),         # Barcelona, Malaga, Marbella
 ]
+# Every European capital gets a hot spot, except in Muslim-majority countries
+# (Sarajevo, Tirana, Pristina, Ankara are left out). Off-screen capitals are skipped.
+CAPITALS = {   # name: lat, lon, strength, sigma km
+    'Paris': (48.86, 2.35, .58, 26), 'Berlin': (52.52, 13.40, .55, 22), 'Madrid': (40.42, -3.70, .42, 20),
+    'Rome': (41.90, 12.50, .40, 20), 'Lisbon': (38.72, -9.14, .38, 17), 'Amsterdam': (52.37, 4.90, .45, 17),
+    'Brussels': (50.85, 4.35, .45, 17), 'Luxembourg': (49.61, 6.13, .38, 14), 'Bern': (46.95, 7.45, .32, 14),
+    'Vienna': (48.21, 16.37, .42, 18), 'Prague': (50.08, 14.44, .48, 18), 'Warsaw': (52.23, 21.01, .40, 18),
+    'Copenhagen': (55.68, 12.57, .40, 16), 'Oslo': (59.91, 10.75, .35, 16), 'Stockholm': (59.33, 18.07, .36, 17),
+    'Helsinki': (60.17, 24.94, .36, 16), 'Reykjavik': (64.15, -21.94, .35, 16), 'Tallinn': (59.44, 24.75, .34, 14),
+    'Riga': (56.95, 24.11, .34, 15), 'Vilnius': (54.69, 25.28, .34, 15), 'Minsk': (53.90, 27.57, .34, 16),
+    'Kyiv': (50.45, 30.52, .36, 18), 'Chisinau': (47.01, 28.86, .30, 14), 'Bucharest': (44.43, 26.10, .36, 17),
+    'Sofia': (42.70, 23.32, .32, 15), 'Athens': (37.98, 23.73, .34, 17), 'Skopje': (42.00, 21.43, .28, 14),
+    'Podgorica': (42.44, 19.26, .26, 14), 'Belgrade': (44.79, 20.45, .34, 16), 'Zagreb': (45.81, 15.98, .32, 15),
+    'Ljubljana': (46.06, 14.51, .30, 14), 'Budapest': (47.50, 19.04, .40, 18), 'Bratislava': (48.15, 17.11, .32, 14),
+    'Valletta': (35.90, 14.51, .34, 14), 'Vaduz': (47.14, 9.52, .26, 14), 'Monaco': (43.73, 7.42, .30, 14),
+    'San Marino': (43.94, 12.45, .26, 14), 'Andorra la Vella': (42.51, 1.52, .28, 14), 'Moscow': (55.76, 37.62, .38, 20),
+    'Nicosia': (35.17, 33.36, .30, 14),
+}
+GRAIN = 4.0             # cell spacing, px (~12 km)
 
 
 # ---------------------------------------------------------------- geometry
@@ -189,14 +215,26 @@ def build_layers():
     wi = gaussian_filter(isl, 3)            # island of Ireland: small areas, tight blur
     wg = gaussian_filter(gbm, 3)            # Great Britain: wider blur so values spill over borders
     base = sm * (1 - wi - wg).clip(0, 1) + sm_isles * wi + sm_gb * wg
-    # near-black clamp for the Republic + Catholic-majority NI (soft edge: no hard border)
-    dark = (gaussian_filter(((base_r[idx] >= 0.9) & np.isin(cc[idx], ['IE', 'UK'])).astype(np.float32), 2.0))
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    hot = np.zeros((H, W), np.float32)
-    for lat, lon, s, rkm in HOT:
+    # granular hot spots on a jittered-grid Voronoi of small cells
+    g_rng = np.random.default_rng(8)
+    gx, gy = np.meshgrid(np.arange(GRAIN / 2, W, GRAIN), np.arange(GRAIN / 2, H, GRAIN))
+    sx = np.clip(gx + g_rng.uniform(-.45, .45, gx.shape) * GRAIN, 0, W - 1).ravel()
+    sy = np.clip(gy + g_rng.uniform(-.45, .45, gy.shape) * GRAIN, 0, H - 1).ravel()
+    seeds = np.full((H, W), -1, np.int32)
+    seeds[sy.astype(int), sx.astype(int)] = np.arange(len(sx))
+    _, (iy, ix) = distance_transform_edt(seeds < 0, return_indices=True)
+    cell = seeds[iy, ix]
+    u, v = g_rng.uniform(0, 1, len(sx)), g_rng.uniform(0, 1, len(sx))
+    hot_c = np.zeros(len(sx), np.float32)
+    spots = HOT + [c for c in CAPITALS.values()
+                   if 0 <= latlon_to_xy(c[0], c[1])[0] < W and 0 <= latlon_to_xy(c[0], c[1])[1] < H]
+    for lat, lon, s, skm in spots:
         x0, y0 = latlon_to_xy(lat, lon)
-        sg = rkm * KM
-        hot += s * np.exp(-((xx - x0) ** 2 + (yy - y0) ** 2) / (2 * sg * sg))
+        sg = skm * KM
+        p_on = np.clip(1.3 * np.exp(-((sx - x0) ** 2 + (sy - y0) ** 2) / (2 * sg * sg)), 0, 1)
+        hot_c = np.maximum(hot_c, np.where(u < p_on, s * (0.85 + 0.15 * v), 0))
+    hot = gaussian_filter(hot_c[cell], 0.45)          # just enough to anti-alias the cell edges
     rng = np.random.default_rng(4)
     n1 = gaussian_filter(rng.standard_normal((H, W)).astype(np.float32), 22)
     n1 /= n1.std()
