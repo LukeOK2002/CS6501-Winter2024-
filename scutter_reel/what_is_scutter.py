@@ -34,6 +34,7 @@ T_LIQ = 6.35
 # timeline
 T_CAP = [1.25, 4.6, 9.7, 14.7]
 T_GLASS = (4.9, 5.8)
+GLASS_OFF = -0.3            # glass centre-line vs pint profile (sim px): flush, no gap
 T_INF = (10.15, 11.55)       # balloon inflation
 T_POP = 16.8
 T_HAND_IN = (15.0, 16.1)
@@ -484,7 +485,7 @@ def draw_floor(cv, t):
 
 def glass_path(dy=0.0):
     hs = np.linspace(0, 346, 60)
-    ws = (half_width(np.minimum(hs, 340)) + 6.5) * S_ST
+    ws = (half_width(np.minimum(hs, 340)) + GLASS_OFF) * S_ST
     hs = hs * S_ST
     p = skia.Path()
     p.moveTo(PINT_X - ws[-1], FLOOR - hs[-1] + dy)
@@ -502,9 +503,9 @@ def draw_glass(cv, t, intro_dy, intro_a):
     if a <= 0:
         return
     cv.saveLayerAlpha(None, int(255 * a))
-    cv.drawPath(glass_path(dy), paint(INK, stroke=3.2))
+    cv.drawPath(glass_path(dy), paint(INK, stroke=3.4))
     # glass base (thick bottom), lifts with the glass
-    w0 = (half_width(0) + 6.5) * S_ST
+    w0 = (half_width(0) + GLASS_OFF) * S_ST
     cv.drawRoundRect(skia.Rect.MakeLTRB(PINT_X - w0, FLOOR - 16 + dy, PINT_X + w0, FLOOR + dy),
                      3, 3, paint(INK, stroke=3.2))
     # reflections
@@ -545,7 +546,7 @@ def draw_labels_pint(cv, t):
     out = prog(t, T_LIQ - 0.1, T_LIQ + 0.25)
     if p > 0 and out < 1:
         cv.saveLayerAlpha(None, int(255 * (1 - out)))
-        ax, ay = PINT_X - (half_width(170) + 6.5) * S_ST, FLOOR - 170 * S_ST
+        ax, ay = PINT_X - (half_width(170) + GLASS_OFF) * S_ST, FLOOR - 170 * S_ST
         ly = FLOOR - 300
         leader(cv, [(ax, ay), (ax - 70, ly), (ax - 122, ly)], eio(p))
         draw_text(cv, 'A pint of Guinness', ax - 134, ly + 10, F_LAB, INK, prog(t, 1.7, 2.1), -0.6,

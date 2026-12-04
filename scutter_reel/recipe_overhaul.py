@@ -84,14 +84,14 @@ def draw_pint(cv, t, body):
     cv.drawPath(head, paint(INK, stroke=4.5))
     glass = skia.Path()
     hs = np.linspace(0, 346, 60)
-    ws = (half_width(np.minimum(hs, 340)) + 7) * S
+    ws = half_width(np.minimum(hs, 340)) * S        # flush with the liquid
     glass.moveTo(PX - ws[-1], FLOOR - hs[-1] * S)
     for h, w in zip(hs[::-1], ws[::-1]):
         glass.lineTo(PX - w, FLOOR - h * S)
     for h, w in zip(hs, ws):
         glass.lineTo(PX + w, FLOOR - h * S)
     cv.drawPath(glass, paint(INK, stroke=3.2))
-    w0 = (half_width(0) + 7) * S
+    w0 = half_width(0) * S
     cv.drawRoundRect(skia.Rect.MakeLTRB(PX - w0, FLOOR - 18, PX + w0, FLOOR), 3, 3, paint(INK, stroke=3.2))
     for off, w, al in ((-70, 9, .55), (-50, 3.5, .45)):
         q = skia.Path()
