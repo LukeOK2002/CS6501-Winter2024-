@@ -2,3 +2,4 @@ fonts/bungc.otf
 *.npz
 st_*.png
 __pycache__/
+europe_map.json

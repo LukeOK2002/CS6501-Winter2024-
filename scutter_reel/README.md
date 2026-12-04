@@ -5,6 +5,7 @@
 | `what_is_scutter.mp4` | 20.6 s animation: title, *sciodar* in Bunchló GC, solid pint → liquid (MPM physics), balloon inflates and rises, gloved hand pops it |
 | `fianna_fail_quote.png` | static quote slide |
 | `recipe_overhaul.mp4` | 5 s recipe-card edit animation |
+| `scutter_map.mp4` | 4.5 s, 60 fps animated choropleth "How scuttered is Europe?" (fill pops in over 0.3 s) |
 
 ## Rebuild
 
@@ -16,6 +17,9 @@ python3 sim_pint.py pint_sim.npz               # ~90 s, physics for the pint
 python3 what_is_scutter.py                     # STILLS=2.5,7.0 for preview PNGs
 python3 quote_slide.py
 python3 recipe_overhaul.py
+# map: download the two GISCO GeoJSONs listed in build_map.py, then
+python3 -I build_map.py NUTS_RG_03M_2016_4326_LEVL_3.geojson CNTR_RG_03M_2020_4326.geojson europe_map.json
+python3 scutter_map.py
 ```
 
 ## Physics (`sim_pint.py`)
@@ -27,3 +31,4 @@ stretchy tether, and its string is a position-based (PBD) rope that falls and dr
 
 Fonts: Space Grotesk (SIL OFL), Bunchló GC © Gaelchló (free for non-commercial use, or for any
 material in a Celtic language).
+Map boundaries: Eurostat GISCO, © EuroGeographics for the administrative boundaries (credited on the slide). The scutter values are invented; edit `BASE` / `HOT` in `scutter_map.py`.

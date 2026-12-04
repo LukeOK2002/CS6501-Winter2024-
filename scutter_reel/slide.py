@@ -199,7 +199,7 @@ def leader(cv, pts, p, w=2.2, dot=4.5, c=INK):
 
 
 # ---------------------------------------------------------------- render loop
-def render(name, dur, draw, out_dir=None, stills=None):
+def render(name, dur, draw, out_dir=None, stills=None, fps=FPS):
     out_dir = out_dir or os.environ.get('OUT', HERE)
     os.makedirs(out_dir, exist_ok=True)
     stills = stills if stills is not None else os.environ.get('STILLS')
@@ -218,13 +218,13 @@ def render(name, dur, draw, out_dir=None, stills=None):
         return paths
     out = os.path.join(out_dir, f'{name}.mp4')
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba',
-                          '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264',
+                          '-s', f'{W}x{H}', '-r', str(fps), '-i', '-', '-c:v', 'libx264',
                           '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
                           '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-    n = int(round(dur * FPS))
+    n = int(round(dur * fps))
     for fi in range(n):
         cv.clear(col(PAPER))
-        draw(cv, fi / FPS)
+        draw(cv, fi / fps)
         p.stdin.write(surf.makeImageSnapshot().toarray().tobytes())
         if fi % 60 == 0:
             print(f'{name}: {fi}/{n}', flush=True)
