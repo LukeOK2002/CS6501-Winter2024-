@@ -28,7 +28,7 @@ F_S = font('med', 38)
 TR_S = -1.0
 SUB_LH = 52
 F_LAB = font('med', 24)
-F_STENCIL = font('bold', 31)
+F_STENCIL = font('bold', 36)
 
 FLOOR = 1330
 STAGE_TOP = 560                 # the camera window (title and subtitle sit above it)
@@ -142,7 +142,7 @@ def draw_barrel(cv, t):
         cv.drawRect(skia.Rect.MakeLTRB(u0 - 5, -r, u0 + 5, r), paint(INK))
     # stencil label between the inner hoops
     tw = measure('SCUTTER', F_STENCIL, 1.5)
-    tx = -22                                          # clear of the hand over the back end
+    tx = 0
     cv.drawRect(skia.Rect.MakeLTRB(tx - tw / 2 - 8, -22, tx + tw / 2 + 8, 22), paint(PAPER))
     draw_text(cv, 'SCUTTER', tx, 11, F_STENCIL, INK, 1.0, 1.5, anchor='c')
     # bung in the front end
@@ -341,7 +341,7 @@ def union(paths):
     return ob.resolve()
 
 
-L_SH = (662.0, 892.0)           # shoulder on the viewer's left: arm over the top of the barrel
+L_SH = (662.0, 892.0)           # shoulder on the viewer's left: arm reaches up behind the barrel
 R_SH, R_EL = (784.0, 896.0), (796.0, 992.0)   # shoulder on the right: outlined arm under the barrel
 SHOE_HEELS = (782.0, 676.0)     # back foot, front foot
 
@@ -398,35 +398,56 @@ def bulge_r(u):
     return B_R + 9 * (1 - (u / (B_LEN / 2)) ** 2)
 
 
-TOP_U = 72.0                    # where the top hand grips the barrel's upper edge
+TOP_U = 30.0                    # where the top hand comes over the barrel's upper edge
+
+
+def knock_all(cv, paths, w=3.0):
+    """Like knock() for several overlapping pieces, without a path union: every white rim first,
+    then every black fill, so the rims survive only on the outside of the combined shape."""
+    for p in paths:
+        cv.drawPath(p, paint(PAPER, stroke=w * 2))
+    for p in paths:
+        cv.drawPath(p, paint(INK))
 
 
 def draw_top_arm(cv, t):
-    """Left-shoulder arm: comes forward over the back end of the barrel and grips its top edge.
-    Plain black, so it grows out of the jumper at the shoulder and shows against the barrel."""
+    """Left-shoulder arm, drawn BEFORE the barrel: it reaches up behind it, so none of it shows
+    over the barrel (only the hand, drawn later, comes over the top edge)."""
+    r0 = bulge_r(TOP_U + 12)
+    wrist = barrel_pt(t, TOP_U + 12, -r0 + 18)
+    el = barrel_pt(t, TOP_U + 42, -12)
+    cv.drawPath(limb([L_SH, tuple(el), tuple(wrist)], [44, 38, 32]), paint(INK))
+
+
+# fingers of the top hand, front end of the barrel -> back: (offset along the barrel, length onto the face)
+TOP_FINGERS = ((-18, 21), (-6, 26), (6, 24), (18, 18))
+
+
+def draw_top_hand(cv, t):
+    """Gloved hand hooked over the barrel's top edge: knuckles above the rim, four fingers draped
+    down onto the face. Drawn in the barrel's own frame so it rocks with it."""
     ang, a, n = barrel_frame(t)
-    h = barrel_pt(t, TOP_U, -bulge_r(TOP_U) - 4)
-    el = barrel_pt(t, 80, -25)
-    arm = union([limb([L_SH, tuple(el), tuple(h)], [46, 41, 34]), top_glove(h, t)])
-    cv.drawPath(arm, paint(INK))
-    for k in (-1, 0, 1):                                 # gaps between the fingers over the rim
-        p, q = h + a * (k * 10) + n * 10, h + a * (k * 10) + n * 26
-        line(cv, p[0], p[1], q[0], q[1], 2.2, PAPER)
+    cv.save()
+    cv.translate(*B0)
+    cv.rotate(ang)
+    r0 = bulge_r(TOP_U)
+    U, V = TOP_U, -r0                                    # rim point under the middle of the hand
+    knuckles = blob([(U + 29, V + 3), (U + 25, V - 12), (U + 10, V - 19), (U - 10, V - 19),
+                     (U - 25, V - 12), (U - 29, V + 3)])
+    fingers = [limb([(U + du, V - 10), (U + du - 1.5, V + ln - 6.25)], [12.5, 12.5])
+               for du, ln in TOP_FINGERS]
+    knock_all(cv, [knuckles] + fingers, 3.0)
+    for (du0, l0), (du1, l1) in zip(TOP_FINGERS, TOP_FINGERS[1:]):   # gaps between the fingers
+        um = U + (du0 + du1) / 2 - 1
+        line(cv, um, V + 2, um - 0.6, V + min(l0, l1) - 6, 2.2, PAPER)
+    cv.restore()
 
 
 def draw_under_arm(cv, t):
     """Right-shoulder arm, shoulder to glove, crossing in front of the body to cradle the barrel
     from below: one shape with a white outline all round."""
     h = barrel_pt(t, 38, B_R + 10)
-    knock(cv, union([limb([R_SH, R_EL, tuple(h)], [48, 41, 33]), glove(h, t)]), 3)
-
-
-def top_glove(c, t):
-    """Hand over the top of the barrel: fingers curl down onto its side."""
-    ang, a, n = barrel_frame(t)
-    pts = [c - n * 14 - a * 20, c - n * 16 + a * 16, c + n * 6 + a * 24, c + n * 30 + a * 16,
-           c + n * 30 - a * 16, c + n * 8 - a * 24]
-    return blob([tuple(q) for q in pts])
+    knock_all(cv, [limb([R_SH, R_EL, tuple(h)], [48, 41, 33]), glove(h, t)], 3.0)
 
 
 def glove(c, t):
@@ -528,9 +549,10 @@ def draw_world(cv, t):
     draw_vat(cv, t)
     draw_bubbles(cv, t)
     draw_man(cv, t)
+    draw_top_arm(cv, t)             # behind the barrel
     draw_pour(cv, t)
     draw_barrel(cv, t)
-    draw_top_arm(cv, t)
+    draw_top_hand(cv, t)
     draw_under_arm(cv, t)
 
 
