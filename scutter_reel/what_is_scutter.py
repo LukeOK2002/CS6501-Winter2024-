@@ -9,8 +9,11 @@ Beats
        out of the puddle and rises until its string goes taut
   14.7 "...which the government is seeking to eliminate" — a gloved hand pops it with a pin
 
+The beat times above are animation time. The video plays the animation SPEED x faster
+(1.5: 20.6 s of animation in a 13.7 s video).
+
 Run:  python3 what_is_scutter.py            (needs pint_sim.npz from sim_pint.py)
-      STILLS=2.5,7.0 python3 what_is_scutter.py
+      STILLS=2.5,7.0 python3 what_is_scutter.py   (STILLS times are animation time)
 """
 import os, sys, math
 import numpy as np
@@ -22,11 +25,15 @@ from slide import *                                   # noqa
 from fluid import fluid_image
 from sim_pint import half_width, PINT_X
 
-DUR = 20.6
+DUR = 20.6                  # animation length (s)
+SPEED = 1.5                 # playback speed: the video lasts DUR / SPEED
+ANIM_FPS = FPS * SPEED      # animation-time sample rate: the balloon and fragment states are
+                            # precomputed at exactly the instants the video frames land on
 L = 84                      # left margin
 FLOOR = 1310
 S_ST = 1.3                  # stage scale: sim pixels -> screen pixels (about the pint's base)
 SIM = np.load(os.environ.get('PINT_SIM', os.path.join(HERE, 'pint_sim.npz')))
+SIM_FPS = float(SIM['fps'])
 PX, PS, PFOAM = SIM['X'], SIM['S'], SIM['foam']
 T_SIM0 = float(SIM['t_start'])
 T_LIQ = 6.35
@@ -84,9 +91,9 @@ def knot_offset(R, hf):
 def simulate_balloon():
     """Pre-compute balloon + string state at every video frame (substepped)."""
     sub = 24
-    dt = 1.0 / FPS / sub
+    dt = 1.0 / ANIM_FPS / sub
     A = np.array([PINT_X, surface_y(PINT_X) + 3.0])
-    nfr = int(DUR * FPS) + 2
+    nfr = int(DUR * ANIM_FPS) + 2
     k = A.copy()
     v = np.zeros(2)
     th, om = 0.0, 0.0
@@ -168,7 +175,7 @@ BAL, ANCHOR = simulate_balloon()
 
 
 def bal_state(t):
-    return BAL[min(len(BAL) - 1, max(0, int(round(t * FPS))))]
+    return BAL[min(len(BAL) - 1, max(0, int(round(t * ANIM_FPS))))]
 
 
 def balloon_R(t):
@@ -262,8 +269,8 @@ def make_fragments():
                         rest=False))
     # integrate per frame
     traj = []
-    dt = 1 / FPS / 8
-    for fi in range(int((DUR - T_POP) * FPS) + 2):
+    dt = 1 / ANIM_FPS / 8
+    for fi in range(int((DUR - T_POP) * ANIM_FPS) + 2):
         snap = []
         for f in frs:
             for _ in range(8):
@@ -575,8 +582,11 @@ def draw_pint_fluid(cv, t, intro_dy, intro_a):
     if t < T_SIM0:
         X = PX[0]
     else:
-        fi = min(len(PX) - 1, int(round((t - T_SIM0) * FPS)))
-        X = PX[fi]
+        # the sim is stored at SIM_FPS; blend neighbouring frames so sped-up playback stays smooth
+        f = min(len(PX) - 1.0, (t - T_SIM0) * SIM_FPS)
+        i = int(f)
+        k = f - i
+        X = PX[i] if k < 1e-6 or i + 1 >= len(PX) else PX[i] * (1 - k) + PX[i + 1] * k
     fade = ease(prog(t, T_LIQ + 1.0, T_LIQ + 2.6))
     fw = PFOAM * (1 - fade)
     # mirror particles touching the floor so the surface field doesn't thin out at the base
@@ -679,7 +689,7 @@ def draw_balloon_layer(cv, t):
         cv.drawPath(knot, paint(INK))
         cv.restore()
         # fragments
-        fi = min(len(FRAG) - 1, int(round((t - T_POP) * FPS)))
+        fi = min(len(FRAG) - 1, int(round((t - T_POP) * ANIM_FPS)))
         for pos, rot, shape, rest in FRAG[fi]:
             cv.save()
             cv.translate(pos[0], pos[1])
@@ -748,5 +758,12 @@ def draw(cv, t):
     cv.restore()
 
 
+def draw_video(cv, tv):
+    draw(cv, tv * SPEED)
+
+
 if __name__ == '__main__':
-    print(render('what_is_scutter', DUR, draw))
+    if os.environ.get('STILLS'):
+        print(render('what_is_scutter', DUR, draw))
+    else:
+        print(render('what_is_scutter', DUR / SPEED, draw_video))
