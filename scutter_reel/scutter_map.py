@@ -19,8 +19,8 @@ sys.path.insert(0, HERE)
 from slide import *     # noqa
 
 FPS_MAP = 60
-DUR = 4.5
-T_FILL, FILL_LEN, POP = 1.0, 0.3, 0.06      # fill starts at 1.0 s and is complete by 1.3 s
+DUR = 5.1
+T_FILL, FILL_LEN, POP = 1.0, 0.9, 0.18      # fill starts at 1.0 s and is complete by 1.9 s
 
 GEO = json.load(open(os.path.join(HERE, 'europe_map.json')))
 KM = GEO['scale_px_per_km']

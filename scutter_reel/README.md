@@ -5,7 +5,7 @@
 | `what_is_scutter.mp4` | 20.6 s animation: title, *sciodar* in Bunchló GC, solid pint → liquid (MPM physics), balloon inflates and rises, gloved hand pops it |
 | `fianna_fail_quote.png` | static quote slide |
 | `recipe_overhaul.mp4` | 7 s, 60 fps: a black pint is engulfed by a cartoon work cloud (hammer, saw, spanner) that billows in at 1.85 s, works, and puffs away by 4.35 s, leaving the pint slightly paler |
-| `scutter_map.mp4` | 4.5 s, 60 fps animated choropleth "How scuttered is Europe?" (fill pops in over 0.3 s) |
+| `scutter_map.mp4` | 5.1 s, 60 fps animated choropleth "How scuttered is Europe?" (fill sweeps in over 0.9 s) |
 
 ## Rebuild
 
