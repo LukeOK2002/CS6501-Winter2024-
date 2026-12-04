@@ -53,7 +53,7 @@ NUTS_OVERRIDE = {   # longest NUTS-code prefix wins
 }
 COOL = [   # lat, lon, strength, radius km  -> lighter pockets
     (53.80, -1.55, .30, 13), (53.79, -1.76, .30, 11), (52.48, -1.90, .40, 13),       # Leeds, Bradford, Birmingham
-    (54.20, -8.55, .48, 24), (52.18, -7.60, .45, 28),                                # Sligo, Waterford (paler)
+    (54.22, -8.50, .58, 32), (52.20, -7.45, .55, 34),                                # Sligo, Waterford (paler)
 ]
 # City hot spots are granular rather than airbrushed: the map is cut into small, municipality-sized
 # cells and a cell near a city is either darkened by the city's full strength or not at all. The
@@ -62,7 +62,7 @@ COOL = [   # lat, lon, strength, radius km  -> lighter pockets
 HOT = [   # lat, lon, strength, sigma km
     # island of Ireland / Great Britain (regional variation; Glasgow black)
     (53.35, -6.26, .45, 20), (51.90, -8.47, .40, 18), (53.27, -9.05, .30, 16),       # Dublin, Cork, Galway
-    (51.51, -0.13, .40, 20), (53.48, -2.24, .45, 18), (55.86, -4.25, 1.0, 21),       # London, Manchester, Glasgow (black)
+    (51.51, -0.13, .40, 20), (53.48, -2.24, .45, 18), (55.86, -4.25, 1.3, 21),       # London, Manchester, Glasgow (black)
     (53.41, -2.98, .72, 16), (54.98, -1.61, .70, 16), (55.95, -3.19, .32, 15),       # Liverpool, Newcastle, Edinburgh
     (50.30, -5.05, .45, 24),                                                         # west Cornwall
     # big non-capital cities (toned down)
@@ -72,7 +72,7 @@ HOT = [   # lat, lon, strength, sigma km
     (49.45, 11.08, .30, 14), (53.08, 8.80, .27, 14),                                  # Nuremberg, Bremen
     (45.76, 4.84, .42, 17), (43.30, 5.37, .40, 16), (50.63, 3.06, .40, 16),           # Lyon, Marseille, Lille
     (44.84, -0.58, .35, 15), (43.60, 1.44, .35, 15), (47.22, -1.55, .28, 14),         # Bordeaux, Toulouse, Nantes
-    (48.57, 7.75, .28, 14), (43.70, 7.26, .30, 14),                                   # Strasbourg, Nice
+    (48.57, 7.75, .28, 14), (43.70, 7.26, .30, 14), (48.69, 6.18, .34, 15),          # Strasbourg, Nice, Nancy
     # Barcelona (capital of an independent Catalonia here) and Malaga: far darker than the rest of Spain
     (41.39, 2.17, .78, 26), (36.72, -4.42, .78, 26), (36.51, -4.88, .55, 16),         # Barcelona, Malaga, Marbella
 ]
@@ -94,7 +94,8 @@ CAPITALS = {   # name: lat, lon, strength, sigma km
     'San Marino': (43.94, 12.45, .26, 14), 'Andorra la Vella': (42.51, 1.52, .28, 14), 'Moscow': (55.76, 37.62, .38, 20),
     'Nicosia': (35.17, 33.36, .30, 14),
 }
-GRAIN = 4.0             # cell spacing, px (~12 km)
+GRAIN = 4.0             # city-cluster cell spacing, px (~11 km)
+SUB = 13.0              # background sub-region spacing, px (~36 km)
 
 
 # ---------------------------------------------------------------- geometry
@@ -187,9 +188,10 @@ def build_layers():
                 return NUTS_OVERRIDE[k]
         return BASE.get(cc[i], 0.12)
     base_r = np.array([region_value(i) for i in range(len(REGIONS))])
-    # Great Britain: north-leaning but deliberately messy -- each area gets a random nudge, a
-    # low-frequency blotch field spills across county lines, and the blur is wider than for Ireland
+    # Great Britain: north-leaning but deliberately messy -- each area gets a random nudge and a
+    # low-frequency blotch pattern (sampled per sub-region below) runs across county lines
     gb_r = np.array([c == 'UK' and not i.startswith('UKN') for c, i in zip(cc, rid)])
+    ie_r = np.array([c == 'IE' or i.startswith('UKN') for c, i in zip(cc, rid)])
     fixed = np.array([any(i.startswith(k) for k in NUTS_OVERRIDE) for i in rid])
     cy = np.array([R_PATH[i].computeTightBounds().centerY() for i in range(len(REGIONS))])
     y_s, y_n = latlon_to_xy(52.3, -2.0)[1], latlon_to_xy(55.2, -3.0)[1]
@@ -198,54 +200,78 @@ def build_layers():
     jit = np.random.default_rng(21).normal(0, 0.085, len(REGIONS))
     gb_val = np.clip(0.36 + 0.20 * ramp + jit, 0.18, 0.78)
     base_r = np.where(gb_r & ~fixed, gb_val, base_r)
-    base = base_r[idx].astype(np.float32)
-    m = (land > 0).astype(np.float32)
-    gbm = (gb_r[idx]).astype(np.float32) * m
-    blot = gaussian_filter(np.random.default_rng(33).standard_normal((H, W)).astype(np.float32), 16)
-    blot /= blot.std()
-    base = base + gbm * 0.085 * blot
-    irl = (np.isin(cc[idx], ['IE']) | np.char.startswith(rid[idx], 'UKN')).astype(np.float32) * m
-    blot2 = gaussian_filter(np.random.default_rng(57).standard_normal((H, W)).astype(np.float32), 12)
-    blot2 /= blot2.std()
-    base = base + irl * 0.075 * blot2
-    sm = gaussian_filter(base * m, 9) / np.maximum(gaussian_filter(m, 9), 1e-3)
-    sm_isles = gaussian_filter(base * m, 2.5) / np.maximum(gaussian_filter(m, 2.5), 1e-3)
-    sm_gb = gaussian_filter(base * m, 6) / np.maximum(gaussian_filter(m, 6), 1e-3)
-    isl = (np.isin(cc[idx], ['IE']) | np.char.startswith(rid[idx], 'UKN')).astype(np.float32) * m
-    wi = gaussian_filter(isl, 3)            # island of Ireland: small areas, tight blur
-    wg = gaussian_filter(gbm, 3)            # Great Britain: wider blur so values spill over borders
-    base = sm * (1 - wi - wg).clip(0, 1) + sm_isles * wi + sm_gb * wg
+
+    # ---- flat sub-regions: every NUTS-3 region bigger than a few cells is cut into Voronoi
+    # sub-regions (~37 km); each sub-region gets ONE flat value, nothing is blurred across edges
+    def voronoi(step, seed, scatter=False):
+        r = np.random.default_rng(seed)
+        if scatter:                # fully random seeds -> irregular, municipality-like shapes
+            n = int(W * H / step ** 2)
+            sx, sy = r.uniform(0, W - 1, n), r.uniform(0, H - 1, n)
+        else:
+            gx, gy = np.meshgrid(np.arange(step / 2, W, step), np.arange(step / 2, H, step))
+            sx = np.clip(gx + r.uniform(-.45, .45, gx.shape) * step, 0, W - 1).ravel()
+            sy = np.clip(gy + r.uniform(-.45, .45, gy.shape) * step, 0, H - 1).ravel()
+        seeds = np.full((H, W), -1, np.int32)
+        seeds[sy.astype(int), sx.astype(int)] = np.arange(len(sx))
+        _, (iy, ix) = distance_transform_edt(seeds < 0, return_indices=True)
+        return seeds[iy, ix], sx, sy, r
+    coarse, _, _, _ = voronoi(SUB, 3, scatter=True)
+    npx = np.bincount(idx.ravel(), minlength=len(REGIONS))
+    coarse = np.where(npx[idx] < 2.5 * SUB * SUB, 0, coarse)          # small regions stay whole
+    key = idx.astype(np.int64) * (coarse.max() + 1) + coarse
+    uk_, uid = np.unique(key.ravel(), return_inverse=True)
+    uid = uid.reshape(H, W).astype(np.int32)
+    nu = len(uk_)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    # granular hot spots on a jittered-grid Voronoi of small cells
-    g_rng = np.random.default_rng(8)
-    gx, gy = np.meshgrid(np.arange(GRAIN / 2, W, GRAIN), np.arange(GRAIN / 2, H, GRAIN))
-    sx = np.clip(gx + g_rng.uniform(-.45, .45, gx.shape) * GRAIN, 0, W - 1).ravel()
-    sy = np.clip(gy + g_rng.uniform(-.45, .45, gy.shape) * GRAIN, 0, H - 1).ravel()
-    seeds = np.full((H, W), -1, np.int32)
-    seeds[sy.astype(int), sx.astype(int)] = np.arange(len(sx))
-    _, (iy, ix) = distance_transform_edt(seeds < 0, return_indices=True)
-    cell = seeds[iy, ix]
-    u, v = g_rng.uniform(0, 1, len(sx)), g_rng.uniform(0, 1, len(sx))
-    hot_c = np.zeros(len(sx), np.float32)
+    cnt_u = np.bincount(uid.ravel(), minlength=nu).astype(np.float32)
+    ux = np.bincount(uid.ravel(), weights=xx.ravel(), minlength=nu) / cnt_u
+    uy = np.bincount(uid.ravel(), weights=yy.ravel(), minlength=nu) / cnt_u
+    ureg = (uk_ // (coarse.max() + 1)).astype(np.int32)
+    uxi, uyi = np.clip(ux.astype(int), 0, W - 1), np.clip(uy.astype(int), 0, H - 1)
+
+    def field(sig, seed):          # smooth random pattern, only ever *sampled* at sub-region centres
+        f_ = gaussian_filter(np.random.default_rng(seed).standard_normal((H, W)).astype(np.float32), sig)
+        return (f_ / f_.std())[uyi, uxi]
+    # background: Gaussian-distributed values per sub-region around the country level, with a
+    # loose spatial pattern so neighbours are related but each one is its own flat colour
+    u_rng = np.random.default_rng(77)
+    bu = base_r[ureg].astype(np.float32)
+    isle = ie_r[ureg] | gb_r[ureg]
+    bu += np.where(gb_r[ureg], 0.085 * field(16, 33), 0) + np.where(ie_r[ureg], 0.075 * field(12, 57), 0)
+    bu += np.where(isle, 0.0, 0.03 * field(22, 4))
+    bu += u_rng.normal(0, 1, nu) * np.where(isle, 0.045, np.maximum(0.016, 0.24 * bu))
+    bu = np.clip(bu, 0.0, 1.0)
     spots = HOT + [c for c in CAPITALS.values()
                    if 0 <= latlon_to_xy(c[0], c[1])[0] < W and 0 <= latlon_to_xy(c[0], c[1])[1] < H]
+    # cities also lift the sub-regions around them a little (Gaussian in distance, flat per sub-region)
+    sub_b = np.zeros(nu, np.float32)
     for lat, lon, s, skm in spots:
         x0, y0 = latlon_to_xy(lat, lon)
-        sg = skm * KM
-        p_on = np.clip(1.3 * np.exp(-((sx - x0) ** 2 + (sy - y0) ** 2) / (2 * sg * sg)), 0, 1)
-        hot_c = np.maximum(hot_c, np.where(u < p_on, s * (0.85 + 0.15 * v), 0))
-    hot = gaussian_filter(hot_c[cell], 0.45)          # just enough to anti-alias the cell edges
-    rng = np.random.default_rng(4)
-    n1 = gaussian_filter(rng.standard_normal((H, W)).astype(np.float32), 22)
-    n1 /= n1.std()
-    n2 = gaussian_filter(rng.standard_normal((H, W)).astype(np.float32), 4)
-    n2 /= n2.std()
-    cool = np.zeros((H, W), np.float32)
+        sg = 2.4 * skm * KM
+        sub_b += 0.24 * min(s, 1.0) * np.exp(-((ux - x0) ** 2 + (uy - y0) ** 2) / (2 * sg * sg))
+    bu = bu + np.clip(sub_b, 0, 0.5) * (1 - bu)
+    cool_u = np.zeros(nu, np.float32)
     for lat, lon, s, rkm in COOL:
         x0, y0 = latlon_to_xy(lat, lon)
         sg = rkm * KM
-        cool += s * np.exp(-((xx - x0) ** 2 + (yy - y0) ** 2) / (2 * sg * sg))
-    V = (base + hot * (1 - base)) * (1 - np.clip(cool, 0, .8)) + 0.03 * n1 + 0.016 * n2
+        cool_u += s * np.exp(-((ux - x0) ** 2 + (uy - y0) ** 2) / (2 * sg * sg))
+    cool_u = np.clip(cool_u, 0, .8)
+
+    # ---- city clusters: small cells (~11 km), each either part of the city or not; the chance
+    # follows a Gaussian of distance, and every cell has its own darkness
+    cell, sx, sy, g_rng = voronoi(GRAIN, 8)
+    u, dv = g_rng.uniform(0, 1, len(sx)), g_rng.normal(0, 1, len(sx))
+    hot_c = np.zeros(len(sx), np.float32)
+    for lat, lon, s, skm in spots:
+        x0, y0 = latlon_to_xy(lat, lon)
+        sg = skm * KM
+        g = np.exp(-((sx - x0) ** 2 + (sy - y0) ** 2) / (2 * sg * sg))
+        dark_c = s * np.clip((0.55 + 0.45 * g) * (1 + 0.38 * dv), 0.2, 1.6)
+        hot_c = np.maximum(hot_c, np.where(u < np.clip(1.3 * g, 0, 1), dark_c, 0))
+    hot = np.clip(hot_c[cell], 0, 1)
+    b_px = bu[uid]
+    V = (b_px + hot * (1 - b_px)) * (1 - cool_u[uid])
     V = np.clip(V, 0, 1)
     V = 0.035 + 0.965 * V
     grey = 255 - 255 * V                     # 0 = black

@@ -31,4 +31,4 @@ stretchy tether, and its string is a position-based (PBD) rope that falls and dr
 
 Fonts: Space Grotesk (SIL OFL), Bunchló GC © Gaelchló (free for non-commercial use, or for any
 material in a Celtic language).
-Map boundaries: Eurostat GISCO, © EuroGeographics for the administrative boundaries (credited on the slide). The scutter values are invented; edit `BASE` / `HOT` / `CAPITALS` in `scutter_map.py`. City hot spots are granular: small Voronoi cells switch fully on or off, with the chance of being on falling off as a Gaussian of distance from the city.
+Map boundaries: Eurostat GISCO, © EuroGeographics for the administrative boundaries (credited on the slide). The scutter values are invented; edit `BASE` / `HOT` / `CAPITALS` in `scutter_map.py`. Every region is cut into irregular sub-regions, each filled with one flat value (Gaussian-distributed around the country level; nothing is blurred across edges). City clusters are smaller cells that are either part of the city or not, with the chance falling off as a Gaussian of distance, and each cell has its own darkness.
