@@ -491,12 +491,7 @@ def title_lines():
 def draw_title(cv, t):
     base = 160
     for i, ln in enumerate(title_lines()):
-        p = eout(prog(t, 0.05 + i * 0.09, 0.6 + i * 0.09), 4)
-        y = base + i * TITLE_LH
-        cv.save()
-        cv.clipRect(skia.Rect.MakeLTRB(0, y - 74, W, y + 22))
-        draw_text(cv, ln, L, y + (1 - p) * 80, F_T, INK, 1.0, TR_T)
-        cv.restore()
+        draw_text(cv, ln, L, base + i * TITLE_LH, F_T, INK, 1.0, TR_T)    # on screen from frame 0
 
 
 def sub_layout():
@@ -521,18 +516,13 @@ def sub_layout():
 
 def draw_subtitle(cv, t, y0):
     lines, pad = sub_layout()
-    for i, ln in enumerate(lines):
-        p = eout(prog(t, 4.15 + i * 0.1, 4.75 + i * 0.1), 3)
-        if p <= 0:
-            continue
-        y = y0 + i * SUB_LH + (1 - p) * 26
+    for i, ln in enumerate(lines):                       # on screen from frame 0
+        y = y0 + i * SUB_LH
         for kind, s, x in ln:
             if kind == 'box':
-                rv = prog(t, 4.35, 4.8)
-                box_word(cv, s, L + x, y, F_S, reveal=rv, text_a=prog(t, 4.55, 4.9), padx=pad,
-                         track=TR_S)
+                box_word(cv, s, L + x, y, F_S, padx=pad, track=TR_S)
             else:
-                draw_text(cv, s, L + x, y, F_S, INK, p, TR_S)
+                draw_text(cv, s, L + x, y, F_S, INK, 1.0, TR_S)
 
 
 def draw_labels(cv, t, s, c):

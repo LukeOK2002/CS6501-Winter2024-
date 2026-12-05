@@ -40,12 +40,7 @@ def title_lines():
 def draw_title(cv, t):
     base = 170
     for i, ln in enumerate(title_lines()):
-        p = eout(prog(t, 0.05 + i * 0.09, 0.6 + i * 0.09), 4)
-        y = base + i * TITLE_LH
-        cv.save()
-        cv.clipRect(skia.Rect.MakeLTRB(0, y - 74, W, y + 22))
-        draw_text(cv, ln, L, y + (1 - p) * 80, F_T, INK, 1.0, TR_T)
-        cv.restore()
+        draw_text(cv, ln, L, base + i * TITLE_LH, F_T, INK, 1.0, TR_T)    # on screen from frame 0
 
 
 # ---------------------------------------------------------------- pint

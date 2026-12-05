@@ -1,5 +1,8 @@
 # Scutter carousel — monochrome slide animations (1080×1440)
 
+Every video opens with its title (and opening subtitle or caption) already on screen in frame 0;
+only later text changes (new captions, the pre-emptive subtitles, the medieval title swap) animate.
+
 | file | what |
 |---|---|
 | `what_is_scutter.mp4` | 13.7 s (20.6 s of animation played at 1.5× speed, `SPEED` in the script): title, *sciodar* in Bunchló GC, solid pint → liquid (MPM physics), balloon inflates and rises, gloved hand pops it |

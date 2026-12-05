@@ -319,18 +319,12 @@ F_NOTE = font('med', 15)
 
 
 def draw_title(cv, t):
-    p = eout(prog(t, 0.05, 0.55), 4)
-    cv.save()
-    cv.clipRect(skia.Rect.MakeLTRB(0, 4, W, 76))
-    draw_text(cv, 'How scuttered is Europe?', 44, 62 + (1 - p) * 70, F_TITLE, INK, 1.0, -1.6)
-    cv.restore()
-    draw_text(cv, 'Scutter per capita, by region', 46, 97, F_SUB, INK, eout(prog(t, 0.25, 0.7)), -0.4)
+    draw_text(cv, 'How scuttered is Europe?', 44, 62, F_TITLE, INK, 1.0, -1.6)     # on screen from frame 0
+    draw_text(cv, 'Scutter per capita, by region', 46, 97, F_SUB, INK, 1.0, -0.4)
 
 
 def draw_legend(cv, t):
-    a = eout(prog(t, 0.45, 0.85))
-    if a <= 0:
-        return
+    a = 1.0                                                  # on screen from frame 0
     x, y = 44, 392
     draw_text(cv, 'Scutter per capita', x, y, F_LEG, INK, a, -0.4)
     bw, bh = 168, 11
@@ -373,8 +367,7 @@ def draw(cv, t):
     draw_map(cv, t)
     draw_title(cv, t)
     draw_legend(cv, t)
-    draw_text(cv, 'Administrative boundaries: © EuroGeographics', 44, 1428, F_NOTE, GREY,
-              eout(prog(t, 0.5, 0.9)), -0.1)
+    draw_text(cv, 'Administrative boundaries: © EuroGeographics', 44, 1428, F_NOTE, GREY, 1.0, -0.1)
 
 
 if __name__ == '__main__':

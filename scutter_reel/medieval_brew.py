@@ -1193,14 +1193,9 @@ def draw_flood(cv, t):
 
 # ---------------------------------------------------------------- frame
 def draw_title(cv, t):
-    text, t0 = (TITLE_2, T_CUT + 0.2) if t >= T_CUT else (TITLE, 0.05)
-    for i, ln in enumerate(title_lines(text)):
-        p = eout(prog(t, t0 + i * 0.09, t0 + 0.55 + i * 0.09), 4)
-        y = 160 + i * TITLE_LH
-        cv.save()
-        cv.clipRect(skia.Rect.MakeLTRB(0, y - 74, W, y + 22))
-        draw_text(cv, ln, L, y + (1 - p) * 80, F_T, INK, 1.0, TR_T)
-        cv.restore()
+    # on screen from frame 0; the new title is already in place when the brew drains off it
+    for i, ln in enumerate(title_lines(TITLE_2 if t >= T_CUT else TITLE)):
+        draw_text(cv, ln, L, 160 + i * TITLE_LH, F_T, INK, 1.0, TR_T)
 
 
 def draw(cv, t):

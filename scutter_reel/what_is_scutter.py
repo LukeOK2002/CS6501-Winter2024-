@@ -480,25 +480,22 @@ def draw_title(cv, t):
     cv.save()
     cv.clipRect(skia.Rect.MakeLTRB(0, base - 96, W, base + 26))
     pos = []
-    for i, w in enumerate(words):
-        p = eout(prog(t, 0.15 + i * 0.09, 0.75 + i * 0.09), 4)
+    for i, w in enumerate(words):                            # on screen from frame 0
         ww = measure(w, F_TITLE, TRACK_T)
-        draw_text(cv, w, x, base + (1 - p) * 100, F_TITLE, INK, 1.0, TRACK_T)
+        draw_text(cv, w, x, base, F_TITLE, INK, 1.0, TRACK_T)
         pos.append((x, ww))
         x += ww + sp
     cv.restore()
     # underline "scutter" (as in the reference slide)
     xs = pos[2][0]
     xe = xs + measure('scutter', F_TITLE, TRACK_T)
-    p = eio(prog(t, 0.85, 1.35))
-    if p > 0:
-        line(cv, xs, base + 15, lerp(xs, xe, p), base + 15, 4.5, INK, cap='butt')
+    line(cv, xs, base + 15, xe, base + 15, 4.5, INK, cap='butt')
 
 
 def caption_anim(t, k):
     a = T_CAP[k]
     b = T_CAP[k + 1] if k + 1 < len(T_CAP) else 1e9
-    pin = prog(t, a, a + 0.55)
+    pin = 1.0 if k == 0 else prog(t, a, a + 0.55)           # the first caption is there from frame 0
     pout = prog(t, b - 0.34, b)
     return pin, pout
 
@@ -508,7 +505,7 @@ def draw_caption_lines(cv, t, k, lines, a0):
     if pin <= 0 or pout >= 1:
         return
     for i, ln in enumerate(lines):
-        p = eout(prog(t, a0 + i * 0.08, a0 + i * 0.08 + 0.5), 3)
+        p = 1.0 if k == 0 else eout(prog(t, a0 + i * 0.08, a0 + i * 0.08 + 0.5), 3)
         y = CAP_Y0 + i * CAP_LH + (1 - p) * 30 - eio(pout) * 18
         draw_text(cv, ln, L, y, F_CAP, INK, p * (1 - pout), TRACK_C)
 
@@ -519,8 +516,7 @@ def draw_captions(cv, t):
     if pin > 0 and pout < 1:
         draw_caption_lines(cv, t, 0, ["Derived from the Irish word"], T_CAP[0])
         y = CAP_Y0 + CAP_LH + 8 - eio(pout) * 18
-        rv = prog(t, 1.95, 2.35)
-        ta = prog(t, 2.2, 2.55)
+        rv = ta = 1.0
         if rv > 0:
             cv.save()
             if pout > 0:
