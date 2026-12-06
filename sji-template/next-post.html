@@ -267,15 +267,15 @@ window.DURATION = window.DURATION || {};
 </script>
 
 <!-- Divided column (the 2008 / Today row turned upright): segment heights are
-     proportional to novel designs, stacked top to bottom. Trinity's sliver sits at
-     the bottom with a leader line out to a tag. -->
+     proportional to novel designs, stacked smallest first. Trinity's sliver sits at
+     the top with a leader line out to a tag. -->
 <section class="slide" id="ideas">
   <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
     Trinity generated far fewer creative<br>
     ideas than the main design colleges<br>
     in Ireland last year.
   </div>
-  <div class="abs t-legend" style="left:80px; top:350px; font-size:25px; letter-spacing:-0.02em;">Novel designs produced last year</div>
+  <div class="abs t-legend" style="left:80px; top:362px; font-size:25px; letter-spacing:-0.02em;">Novel designs produced last year</div>
   <div class="abs" id="split" style="left:80px; top:0; width:920px; height:1440px;"></div>
 
   <div class="abs t-head" style="left:80px; top:1206px; font-size:52px; white-space:nowrap;">
@@ -287,13 +287,13 @@ window.DURATION = window.DURATION || {};
 <script>
 (function () {
   const ROWS = [
-    { name: "IADT",             v: 326, fill: "var(--pink)" },
-    { name: "NCAD",             v: 296, fill: "var(--salmon)" },
-    { name: "TUS",              v: 257, fill: "var(--mint)" },
-    { name: "Cork FET",         v: 100, fill: "var(--yellow)", inline: true },
     { name: "Trinity",          v: 6,   fill: "var(--blue)",   callout: true },
+    { name: "Cork FET",         v: 100, fill: "var(--yellow)", inline: true },
+    { name: "TUS",              v: 257, fill: "var(--mint)" },
+    { name: "NCAD",             v: 296, fill: "var(--salmon)" },
+    { name: "IADT",             v: 326, fill: "var(--pink)" },
   ];
-  const COL_W = 520, TOP = 396, H = 710, GAP = 14, MIN_H = 10;
+  const COL_W = 520, TOP = 432, H = 710, GAP = 14, MIN_H = 10;
   const usable = H - GAP * (ROWS.length - 1);
   const total = ROWS.reduce((a, r) => a + r.v, 0);
   const isSmall = r => r.v / total * usable < MIN_H;
