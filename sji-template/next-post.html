@@ -7,6 +7,30 @@
 </head>
 <body>
 
+<!-- Opening slide: the show itself. Title, photo filling the space between
+     title and punchline (bleeds off the right edge), bold-italic punchline. -->
+<section class="slide" id="dior">
+  <div class="abs t-head measure" id="diorTitle" style="left:60px; top:118px; font-size:52px;">
+    Dior’s pre-fall 2027 fashion show, which was held in Trinity College last Friday, represents the pinnacle of LARPing in Ireland.
+  </div>
+
+  <div class="photo" id="diorPhoto" style="left:60px; width:1020px; background-image:url(assets/dior-trinity.jpg); background-position:50% 45%;"></div>
+
+  <div class="abs t-body t-strong measure" id="diorSub" style="left:60px; font-size:50px;">
+    The show, which has received widespread popular acclaim, cemented Dublin’s status as one of the centres of LARPing in Western Europe.
+  </div>
+</section>
+<script>
+(window.RELAYOUT = window.RELAYOUT || []).push(function () {
+  const t = document.getElementById('diorTitle'), ph = document.getElementById('diorPhoto'), sub = document.getElementById('diorSub');
+  const GAP = 52, BOTTOM = 1330;
+  const top = t.offsetTop + t.offsetHeight + GAP;
+  sub.style.top = (BOTTOM - sub.offsetHeight) + 'px';
+  ph.style.top = top + 'px';
+  ph.style.height = (BOTTOM - sub.offsetHeight - GAP - top) + 'px';
+});
+</script>
+
 <!-- Title on top, photo bleeding off the right edge, bold-italic punchline
      underneath: same structure as the "worst in Western Europe" slide. -->
 <section class="slide" id="jw-anderson">
