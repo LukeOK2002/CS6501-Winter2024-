@@ -148,3 +148,6 @@ u {
 
 /* ---------- full-measure text: 60px margins, natural wrapping, no orphans ---------- */
 .measure { width: 960px; white-space: normal !important; text-wrap: pretty; }
+
+/* ---------- overlapping prints: white edge separates layers, invisible on the page ---------- */
+.photo.layered { outline: 10px solid var(--paper); }

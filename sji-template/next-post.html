@@ -301,17 +301,18 @@ window.DURATION = window.DURATION || {};
 })();
 </script>
 
-<!-- Exam-season lineup: three tall street-style crops in a row on the 60px margin,
+<!-- Exam-season pile: three prints cascading diagonally, each laid over the last,
      title above, bold-italic punchline below (as on the JW Anderson slide). -->
 <section class="slide" id="exams">
   <div class="abs t-head measure" id="examTitle" style="left:60px; top:118px; font-size:52px;">
     Even during the height of exam season, Trinity students, with their futures on the line, decided it was more important to dress up and LARP around campus than study for winter exams.
   </div>
 
-  <div class="abs row" id="examPhotos" style="left:60px; width:960px; gap:16px;">
-    <div class="photo" style="position:relative; flex:1; height:100%; background-image:url(assets/exam-1.jpg); background-position:52% 50%;"></div>
-    <div class="photo" style="position:relative; flex:1; height:100%; background-image:url(assets/exam-2.jpg); background-position:50% 50%;"></div>
-    <div class="photo" style="position:relative; flex:1; height:100%; background-image:url(assets/exam-3.jpg); background-size:auto 104%; background-position:52% 50%;"></div>
+  <div class="abs" id="examPhotos" style="left:60px; width:960px;">
+    <!-- bottom → top of the pile -->
+    <div class="photo layered" style="background-image:url(assets/exam-3.jpg); background-size:auto 104%; background-position:50% 50%;"></div>
+    <div class="photo layered" style="background-image:url(assets/exam-2.jpg); background-position:50% 50%;"></div>
+    <div class="photo layered" style="background-image:url(assets/exam-1.jpg); background-position:52% 50%;"></div>
   </div>
 
   <div class="abs t-body t-strong measure" id="examSub" style="left:60px; font-size:50px;">
@@ -328,8 +329,15 @@ window.DURATION = window.DURATION || {};
   const titleBottom = 118 + title.getBoundingClientRect().height;
   const subH = sub.getBoundingClientRect().height;
   sub.style.top = (BOTTOM - subH) + "px";
+  const H = BOTTOM - subH - GAP - titleBottom - GAP;
   photos.style.top = (titleBottom + GAP) + "px";
-  photos.style.height = (BOTTOM - subH - GAP - titleBottom - GAP) + "px";
+  photos.style.height = H + "px";
+  // diagonal cascade: each print overlaps the lower-right of the one beneath it
+  const ph = H * 0.70, pw = ph * 0.79, items = [...photos.children];
+  const dx = (960 - pw) / (items.length - 1), dy = (H - ph) / (items.length - 1);
+  items.forEach((el, i) => Object.assign(el.style, {
+    left: i * dx + "px", top: i * dy + "px", width: pw + "px", height: ph + "px", zIndex: i + 1,
+  }));
 })();
 </script>
 
