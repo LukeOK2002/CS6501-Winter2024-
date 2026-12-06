@@ -12,7 +12,7 @@ The visual identity of the LARPing carousel, rebuilt as HTML/CSS for 3:4 (1080 �
 | Emphasis | *italic* for a single word, **bold italic** for the punchline, underline (2px) for the key clause |
 | Bars | 4.5px black outline, white fill; black fill + white text for the highlighted series |
 | Accent fills | pink `#FEA9FB` · blue `#ABE7FF` · salmon `#FFA9AC` · mint `#AAFFBC` |
-| Margins | 80px left, text set ragged right, photos bleed off the right edge or sit inside the margin |
+| Margins | 60px left and right (960px text measure); photos and charts share the 60px left edge and may bleed off the right |
 
 The colours and letter-spacing were measured from the published slides.
 
@@ -38,8 +38,9 @@ Needs Playwright with Chromium and the **Times New Roman** and **Arial** fonts i
 SourceForge extracted with `cabextract`). The fonts are not bundled here because of their licence.
 Without them the CSS falls back to Liberation Serif/Sans, which keep the same metrics but look slightly different.
 
-To make a new slide, copy a `<section class="slide">` block, change the text, and set the line
-breaks with `<br>` so no word sits on a line by itself.
+To make a new slide, copy a `<section class="slide">` block and change the text. Give text blocks the
+`measure` class: lines run the full 960px and wrap naturally (`text-wrap: pretty` keeps a single word
+from sitting on the last line by itself), so no manual `<br>` is needed.
 The diverging chart is drawn from the `RENT` object at the bottom of `slides.html`.
 
 The photos in `assets/photo-*.jpg` are low-resolution crops from screenshots, used only as layout

@@ -145,3 +145,6 @@ u {
 .seg .n  { font-size: 34px; line-height: 1; }
 .lbl  { position: absolute; font-family: var(--sans); font-size: 34px; letter-spacing: -0.03em; white-space: nowrap; }
 .lead { position: absolute; background: var(--ink); }
+
+/* ---------- full-measure text: 60px margins, natural wrapping, no orphans ---------- */
+.measure { width: 960px; white-space: normal !important; text-wrap: pretty; }

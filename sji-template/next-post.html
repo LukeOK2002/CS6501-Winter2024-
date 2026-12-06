@@ -10,38 +10,32 @@
 <!-- Title on top, photo bleeding off the right edge, bold-italic punchline
      underneath: same structure as the "worst in Western Europe" slide. -->
 <section class="slide" id="jw-anderson">
-  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
-    The LARPing even extended to the<br>
-    show’s curator, JW Anderson, who<br>
-    didn’t even go to Trinity.
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    The LARPing even extended to the show’s curator, JW Anderson, who didn’t even go to Trinity.
   </div>
 
-  <div class="photo" style="left:80px; top:376px; width:1000px; height:737px; background-image:url(assets/jw-anderson-trinity.webp);"></div>
+  <div class="photo" style="left:60px; top:376px; width:1020px; height:737px; background-image:url(assets/jw-anderson-trinity.webp);"></div>
 
-  <div class="abs t-body t-strong" style="left:80px; top:1188px; font-size:50px; white-space:nowrap;">
-    That didn’t stop him from wearing<br>
-    a Trinity jumper, however.
+  <div class="abs t-body t-strong measure" style="left:60px; top:1188px; font-size:50px;">
+    That didn’t stop him from wearing a Trinity jumper, however.
   </div>
 </section>
 
 <!-- Venue slide: same 52px title, then a photo grid that starts on the
-     80px margin and bleeds off the right edge, like the slide before it.
+     60px margin and bleeds off the right edge, like the slide before it.
      Photos follow the order named in the title: TUS, IADT, NCAD. -->
 <section class="slide" id="venues">
-  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
-    The choice of venue was also revealing,<br>
-    with design powerhouses such as<br>
-    TUS, IADT and NCAD being sidelined<br>
-    in favour of Trinity.
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    The choice of venue was also revealing, with design powerhouses such as TUS, IADT and NCAD being sidelined in favour of Trinity.
   </div>
 
-  <div class="photo" style="left:80px; top:424px; width:1000px; height:480px; background-image:url(assets/venue-tus.jpg); background-position:50% 38%;">
+  <div class="photo" style="left:60px; top:376px; width:1020px; height:512px; background-image:url(assets/venue-tus.jpg); background-position:50% 38%;">
     <div class="tag" style="left:0; bottom:0;">TUS</div>
   </div>
-  <div class="photo" style="left:80px; top:920px; width:492px; height:414px; background-image:url(assets/venue-iadt.jpg); background-position:45% 50%;">
+  <div class="photo" style="left:60px; top:904px; width:502px; height:430px; background-image:url(assets/venue-iadt.jpg); background-position:45% 50%;">
     <div class="tag" style="left:0; bottom:0;">IADT</div>
   </div>
-  <div class="photo" style="left:588px; top:920px; width:492px; height:414px; background-image:url(assets/venue-ncad.jpg); background-position:50% 40%;">
+  <div class="photo" style="left:578px; top:904px; width:502px; height:430px; background-image:url(assets/venue-ncad.jpg); background-position:50% 40%;">
     <div class="tag" style="left:0; bottom:0;">NCAD</div>
   </div>
 </section>
@@ -49,22 +43,20 @@
 <!-- University ranking: Trinity in the identity's pale blue, everyone else grey.
      Scores below UL step down by Gaussian-sized gaps (mean 2.3, sd 0.9). -->
 <section class="slide" id="index">
-  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
-    Trinity’s LARPing index was the<br>
-    highest out of all universities<br>
-    surveyed in Ireland.
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    Trinity’s LARPing index was the highest out of all universities surveyed in Ireland.
   </div>
 
-  <div class="hbars" id="uni" style="top:392px;">
-    <div class="t-legend abs" style="left:80px; top:0; font-size:21px;">LARPing index</div>
+  <div class="hbars" id="uni" style="top:330px;">
+    <div class="t-legend abs" style="left:60px; top:0; font-size:21px;">LARPing index</div>
   </div>
 </section>
 
 <script>
 const UNI = {
-  axisX: 292,        // where bars start
-  maxW: 616,         // width of the top bar
-  rowTop: 52, pitch: 74, barH: 56,
+  axisX: 272,        // where bars start
+  maxW: 640,         // width of the top bar
+  rowTop: 52, pitch: 79, barH: 58,
   rows: [
     { name: "Trinity",   v: 86.4, hi: true },
     { name: "UCD",       v: 52.7 },
@@ -86,7 +78,7 @@ const UNI = {
     const y = c.rowTop + i * c.pitch, w = r.v / top * c.maxW;
     el.insertAdjacentHTML("beforeend", `
       <div class="hrow" style="top:${y}px; height:${c.barH}px">
-        <div class="name" style="left:80px">${r.name}</div>
+        <div class="name" style="left:60px">${r.name}</div>
         <div class="bar ${r.hi ? "hi" : ""}" style="left:${c.axisX}px; width:${w}px; height:${c.barH}px"></div>
         <div class="num" style="left:${c.axisX + w + 18}px">${r.v.toFixed(1)}</div>
       </div>`);
@@ -100,10 +92,10 @@ const UNI = {
      under the key phrase as it is typed (mint = the GAA / Irish-culture colour from the 2008/Today slide).
      Text lives in the JS below so every character can be revealed on its own. -->
 <section class="slide" id="carpenter">
-  <div class="abs t-head" id="cTitleA" style="left:80px; top:118px; font-size:52px; white-space:nowrap;"></div>
-  <div class="abs t-head" id="cTitleB" style="left:80px; top:118px; font-size:52px; white-space:nowrap;"></div>
+  <div class="abs t-head measure" id="cTitleA" style="left:60px; top:118px; font-size:52px;"></div>
+  <div class="abs t-head measure" id="cTitleB" style="left:60px; top:118px; font-size:52px;"></div>
   <div class="photo" id="cPhoto" style="background-image:url(assets/carpenter.jpg);"></div>
-  <div class="abs t-body" id="cLyric" style="left:80px; top:700px; font-size:64px; line-height:1.2; white-space:nowrap;"></div>
+  <div class="abs t-body" id="cLyric" style="left:60px; top:700px; font-size:64px; line-height:1.2; white-space:nowrap;"></div>
   <div class="abs" id="cCaret" style="width:3px; background:var(--ink);"></div>
 </section>
 
@@ -113,14 +105,10 @@ window.DURATION = window.DURATION || {};
 (function () {
   // ---- copy (one array per line; [text, class] marks a styled run) ----
   const TITLE_A = [
-    ["Trinity students were sidelined in favour of"],
-    ["noted LARPer Sabrina Carpenter, who has"],
-    ["spoken out against Irish people in the past."],
+    ["Trinity students were sidelined in favour of noted LARPer Sabrina Carpenter, who has spoken out against Irish people in the past."],
   ];
   const TITLE_B = [
-    ["In “Please Please Please” Carpenter"],
-    ["lambasted her ex, Barry Keoghan, dragging"],
-    ["Irish culture in the process."],
+    ["In “Please Please Please” Carpenter lambasted her ex, Barry Keoghan, dragging Irish culture in the process."],
   ];
   const LYRIC = [
     ["“I tell them"],
@@ -237,24 +225,22 @@ window.DURATION = window.DURATION || {};
      colour), not enrolled = white outlined (how LARPers were drawn in the 2008/Today rows).
      Enrolled seats are scattered by a seeded shuffle so the plan looks like a real room. -->
 <section class="slide" id="enrolled">
-  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
-    Researchers polled 100 Trinity lecture<br>
-    attendees and found that <i>only</i> 23 were<br>
-    enrolled in the college.
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:50px;">
+    Researchers polled 100 Trinity lecture attendees and found that <i>only</i> 23 were enrolled in the college.
   </div>
 
-  <div class="abs" style="left:80px; top:352px; display:flex; gap:40px; font-family:var(--sans); font-size:25px; letter-spacing:-0.02em;">
+  <div class="abs" style="left:60px; top:292px; display:flex; gap:40px; font-family:var(--sans); font-size:25px; letter-spacing:-0.02em;">
     <span style="display:inline-flex; align-items:center; gap:12px;"><i class="dotkey" style="background:var(--mint)"></i>Enrolled (23)</span>
     <span style="display:inline-flex; align-items:center; gap:12px;"><i class="dotkey"></i>Not enrolled (77)</span>
   </div>
 
-  <div class="abs" id="dots" style="left:80px; top:420px; width:920px; height:920px;"></div>
+  <div class="abs" id="dots" style="left:60px; top:352px; width:960px; height:960px;"></div>
 </section>
 
 <script>
 (function () {
   const N = 100, ENROLLED = 23, COLS = 10, D = 66;
-  const pitch = (920 - D) / (COLS - 1);
+  const pitch = (960 - D) / (COLS - 1);
   let seed = 2026;
   const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const idx = [...Array(N).keys()];
@@ -270,17 +256,14 @@ window.DURATION = window.DURATION || {};
      proportional to novel designs, stacked smallest first. Trinity's sliver sits at
      the top with a leader line out to a tag. -->
 <section class="slide" id="ideas">
-  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
-    Trinity generated far fewer creative<br>
-    ideas than the main design colleges<br>
-    in Ireland last year.
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    Trinity generated far fewer creative ideas than the main design colleges in Ireland last year.
   </div>
-  <div class="abs t-legend" style="left:80px; top:362px; font-size:25px; letter-spacing:-0.02em;">Novel designs produced last year</div>
-  <div class="abs" id="split" style="left:80px; top:0; width:920px; height:1440px;"></div>
+  <div class="abs t-legend" style="left:60px; top:300px; font-size:25px; letter-spacing:-0.02em;">Novel designs produced last year</div>
+  <div class="abs" id="split" style="left:60px; top:0; width:960px; height:1440px;"></div>
 
-  <div class="abs t-head" style="left:80px; top:1206px; font-size:52px; white-space:nowrap;">
-    While Trinity leads in LARPing,<br>
-    <u>it’s behind in creative output.</u>
+  <div class="abs t-head measure" style="left:60px; top:1206px; font-size:52px;">
+    While Trinity leads in LARPing, <u>it’s behind in creative output.</u>
   </div>
 </section>
 
@@ -293,7 +276,7 @@ window.DURATION = window.DURATION || {};
     { name: "NCAD",             v: 296, fill: "var(--salmon)" },
     { name: "IADT",             v: 326, fill: "var(--pink)" },
   ];
-  const COL_W = 520, TOP = 432, H = 710, GAP = 14, MIN_H = 10;
+  const COL_W = 560, TOP = 368, H = 772, GAP = 14, MIN_H = 10;
   const usable = H - GAP * (ROWS.length - 1);
   const total = ROWS.reduce((a, r) => a + r.v, 0);
   const isSmall = r => r.v / total * usable < MIN_H;
