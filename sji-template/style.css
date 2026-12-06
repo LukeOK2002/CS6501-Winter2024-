@@ -151,3 +151,6 @@ u {
 
 /* ---------- overlapping prints: white edge separates layers, invisible on the page ---------- */
 .photo.layered { outline: 10px solid var(--paper); }
+
+/* ---------- white card behind text laid over photos ---------- */
+.backed { background: var(--paper); padding: 16px 24px 20px; }

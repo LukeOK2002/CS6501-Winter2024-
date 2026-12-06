@@ -311,25 +311,25 @@ window.DURATION = window.DURATION || {};
   <div class="abs" id="examPhotos" style="left:60px; width:960px;">
     <!-- A: seated (top centre) · B: walking (lower left, laid over A's corner) · C: scarf (lower right, edges touching A and B) -->
     <div class="photo" data-box="204,0,430,483"   style="background-image:url(assets/exam-2.jpg); background-position:50% 55%;"></div>
-    <div class="photo" data-box="0,381,445,479"   style="background-image:url(assets/exam-1.jpg); background-position:52% 50%;"></div>
+    <div class="photo" data-box="0,381,445,440"   style="background-image:url(assets/exam-1.jpg); background-position:52% 100%;"></div>
     <div class="photo" data-box="445,485,427,493" style="background-image:url(assets/exam-3.jpg); background-size:105% auto; background-position:50% 35%;"></div>
   </div>
 
-  <div class="abs t-body t-strong measure" id="examSub" style="left:60px; font-size:50px;">
-    This highlights the detrimental impact of LARPing on colleges.
+  <!-- punchline on a white card anchored to the bottom-left corner, laid over the collage;
+       the text itself stays on the 60px margin -->
+  <div class="abs t-body t-strong backed" id="examSub" style="left:0; bottom:0; padding:20px 30px 34px 60px; font-size:50px; white-space:nowrap; z-index:10;">
+    This highlights the detrimental impact of<br>LARPing on colleges.
   </div>
 </section>
 
 <script>
 (function () {
-  // stack: title → photos → subtitle, with the photos taking whatever height is left
+  // title on top; collage fills everything below it; punchline card sits over the collage
   const title = document.getElementById("examTitle"), photos = document.getElementById("examPhotos"),
         sub = document.getElementById("examSub");
-  const GAP = 52, BOTTOM = 1322;
+  const GAP = 52;
   const titleBottom = 118 + title.getBoundingClientRect().height;
-  const subH = sub.getBoundingClientRect().height;
-  sub.style.top = (BOTTOM - subH) + "px";
-  const H = BOTTOM - subH - GAP - titleBottom - GAP;
+  const H = 1440 - (titleBottom + GAP);              // collage runs to the bottom edge
   photos.style.top = (titleBottom + GAP) + "px";
   photos.style.height = H + "px";
   // interlocking arrangement measured from the reference mock-up (872 × 978 units),
