@@ -233,5 +233,38 @@ window.DURATION = window.DURATION || {};
 })();
 </script>
 
+<!-- Unit chart: 100 dots = 100 lecture attendees. Enrolled = mint (the "authentic"
+     colour), not enrolled = white outlined (how LARPers were drawn in the 2008/Today rows).
+     Enrolled seats are scattered by a seeded shuffle so the plan looks like a real room. -->
+<section class="slide" id="enrolled">
+  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
+    Researchers polled 100 Trinity lecture<br>
+    attendees and found that <i>only</i> 23 were<br>
+    enrolled in the college.
+  </div>
+
+  <div class="abs" style="left:80px; top:352px; display:flex; gap:40px; font-family:var(--sans); font-size:25px; letter-spacing:-0.02em;">
+    <span style="display:inline-flex; align-items:center; gap:12px;"><i class="dotkey" style="background:var(--mint)"></i>Enrolled (23)</span>
+    <span style="display:inline-flex; align-items:center; gap:12px;"><i class="dotkey"></i>Not enrolled (77)</span>
+  </div>
+
+  <div class="abs" id="dots" style="left:80px; top:420px; width:920px; height:920px;"></div>
+</section>
+
+<script>
+(function () {
+  const N = 100, ENROLLED = 23, COLS = 10, D = 66;
+  const pitch = (920 - D) / (COLS - 1);
+  let seed = 2026;
+  const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const idx = [...Array(N).keys()];
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const real = new Set(idx.slice(0, ENROLLED));
+  document.getElementById("dots").innerHTML = [...Array(N).keys()].map(i =>
+    `<div class="dot${real.has(i) ? " real" : ""}" style="left:${(i % COLS) * pitch}px; top:${Math.floor(i / COLS) * pitch}px; width:${D}px; height:${D}px"></div>`
+  ).join("");
+})();
+</script>
+
 </body>
 </html>
