@@ -22,6 +22,8 @@ const fs = require('fs');
     const n = await slides.count();
     for (let i = 0; i < n; i++) {
       const id = await slides.nth(i).getAttribute('id');
+      // animated slides: capture their final state
+      await page.evaluate(i => window.SEEK && window.SEEK[i] && window.SEEK[i](window.DURATION[i]), id);
       const name = `${base}-${String(i + 1).padStart(2, '0')}${id ? '-' + id : ''}.png`;
       await slides.nth(i).screenshot({ path: path.join(outDir, name) });
       console.log('wrote out/' + name);
