@@ -305,7 +305,7 @@ window.DURATION = window.DURATION || {};
      title above, bold-italic punchline below (as on the JW Anderson slide). -->
 <section class="slide" id="exams">
   <div class="abs t-head measure" id="examTitle" style="left:60px; top:118px; font-size:52px;">
-    Even during the height of exam season, Trinity students, with their futures on the line, decided it was more important to dress up and LARP around campus than study for winter exams.
+    Even during the height of exam season, Trinity students, with their futures on the line, decided it was more important to dress up and <u>LARP</u> around campus than study for winter exams.
   </div>
 
   <div class="abs" id="examPhotos" style="left:60px; width:960px;">
@@ -316,7 +316,7 @@ window.DURATION = window.DURATION || {};
   </div>
 
   <!-- punchline on white cards laid over the collage, one per line, each sized from that line's
-       ink: zero gap at the left and right, PAD_V above the cap tops and below the descenders;
+       ink: PAD_H (2px) at the left and right, PAD_V above the cap tops and below the descenders;
        it sits on the bottom edge of the slide. Text stays on the 60px margin. -->
   <div class="abs examCard" style="background:var(--paper); z-index:9;"></div>
   <div class="abs examCard" style="background:var(--paper); z-index:9;"></div>
@@ -329,7 +329,7 @@ window.RELAYOUT.push(function examsLayout() {
   // title on top; collage fills everything below it; punchline card sits over the collage
   const title = document.getElementById("examTitle"), photos = document.getElementById("examPhotos"),
         sub = document.getElementById("examSub"), cards = [...document.querySelectorAll("#exams .examCard")];
-  const GAP = 52, PAD_V = 24;
+  const GAP = 52, PAD_V = 24, PAD_H = 2;
   const titleBottom = 118 + title.getBoundingClientRect().height;
   const H = 1440 - (titleBottom + GAP);              // collage runs to the bottom edge
   photos.style.top = (titleBottom + GAP) + "px";
@@ -363,7 +363,7 @@ window.RELAYOUT.push(function examsLayout() {
   const mid = base[0] + ms[0].actualBoundingBoxDescent + ((base[1] - ms[1].actualBoundingBoxAscent) - (base[0] + ms[0].actualBoundingBoxDescent)) / 2;
   const spans = [[inkT - PAD_V, mid], [mid, inkB + PAD_V]];
   ms.forEach((m, i) => {
-    const l = subLeft - m.actualBoundingBoxLeft, r = subLeft + m.actualBoundingBoxRight;
+    const l = subLeft - m.actualBoundingBoxLeft - PAD_H, r = subLeft + m.actualBoundingBoxRight + PAD_H;
     Object.assign(cards[i].style, { left: l + "px", width: (r - l) + "px", top: spans[i][0] + shift + "px", height: (spans[i][1] - spans[i][0]) + "px" });
   });
 });
