@@ -96,8 +96,8 @@ const UNI = {
 
 <!-- Animated slide (render with render-video.js).
      Photo fades in while title A types out → hold → photo glides to the right edge,
-     A fades, title B types out → the lyric types out → mint highlight sweeps across
-     the key phrase (mint = the GAA / Irish-culture colour from the 2008/Today slide).
+     A fades, title B types out → the lyric types out, with the mint highlight laid down
+     under the key phrase as it is typed (mint = the GAA / Irish-culture colour from the 2008/Today slide).
      Text lives in the JS below so every character can be revealed on its own. -->
 <section class="slide" id="carpenter">
   <div class="abs t-head" id="cTitleA" style="left:80px; top:118px; font-size:52px; white-space:nowrap;"></div>
@@ -172,9 +172,10 @@ window.DURATION = window.DURATION || {};
   const T2 = TA.end + HOLD_AFTER_A;                     // transition start
   const TB = typer(B, TITLE_B, T2 + 0.5, TITLE_CPS);
   const TL = typer(lyric, LYRIC, TB.end + 0.45, LYRIC_CPS);
-  const HL = [TL.end + 0.45, TL.end + 1.15];
-  const DURATION = HL[1] + TAIL;
+  const CARET_OFF = TL.end + 1.0;                      // cursor blinks briefly, then goes
+  const DURATION = TL.end + 1.15 + TAIL;
   const hl = lyric.querySelector(".hl");
+  const hlChars = [...hl.querySelectorAll(".ch")];
 
   const P1 = { left: 217, top: 372, w: 646, h: 968 };   // centred
   const P2 = { left: 610, top: 504, w: 470, h: 705 };   // flush to the right edge
@@ -210,12 +211,20 @@ window.DURATION = window.DURATION || {};
 
     const nA = reveal(TA, t), nB = reveal(TB, t), nL = reveal(TL, t);
     A.style.opacity = 1 - ease(seg(t, T2, T2 + 0.3));
-    hl.style.setProperty("--p", ease(seg(t, ...HL)));
+    // highlight grows with the typing: its edge follows the last typed character
+    const typedHl = hlChars.filter(c => c.style.visibility === "visible");
+    let p = 0;
+    if (typedHl.length === hlChars.length) p = 1;
+    else if (typedHl.length) {
+      const hr = hl.getBoundingClientRect();
+      p = (typedHl[typedHl.length - 1].getBoundingClientRect().right - hr.left) / hr.width;
+    }
+    hl.style.setProperty("--p", p);
 
     if (t < T2)               placeCaret(TA, nA, t, 0);
     else if (t < TB.start)    caret.style.opacity = 0;
     else if (t < TL.start)    placeCaret(TB, nB, t, TB.start);
-    else if (t < HL[0])       placeCaret(TL, nL, t, TL.start);
+    else if (t < CARET_OFF)   placeCaret(TL, nL, t, TL.start);
     else                      caret.style.opacity = 0;
   }
   window.SEEK.carpenter = seek;
