@@ -315,10 +315,11 @@ window.DURATION = window.DURATION || {};
     <div class="photo" data-box="445,485,427,493" style="background-image:url(assets/exam-3.jpg); background-size:105% auto; background-position:50% 35%;"></div>
   </div>
 
-  <!-- punchline on a white card laid over the collage. The card is sized from the ink of the
-       letters: zero gap at the left and right, PAD_V above the cap tops and below the descenders;
+  <!-- punchline on white cards laid over the collage, one per line, each sized from that line's
+       ink: zero gap at the left and right, PAD_V above the cap tops and below the descenders;
        it sits on the bottom edge of the slide. Text stays on the 60px margin. -->
-  <div class="abs" id="examCard" style="background:var(--paper); z-index:9;"></div>
+  <div class="abs examCard" style="background:var(--paper); z-index:9;"></div>
+  <div class="abs examCard" style="background:var(--paper); z-index:9;"></div>
   <div class="abs t-body t-strong" id="examSub" style="left:60px; font-size:50px; white-space:nowrap; z-index:10;"><span class="bl"></span>This highlights the detrimental impact of<br><span class="bl"></span>LARPing on colleges.</div>
 </section>
 
@@ -327,7 +328,7 @@ window.RELAYOUT = window.RELAYOUT || [];
 window.RELAYOUT.push(function examsLayout() {
   // title on top; collage fills everything below it; punchline card sits over the collage
   const title = document.getElementById("examTitle"), photos = document.getElementById("examPhotos"),
-        sub = document.getElementById("examSub"), card = document.getElementById("examCard");
+        sub = document.getElementById("examSub"), cards = [...document.querySelectorAll("#exams .examCard")];
   const GAP = 52, PAD_V = 24;
   const titleBottom = 118 + title.getBoundingClientRect().height;
   const H = 1440 - (titleBottom + GAP);              // collage runs to the bottom edge
@@ -353,14 +354,18 @@ window.RELAYOUT.push(function examsLayout() {
   const slideTop = document.getElementById("exams").getBoundingClientRect().top;
   const subLeft = sub.getBoundingClientRect().left - document.getElementById("exams").getBoundingClientRect().left;
   const base = [...sub.querySelectorAll(".bl")].map(b => b.getBoundingClientRect().bottom - slideTop);
-  const inkL = Math.min(...ms.map(m => subLeft - m.actualBoundingBoxLeft));
-  const inkR = Math.max(...ms.map(m => subLeft + m.actualBoundingBoxRight));
   const inkT = base[0] - ms[0].actualBoundingBoxAscent;
   const inkB = base[base.length - 1] + ms[ms.length - 1].actualBoundingBoxDescent;
-  // card bottom sits on the slide's bottom edge
-  const cardH = (inkB - inkT) + 2 * PAD_V, shift = 1440 - cardH - (inkT - PAD_V);
+  // whole block sits so the last card ends on the slide's bottom edge
+  const shift = 1440 - (inkB + PAD_V);
   sub.style.top = shift + "px";
-  Object.assign(card.style, { left: inkL + "px", width: (inkR - inkL) + "px", top: (1440 - cardH) + "px", height: cardH + "px" });
+  // one card per line, each hugging that line's ink at the sides; cards meet halfway between lines
+  const mid = base[0] + ms[0].actualBoundingBoxDescent + ((base[1] - ms[1].actualBoundingBoxAscent) - (base[0] + ms[0].actualBoundingBoxDescent)) / 2;
+  const spans = [[inkT - PAD_V, mid], [mid, inkB + PAD_V]];
+  ms.forEach((m, i) => {
+    const l = subLeft - m.actualBoundingBoxLeft, r = subLeft + m.actualBoundingBoxRight;
+    Object.assign(cards[i].style, { left: l + "px", width: (r - l) + "px", top: spans[i][0] + shift + "px", height: (spans[i][1] - spans[i][0]) + "px" });
+  });
 });
 window.RELAYOUT[window.RELAYOUT.length - 1]();
 </script>
