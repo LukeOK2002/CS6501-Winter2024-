@@ -18,7 +18,7 @@ The colours and letter-spacing were measured from the published slides.
 
 ## Files
 
-- `next-post.html`: the Dior at Trinity carousel (9 slides, slide 6 animated)
+- `next-post.html`: the Dior at Trinity carousel (10 slides, slide 6 animated)
 - `slides.html`: layout kit (definition cover, ranked bars + photo, before/after rows, diverging chart, split bars)
 - `style.css`: the identity (fonts, colours, boxes, chart pieces)
 - `render.js`: renders every `<section class="slide">` to `out/<file>-NN-<id>.png`
