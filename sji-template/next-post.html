@@ -301,7 +301,7 @@ window.DURATION = window.DURATION || {};
 })();
 </script>
 
-<!-- Exam-season pile: three prints cascading diagonally, each laid over the last,
+<!-- Exam-season collage: three interlocking photos (arrangement from the user's mock-up),
      title above, bold-italic punchline below (as on the JW Anderson slide). -->
 <section class="slide" id="exams">
   <div class="abs t-head measure" id="examTitle" style="left:60px; top:118px; font-size:52px;">
@@ -309,10 +309,10 @@ window.DURATION = window.DURATION || {};
   </div>
 
   <div class="abs" id="examPhotos" style="left:60px; width:960px;">
-    <!-- bottom → top of the pile -->
-    <div class="photo layered" style="background-image:url(assets/exam-3.jpg); background-size:auto 104%; background-position:50% 50%;"></div>
-    <div class="photo layered" style="background-image:url(assets/exam-2.jpg); background-position:50% 50%;"></div>
-    <div class="photo layered" style="background-image:url(assets/exam-1.jpg); background-position:52% 50%;"></div>
+    <!-- A: seated (top centre) · B: walking (lower left, laid over A's corner) · C: scarf (lower right, edges touching A and B) -->
+    <div class="photo" data-box="204,0,430,483"   style="background-image:url(assets/exam-2.jpg); background-position:50% 55%;"></div>
+    <div class="photo" data-box="0,381,445,479"   style="background-image:url(assets/exam-1.jpg); background-position:52% 50%;"></div>
+    <div class="photo" data-box="445,485,427,493" style="background-image:url(assets/exam-3.jpg); background-size:105% auto; background-position:50% 35%;"></div>
   </div>
 
   <div class="abs t-body t-strong measure" id="examSub" style="left:60px; font-size:50px;">
@@ -325,19 +325,20 @@ window.DURATION = window.DURATION || {};
   // stack: title → photos → subtitle, with the photos taking whatever height is left
   const title = document.getElementById("examTitle"), photos = document.getElementById("examPhotos"),
         sub = document.getElementById("examSub");
-  const GAP = 64, BOTTOM = 1322;
+  const GAP = 52, BOTTOM = 1322;
   const titleBottom = 118 + title.getBoundingClientRect().height;
   const subH = sub.getBoundingClientRect().height;
   sub.style.top = (BOTTOM - subH) + "px";
   const H = BOTTOM - subH - GAP - titleBottom - GAP;
   photos.style.top = (titleBottom + GAP) + "px";
   photos.style.height = H + "px";
-  // diagonal cascade: each print overlaps the lower-right of the one beneath it
-  const ph = H * 0.70, pw = ph * 0.79, items = [...photos.children];
-  const dx = (960 - pw) / (items.length - 1), dy = (H - ph) / (items.length - 1);
-  items.forEach((el, i) => Object.assign(el.style, {
-    left: i * dx + "px", top: i * dy + "px", width: pw + "px", height: ph + "px", zIndex: i + 1,
-  }));
+  // interlocking arrangement measured from the reference mock-up (872 × 978 units),
+  // scaled to the free height and centred on the slide
+  const UW = 872, UH = 978, k = H / UH, x0 = (1080 - UW * k) / 2 - 60;   // container starts at 60px
+  [...photos.children].forEach((el, i) => {
+    const [x, y, w, h] = el.dataset.box.split(",").map(Number);
+    Object.assign(el.style, { left: x0 + x * k + "px", top: y * k + "px", width: w * k + "px", height: h * k + "px", zIndex: i + 1 });
+  });
 })();
 </script>
 
