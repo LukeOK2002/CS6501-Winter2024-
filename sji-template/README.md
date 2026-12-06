@@ -1,0 +1,43 @@
+# SJI slide template (1080 × 1440)
+
+The visual identity of the LARPing carousel, rebuilt as HTML/CSS for 3:4 (1080 × 1440) posts.
+
+## Identity
+
+| Element | Spec |
+|---|---|
+| Background | `#FFFFFF`, no border |
+| Body and headline text | Times New Roman, letter-spacing `-0.035em`, line-height 1.12–1.17 |
+| Titles, bar and chart labels | Arial, letter-spacing `-0.03em` (display word `-0.065em`) |
+| Emphasis | *italic* for a single word, **bold italic** for the punchline, underline (2px) for the key clause |
+| Bars | 4.5px black outline, white fill; black fill + white text for the highlighted series |
+| Accent fills | pink `#FEA9FB` · blue `#ABE7FF` · salmon `#FFA9AC` · mint `#AAFFBC` |
+| Margins | 80px left, text set ragged right, photos bleed off the right edge or sit inside the margin |
+
+The colours and letter-spacing were measured from the published slides.
+
+## Files
+
+- `next-post.html`: the JW Anderson / Trinity jumper slide
+- `slides.html`: layout kit (definition cover, ranked bars + photo, before/after rows, diverging chart, split bars)
+- `style.css`: the identity (fonts, colours, boxes, chart pieces)
+- `render.js`: renders every `<section class="slide">` to `out/<file>-NN-<id>.png`
+- `out/`: rendered PNGs, exactly 1080 × 1440
+
+## Render
+
+```
+node render.js next-post.html slides.html
+```
+
+Needs Playwright with Chromium and the **Times New Roman** and **Arial** fonts installed
+(on Linux: the `ttf-mscorefonts-installer` package, or the core-fonts installers from
+SourceForge extracted with `cabextract`). The fonts are not bundled here because of their licence.
+Without them the CSS falls back to Liberation Serif/Sans, which keep the same metrics but look slightly different.
+
+To make a new slide, copy a `<section class="slide">` block, change the text, and set the line
+breaks with `<br>` so no word sits on a line by itself.
+The diverging chart is drawn from the `RENT` object at the bottom of `slides.html`.
+
+The photos in `assets/photo-*.jpg` are low-resolution crops from screenshots, used only as layout
+previews. Replace them with the originals before posting.

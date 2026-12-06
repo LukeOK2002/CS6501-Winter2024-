@@ -1,0 +1,105 @@
+/* ------------------------------------------------------------------
+   SJI visual identity: 1080 × 1440 (3:4) carousel slides
+   Fonts: Times New Roman (body), Arial (titles, chart labels).
+   Letter-spacing and colours are measured from the published posts.
+   ------------------------------------------------------------------ */
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --pink: #FEA9FB;    /* Emo */
+  --blue: #ABE7FF;    /* DnB, "named three songs" */
+  --salmon: #FFA9AC;  /* Skaters, "named three players" */
+  --mint: #AAFFBC;    /* GAA, controls */
+
+  --serif: "Times New Roman", "Liberation Serif", "TeX Gyre Termes", Times, serif;
+  --sans: Arial, "Liberation Sans", Helvetica, sans-serif;
+
+  --margin: 92px;
+  --stroke: 4.5px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { background: #d9d9d9; }
+body { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; }
+
+.slide {
+  position: relative;
+  width: 1080px;
+  height: 1440px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- type ---------- */
+.serif { font-family: var(--serif); letter-spacing: -0.035em; }
+.sans  { font-family: var(--sans);  letter-spacing: -0.03em; }
+
+.t-display { font-family: var(--sans); font-size: 96px; line-height: 1; letter-spacing: -0.065em; }
+.t-head    { font-family: var(--serif); font-size: 52px; line-height: 1.12; letter-spacing: -0.035em; }
+.t-body    { font-family: var(--serif); font-size: 46px; line-height: 1.17; letter-spacing: -0.035em; }
+.t-small   { font-family: var(--serif); font-size: 42px; line-height: 1.17; letter-spacing: -0.035em; }
+.t-label   { font-family: var(--sans);  font-size: 44px; line-height: 1;    letter-spacing: -0.03em; }
+.t-legend  { font-family: var(--sans);  font-size: 19px; line-height: 1;    letter-spacing: -0.01em; }
+.t-source  { font-family: var(--sans);  font-size: 17px; line-height: 1.3;  letter-spacing: -0.005em; }
+
+.t-strong  { font-weight: 700; font-style: italic; }
+i, em      { font-style: italic; }
+u {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.11em;
+  text-decoration-skip-ink: none;
+}
+
+.abs { position: absolute; }
+
+/* ---------- boxes / bars ---------- */
+.box {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 0 0 20px;
+  border: var(--stroke) solid var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 44px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.box.center { justify-content: center; padding: 0; }
+.box.black  { background: var(--ink); color: var(--paper); }
+.box.pink   { background: var(--pink); }
+.box.blue   { background: var(--blue); }
+.box.salmon { background: var(--salmon); }
+.box.mint   { background: var(--mint); }
+
+.row { display: flex; gap: 15px; }
+
+/* ---------- photo ---------- */
+.photo { position: absolute; background: #222 center / cover no-repeat; }
+.photo.placeholder {
+  background: #eee;
+  border: var(--stroke) dashed #999;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--sans); font-size: 28px; color: #888;
+}
+
+/* ---------- diverging chart ---------- */
+.dchart { position: absolute; left: 0; right: 0; }
+.dchart .legend { display: flex; align-items: center; gap: 30px; }
+.dchart .legend span { display: inline-flex; align-items: center; gap: 12px; }
+.dchart .key { width: 30px; height: 21px; border: 3.5px solid var(--ink); display: inline-block; }
+.dchart .crow { position: absolute; left: 0; right: 0; height: 60px; }
+.dchart .city { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--sans); font-size: 37px; letter-spacing: -0.03em; }
+.dchart .bar  { position: absolute; top: 0; height: 60px; border: 3.5px solid var(--ink); background: var(--paper); }
+.dchart .bar.black { background: var(--ink); }
+.dchart .bar.mint  { background: var(--mint); }
+.dchart .val  { position: absolute; top: 50%; transform: translateY(-54%); text-align: right; font-family: var(--sans); }
+.dchart .val b    { display: block; font-weight: 400; font-size: 30px; letter-spacing: -0.02em; line-height: 1; }
+.dchart .val small{ display: block; font-size: 14px; letter-spacing: -0.01em; margin-top: 4px; }
+.dchart .axis { position: absolute; width: 2.5px; background: var(--ink); }
