@@ -22,12 +22,15 @@ The colours and letter-spacing were measured from the published slides.
 - `slides.html`: layout kit (definition cover, ranked bars + photo, before/after rows, diverging chart, split bars)
 - `style.css`: the identity (fonts, colours, boxes, chart pieces)
 - `render.js`: renders every `<section class="slide">` to `out/<file>-NN-<id>.png`
+- `render-video.js`: renders an animated slide to MP4 (1080 × 1440, 30 fps, H.264 + silent audio track),
+  plus `-start.png` / `-end.png` stills. Animated slides register `window.SEEK[id](t)` and `window.DURATION[id]`.
 - `out/`: rendered PNGs, exactly 1080 × 1440
 
 ## Render
 
 ```
 node render.js next-post.html slides.html
+node render-video.js next-post.html carpenter
 ```
 
 Needs Playwright with Chromium and the **Times New Roman** and **Arial** fonts installed

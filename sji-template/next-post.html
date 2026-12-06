@@ -94,5 +94,62 @@ const UNI = {
 })(document.getElementById("uni"), UNI);
 </script>
 
+<!-- Animated slide (render with render-video.js).
+     0–3 s: title A, photo centred.  3–4 s: Keynote-style "magic move": photo glides
+     to the right edge, title cross-fades to B, lyric fades in.  4.6–5.3 s: mint
+     highlight sweeps across the key phrase (mint = the GAA / Irish-culture colour). -->
+<section class="slide" id="carpenter">
+  <div class="abs t-head" id="cTitleA" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
+    Trinity students were sidelined in favour of<br>
+    noted LARPer Sabrina Carpenter, who has<br>
+    spoken out against Irish people in the past.
+  </div>
+  <div class="abs t-head" id="cTitleB" style="left:80px; top:118px; font-size:52px; white-space:nowrap; opacity:0;">
+    In “Please Please Please” Carpenter<br>
+    lambasted her ex, Barry Keoghan, dragging<br>
+    Irish culture in the process.
+  </div>
+
+  <div class="photo" id="cPhoto" style="background-image:url(assets/carpenter.jpg);"></div>
+
+  <div class="abs t-body" id="cLyric" style="left:80px; top:700px; font-size:64px; line-height:1.2; white-space:nowrap; opacity:0;">
+    “I tell them<br>
+    <span class="hl" id="cHl">it’s just your culture</span><br>
+    and everyone rolls<br>
+    their eyes”
+  </div>
+</section>
+
+<script>
+window.SEEK = window.SEEK || {};
+window.DURATION = window.DURATION || {};
+(function () {
+  const $ = id => document.getElementById(id);
+  const photo = $("cPhoto"), A = $("cTitleA"), B = $("cTitleB"), lyric = $("cLyric"), hl = $("cHl");
+  const P1 = { left: 217, top: 372, w: 646, h: 968 };   // centred
+  const P2 = { left: 610, top: 504, w: 470, h: 705 };   // flush to the right edge
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const lerp = (a, b, m) => a + (b - a) * m;
+
+  function seek(t) {
+    const m = ease(seg(t, 3.0, 4.0));
+    photo.style.left = lerp(P1.left, P2.left, m) + "px";
+    photo.style.top = lerp(P1.top, P2.top, m) + "px";
+    photo.style.width = lerp(P1.w, P2.w, m) + "px";
+    photo.style.height = lerp(P1.h, P2.h, m) + "px";
+    A.style.opacity = 1 - ease(seg(t, 3.0, 3.35));
+    B.style.opacity = ease(seg(t, 3.45, 3.85));
+    const l = ease(seg(t, 3.75, 4.3));
+    lyric.style.opacity = l;
+    lyric.style.transform = `translateY(${(1 - l) * 14}px)`;
+    hl.style.setProperty("--p", ease(seg(t, 4.6, 5.3)));
+  }
+  window.SEEK.carpenter = seek;
+  window.DURATION.carpenter = 10;
+  seek(0);
+})();
+</script>
+
 </body>
 </html>

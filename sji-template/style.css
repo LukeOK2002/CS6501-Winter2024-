@@ -124,3 +124,10 @@ u {
 .hbars .bar.hi { background: var(--blue); }
 .hbars .num   { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--sans); font-size: 36px; letter-spacing: -0.03em; }
 .hbars .axis  { position: absolute; width: 2.5px; background: var(--ink); }
+
+/* ---------- marker highlight (animated via --p, 0 → 1) ---------- */
+.hl {
+  background: linear-gradient(var(--mint), var(--mint)) no-repeat 0 0 / calc(var(--p, 1) * 100%) 100%;
+  padding: 0 8px; margin: 0 -8px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
