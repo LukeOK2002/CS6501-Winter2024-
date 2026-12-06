@@ -103,3 +103,14 @@ u {
 .dchart .val b    { display: block; font-weight: 400; font-size: 30px; letter-spacing: -0.02em; line-height: 1; }
 .dchart .val small{ display: block; font-size: 14px; letter-spacing: -0.01em; margin-top: 4px; }
 .dchart .axis { position: absolute; width: 2.5px; background: var(--ink); }
+
+/* ---------- photo label (same box language as the bars) ---------- */
+.tag {
+  position: absolute;
+  display: flex; align-items: center;
+  height: 62px; padding: 0 18px;
+  border: var(--stroke) solid var(--ink);
+  background: var(--paper);
+  font-family: var(--sans); font-size: 38px; letter-spacing: -0.03em;
+  white-space: nowrap;
+}
