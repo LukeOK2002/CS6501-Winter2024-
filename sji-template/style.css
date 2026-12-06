@@ -114,3 +114,13 @@ u {
   font-family: var(--sans); font-size: 38px; letter-spacing: -0.03em;
   white-space: nowrap;
 }
+
+/* ---------- ranked horizontal bars (label | bar | value) ---------- */
+:root { --grey: #D9D9D9; }
+.hbars { position: absolute; left: 0; right: 0; }
+.hbars .hrow  { position: absolute; left: 0; right: 0; }
+.hbars .name  { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--sans); font-size: 38px; letter-spacing: -0.03em; white-space: nowrap; }
+.hbars .bar   { position: absolute; top: 0; border: var(--stroke) solid var(--ink); background: var(--grey); }
+.hbars .bar.hi { background: var(--blue); }
+.hbars .num   { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--sans); font-size: 36px; letter-spacing: -0.03em; }
+.hbars .axis  { position: absolute; width: 2.5px; background: var(--ink); }

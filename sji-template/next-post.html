@@ -46,5 +46,53 @@
   </div>
 </section>
 
+<!-- University ranking: Trinity in the identity's pale blue, everyone else grey.
+     Scores below UL step down by Gaussian-sized gaps (mean 2.3, sd 0.9). -->
+<section class="slide" id="index">
+  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
+    Trinity’s LARPing index was the<br>
+    highest out of all universities<br>
+    surveyed in Ireland.
+  </div>
+
+  <div class="hbars" id="uni" style="top:392px;">
+    <div class="t-legend abs" style="left:80px; top:0; font-size:21px;">LARPing index</div>
+  </div>
+</section>
+
+<script>
+const UNI = {
+  axisX: 292,        // where bars start
+  maxW: 616,         // width of the top bar
+  rowTop: 52, pitch: 74, barH: 56,
+  rows: [
+    { name: "Trinity",   v: 86.4, hi: true },
+    { name: "UCD",       v: 36.4 },
+    { name: "UCC",       v: 32.2 },
+    { name: "UL",        v: 31.0 },
+    { name: "Galway",    v: 26.8 },
+    { name: "Maynooth",  v: 23.9 },
+    { name: "DCU",       v: 21.2 },
+    { name: "TU Dublin", v: 18.9 },
+    { name: "MTU",       v: 16.8 },
+    { name: "SETU",      v: 15.0 },
+    { name: "ATU",       v: 12.6 },
+    { name: "TUS",       v: 11.7 },
+  ],
+};
+(function drawBars(el, c) {
+  const top = Math.max(...c.rows.map(r => r.v));
+  c.rows.forEach((r, i) => {
+    const y = c.rowTop + i * c.pitch, w = r.v / top * c.maxW;
+    el.insertAdjacentHTML("beforeend", `
+      <div class="hrow" style="top:${y}px; height:${c.barH}px">
+        <div class="name" style="left:80px">${r.name}</div>
+        <div class="bar ${r.hi ? "hi" : ""}" style="left:${c.axisX}px; width:${w}px; height:${c.barH}px"></div>
+        <div class="num" style="left:${c.axisX + w + 18}px">${r.v.toFixed(1)}</div>
+      </div>`);
+  });
+})(document.getElementById("uni"), UNI);
+</script>
+
 </body>
 </html>
