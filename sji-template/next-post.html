@@ -266,5 +266,60 @@ window.DURATION = window.DURATION || {};
 })();
 </script>
 
+<!-- Divided bar (same language as the 2008 / Today rows): segment widths are
+     proportional to novel designs. Trinity's sliver gets a leader line + tag. -->
+<section class="slide" id="ideas">
+  <div class="abs t-head" style="left:80px; top:118px; font-size:52px; white-space:nowrap;">
+    Trinity generated far fewer creative<br>
+    ideas than the main design colleges<br>
+    in Ireland last year.
+  </div>
+  <div class="abs" id="split" style="left:80px; top:0; width:920px; height:1440px;"></div>
+
+  <div class="abs t-head" style="left:80px; top:1158px; font-size:52px; white-space:nowrap;">
+    While Trinity leads in LARPing,<br>
+    <u>it’s behind in creative output.</u>
+  </div>
+</section>
+
+<script>
+(function () {
+  const ROWS = [
+    { name: "IADT",      v: 326, fill: "var(--pink)" },
+    { name: "NCAD",      v: 296, fill: "var(--salmon)" },
+    { name: "TUS",       v: 257, fill: "var(--mint)" },
+    { name: "St John’s", v: 100, fill: "var(--yellow)", place: "above", full: "St John’s (Cork)" },
+    { name: "Trinity",   v: 6,   fill: "var(--blue)",   place: "callout" },
+  ];
+  const W = 920, GAP = 15, BAR_TOP = 590, BAR_H = 132, MIN_W = 10;
+  const total = ROWS.reduce((a, r) => a + r.v, 0);
+  const usable = W - GAP * (ROWS.length - 1);
+  const minNeeded = ROWS.filter(r => r.v / total * usable < MIN_W).length * MIN_W;
+  const bigTotal = ROWS.filter(r => r.v / total * usable >= MIN_W).reduce((a, r) => a + r.v, 0);
+  let x = 0, html = "";
+  ROWS.forEach(r => {
+    const small = r.v / total * usable < MIN_W;
+    const w = small ? MIN_W : r.v / bigTotal * (usable - minNeeded);
+    const inner = r.place === "callout" ? "" :
+      r.place === "above" ? `<span class="n">${r.v}</span>` :
+      `<span class="nm">${r.name}</span><span class="n">${r.v}</span>`;
+    html += `<div class="seg" style="left:${x}px; top:${BAR_TOP}px; width:${w}px; height:${BAR_H}px; background:${r.fill}; ${small ? "border-width:3px;" : ""}">${inner}</div>`;
+    const cx = x + w / 2;
+    if (r.place === "above") {
+      html += `<div class="lbl" style="right:${W - (x + w)}px; top:${BAR_TOP - 76}px;">${r.full}</div>`;
+      html += `<div class="lead" style="left:${cx - 1.5}px; top:${BAR_TOP - 26}px; width:3px; height:26px;"></div>`;
+    }
+    if (r.place === "callout") {
+      const LINE = 170;
+      html += `<div class="lead" style="left:${cx - 1.5}px; top:${BAR_TOP + BAR_H}px; width:3px; height:${LINE}px;"></div>`;
+      html += `<div class="box blue" style="position:absolute; right:${W - cx - 1.5}px; top:${BAR_TOP + BAR_H + LINE}px; height:74px; padding:0 22px; font-size:42px;">${r.name}: ${r.v}</div>`;
+    }
+    x += w + GAP;
+  });
+  html += `<div class="t-legend" style="position:absolute; left:0; top:${BAR_TOP + BAR_H + 26}px; font-size:25px; letter-spacing:-0.02em;">Novel designs produced last year</div>`;
+  document.getElementById("split").innerHTML = html;
+})();
+</script>
+
 </body>
 </html>

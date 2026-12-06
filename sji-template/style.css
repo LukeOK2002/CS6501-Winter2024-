@@ -136,3 +136,12 @@ u {
 .dot    { position: absolute; border-radius: 50%; border: 4px solid var(--ink); background: var(--paper); }
 .dot.real { background: var(--mint); }
 .dotkey { display: inline-block; width: 28px; height: 28px; border-radius: 50%; border: 3.5px solid var(--ink); background: var(--paper); }
+
+/* ---------- divided bar with in-segment labels ---------- */
+:root { --yellow: #FFF3A8; }  /* same lightness family as the other pastels */
+.seg  { position: absolute; border: var(--stroke) solid var(--ink); display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 6px; font-family: var(--sans); letter-spacing: -0.03em; }
+.seg .nm { font-size: 42px; line-height: 1; }
+.seg .n  { font-size: 34px; line-height: 1; }
+.lbl  { position: absolute; font-family: var(--sans); font-size: 34px; letter-spacing: -0.03em; white-space: nowrap; }
+.lead { position: absolute; background: var(--ink); }
