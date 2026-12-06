@@ -315,19 +315,20 @@ window.DURATION = window.DURATION || {};
     <div class="photo" data-box="445,485,427,493" style="background-image:url(assets/exam-3.jpg); background-size:105% auto; background-position:50% 35%;"></div>
   </div>
 
-  <!-- punchline on a white card anchored to the bottom-left corner, laid over the collage;
-       the text itself stays on the 60px margin -->
-  <div class="abs t-body t-strong backed" id="examSub" style="left:0; bottom:0; padding:20px 30px 34px 60px; font-size:50px; white-space:nowrap; z-index:10;">
-    This highlights the detrimental impact of<br>LARPing on colleges.
-  </div>
+  <!-- punchline on a white card laid over the collage. The card is sized from the ink of the
+       letters: zero gap at the left and right, PAD_V above the cap tops and below the descenders;
+       it sits on the bottom edge of the slide. Text stays on the 60px margin. -->
+  <div class="abs" id="examCard" style="background:var(--paper); z-index:9;"></div>
+  <div class="abs t-body t-strong" id="examSub" style="left:60px; font-size:50px; white-space:nowrap; z-index:10;"><span class="bl"></span>This highlights the detrimental impact of<br><span class="bl"></span>LARPing on colleges.</div>
 </section>
 
 <script>
-(function () {
+window.RELAYOUT = window.RELAYOUT || [];
+window.RELAYOUT.push(function examsLayout() {
   // title on top; collage fills everything below it; punchline card sits over the collage
   const title = document.getElementById("examTitle"), photos = document.getElementById("examPhotos"),
-        sub = document.getElementById("examSub");
-  const GAP = 52;
+        sub = document.getElementById("examSub"), card = document.getElementById("examCard");
+  const GAP = 52, PAD_V = 24;
   const titleBottom = 118 + title.getBoundingClientRect().height;
   const H = 1440 - (titleBottom + GAP);              // collage runs to the bottom edge
   photos.style.top = (titleBottom + GAP) + "px";
@@ -339,7 +340,29 @@ window.DURATION = window.DURATION || {};
     const [x, y, w, h] = el.dataset.box.split(",").map(Number);
     Object.assign(el.style, { left: x0 + x * k + "px", top: y * k + "px", width: w * k + "px", height: h * k + "px", zIndex: i + 1 });
   });
-})();
+
+  // ---- ink-tight card ----
+  const cs = getComputedStyle(sub);
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  ctx.letterSpacing = cs.letterSpacing;
+  const lines = sub.innerText.split("\n");
+  const ms = lines.map(t => ctx.measureText(t));
+  // place the text block, then read each line's baseline from its zero-size marker
+  sub.style.top = "0px";
+  const slideTop = document.getElementById("exams").getBoundingClientRect().top;
+  const subLeft = sub.getBoundingClientRect().left - document.getElementById("exams").getBoundingClientRect().left;
+  const base = [...sub.querySelectorAll(".bl")].map(b => b.getBoundingClientRect().bottom - slideTop);
+  const inkL = Math.min(...ms.map(m => subLeft - m.actualBoundingBoxLeft));
+  const inkR = Math.max(...ms.map(m => subLeft + m.actualBoundingBoxRight));
+  const inkT = base[0] - ms[0].actualBoundingBoxAscent;
+  const inkB = base[base.length - 1] + ms[ms.length - 1].actualBoundingBoxDescent;
+  // card bottom sits on the slide's bottom edge
+  const cardH = (inkB - inkT) + 2 * PAD_V, shift = 1440 - cardH - (inkT - PAD_V);
+  sub.style.top = shift + "px";
+  Object.assign(card.style, { left: inkL + "px", width: (inkR - inkL) + "px", top: (1440 - cardH) + "px", height: cardH + "px" });
+});
+window.RELAYOUT[window.RELAYOUT.length - 1]();
 </script>
 
 </body>

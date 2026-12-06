@@ -18,6 +18,7 @@ const fs = require('fs');
   const page = await browser.newPage({ viewport: { width: 1200, height: 1600 }, deviceScaleFactor: 1 });
   await page.goto('file://' + path.resolve(file));
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => (window.RELAYOUT || []).forEach(f => f()));
   await page.waitForLoadState('networkidle');
   const duration = await page.evaluate(i => window.DURATION[i], id);
   const el = page.locator('#' + id);

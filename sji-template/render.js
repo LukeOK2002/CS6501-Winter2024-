@@ -16,6 +16,7 @@ const fs = require('fs');
   for (const file of files) {
     await page.goto('file://' + path.resolve(file));
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => (window.RELAYOUT || []).forEach(f => f()));
     await page.waitForLoadState('networkidle');
     const base = path.basename(file, '.html');
     const slides = page.locator('section.slide');

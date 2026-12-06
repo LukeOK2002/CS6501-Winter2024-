@@ -154,3 +154,4 @@ u {
 
 /* ---------- white card behind text laid over photos ---------- */
 .backed { background: var(--paper); padding: 16px 24px 20px; }
+.bl { display: inline-block; width: 0; height: 0; vertical-align: baseline; }  /* baseline marker */
