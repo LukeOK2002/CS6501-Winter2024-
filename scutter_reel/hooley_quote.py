@@ -17,7 +17,7 @@ TITLE = 'Homebrewing leaders have spoken out in support of the so-called ‘scut
 Q_PLAIN = ('In the past I have defended the right of the scutter extremists to engage in armed struggle. '
            'I did so because there was no alternative for those who would not bend the knee, however, ')
 Q_UNDER = 'I am not, nor ever have been a member of the Scutter Defence Forces'
-NAME, HANDLE = 'Al Poit\u00edno', '@hooleyhomebrew'
+NAME, HANDLE = 'Fianna F\u00e1il insider', ''   # anonymous source: no handle
 
 F_T = font('med', 66)
 TR_T, TITLE_LH = -2.2, 76
@@ -124,7 +124,8 @@ def draw(cv, photo):
     # attribution, under the box on the left
     ya = top + bh + 64
     draw_text(cv, '— ' + NAME, L, ya, F_NAME, INK, 1.0, -0.8)
-    draw_text(cv, HANDLE, L + measure('— ', F_NAME, -0.8), ya + 40, F_HANDLE, GREY, 1.0, -0.4)
+    if HANDLE:
+        draw_text(cv, HANDLE, L + measure('— ', F_NAME, -0.8), ya + 40, F_HANDLE, GREY, 1.0, -0.4)
     return box
 
 

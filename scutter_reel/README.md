@@ -7,7 +7,7 @@ only later text changes (new captions, the pre-emptive subtitles, the medieval t
 |---|---|
 | `what_is_scutter.mp4` | 13.7 s (20.6 s of animation played at 1.5× speed, `SPEED` in the script): title, *sciodar* in Bunchló GC, solid pint → liquid (MPM physics), balloon inflates and rises, gloved hand pops it |
 | `fianna_fail_quote.png` | static quote slide |
-| `hooley_homebrew_quote.png` | static quote slide: "Homebrewing leaders have spoken out in support of the so-called ‘scutter extremists’", an outlined quote box attributed to Al Poitíno (@hooleyhomebrew) with the denial underlined, and an Atkinson-dithered portrait bleeding off the bottom-right corner |
+| `hooley_homebrew_quote.png` | static quote slide: "Homebrewing leaders have spoken out in support of the so-called ‘scutter extremists’", an outlined quote box attributed to a Fianna Fáil insider with the denial underlined, and an Atkinson-dithered portrait bleeding off the bottom-right corner |
 | `recipe_overhaul.mp4` | 7 s, 60 fps: a black pint is engulfed by a cartoon work cloud (hammer, saw, spanner) that billows in at 1.85 s, works, and puffs away by 4.35 s, leaving the pint slightly paler |
 | `scutter_map.mp4` | 5.1 s, 60 fps animated choropleth "How scuttered is Europe?" (fill sweeps in over 0.9 s) |
 | `scutter_extremists.mp4` | 8 s, 60 fps: "However, underground brewers have vowed to resist this change" — opens close on a man in a balaclava, pulls out to show him tipping a SCUTTER barrel into a home-brewing vat; subtitle with *scutter extremists* boxed |
