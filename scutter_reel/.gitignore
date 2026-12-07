@@ -5,4 +5,5 @@ __pycache__/
 europe_map.json
 ireland_map.json
 photos/
-hooley_homebrew_quote.png      # contains the portrait; kept out of the public repo
+# the portrait and the slide made from it stay out of the public repo
+hooley_homebrew_quote.png
