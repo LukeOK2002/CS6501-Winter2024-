@@ -1,11 +1,11 @@
 """'The government has begun to take preemptive action against homebrewing sites' -- two versions,
 60 fps, on a map of the island of Ireland drawn as one shape (no border).
 
-drones : a fighter jet sweeps in off the Atlantic; targets lock and black explosions go off at
-         Belmullet, Tubbercurry and Moville, leaving smoking craters. Then: "Conducted with the
-         help of the CIA, they have been passed off as [agricultural accidents]."
-arrests: a handcuff marker drops onto each site in turn. Then: "Arrests have taken place of
-         homebrewing operators under [contrived pretences]."
+drones : an RAF fighter jet sweeps in from the north-east; targets lock and black explosions go
+         off at Muff, Castleblayney and Renvyle, leaving smoking craters. Then: "Conducted with
+         the help of the RAF, they have been passed off as [agricultural accidents]."
+arrests: a handcuff marker drops onto Belmullet, Tubbercurry and Moville in turn. Then: "Arrests
+         have taken place of homebrewing operators under [contrived pretences]."
 
 Geometry: ireland_map.json from build_ireland.py (Eurostat GISCO, © EuroGeographics).
 Run: python3 preemptive_action.py [drones|arrests]     (no argument: both;
@@ -23,8 +23,8 @@ FPS_P = 60
 L = 84
 TITLE = 'The government has begun to take preemptive action against homebrewing sites'
 VERSIONS = {
-    'drones': dict(name='preemptive_drones', dur=7.5, t_sub=4.1,
-                   sub=[('w', 'Conducted with the help of the CIA, they have been passed off as'),
+    'drones': dict(name='preemptive_drones', dur=7.6, t_sub=4.3,
+                   sub=[('w', 'Conducted with the help of the RAF, they have been passed off as'),
                         ('box', 'agricultural accidents'), ('w', '.')]),
     'arrests': dict(name='preemptive_arrests', dur=7.0, t_sub=3.6,
                     sub=[('w', 'Arrests have taken place of homebrewing operators under'),
@@ -90,17 +90,20 @@ def map_image():
 
 
 # ---------------------------------------------------------------- sites
-SITES = [   # name, lat, lon, label elbow (dx, dy)
-    ('Belmullet', 54.2247, -9.9906, (-54, 52)),
-    ('Tubbercurry', 54.0558, -8.7286, (54, 52)),
-    ('Moville', 55.1897, -7.0400, (66, 62)),
-]
-SITE_XY = [ll(la, lo) for _, la, lo, _ in SITES]
+SITES = {   # name, lat, lon, label elbow (dx, dy); drones in the order the jet hits them
+    'drones': [('Muff', 55.0672, -7.2708, (70, 56)),
+               ('Castleblayney', 54.1196, -6.7375, (60, 52)),
+               ('Renvyle', 53.6085, -9.9910, (-56, -50))],
+    'arrests': [('Belmullet', 54.2247, -9.9906, (-54, 52)),
+                ('Tubbercurry', 54.0558, -8.7286, (54, 52)),
+                ('Moville', 55.1897, -7.0400, (66, 62))],
+}
+SITE_XY = {v: [ll(la, lo) for _, la, lo, _ in ss] for v, ss in SITES.items()}
 T_LAB = 0.85
 
 
-def draw_site_labels(cv, t):
-    for i, ((name, _, _, (dx, dy)), p0) in enumerate(zip(SITES, SITE_XY)):
+def draw_site_labels(cv, t, version):
+    for i, ((name, _, _, (dx, dy)), p0) in enumerate(zip(SITES[version], SITE_XY[version])):
         t0 = T_LAB + i * 0.15
         p = prog(t, t0, t0 + 0.5)
         if p <= 0:
@@ -150,14 +153,15 @@ def jagged(cx, cy, r_out, r_in, n, rng_vals, rot=0.0):
 
 # ---------------------------------------------------------------- drones: jet path
 JET_T0 = 1.25
-JET_V = 520.0                   # px per second
+JET_V = 580.0                   # px per second
 HIT_LAG = 0.10                  # explosion just after the jet passes over
-_ctrl = [SITE_XY[0] + (-420, -110), SITE_XY[0], SITE_XY[1], SITE_XY[2],
-         SITE_XY[2] + (300, -105), SITE_XY[2] + (660, -220)]
+_D = SITE_XY['drones']          # in from the north-east, down to Castleblayney, then out west
+_ctrl = [_D[0] + (440, -260), _D[0] + (200, -128), _D[0], _D[1], _D[2],
+         _D[2] + (-300, 36), _D[2] + (-660, 60)]
 PATH = catmull(_ctrl, 90)
 _seg = np.hypot(*np.diff(PATH, axis=0).T)
 ARC = np.concatenate([[0], np.cumsum(_seg)])
-S_SITE = [ARC[int(np.argmin(np.hypot(*(PATH - p).T)))] for p in SITE_XY]
+S_SITE = [ARC[int(np.argmin(np.hypot(*(PATH - p).T)))] for p in _D]
 T_HIT = [JET_T0 + s / JET_V + HIT_LAG for s in S_SITE]
 JET_END = JET_T0 + ARC[-1] / JET_V
 
@@ -202,6 +206,9 @@ def draw_jet(cv, t):
     cv.drawPath(JET, paint(INK))
     cv.drawOval(skia.Rect.MakeLTRB(25, -3.6, 43, 3.6), paint(PAPER))          # canopy
     line(cv, 2, 0, 20, 0, 1.6, PAPER)                                          # spine
+    for sy in (-1, 1):                                                         # RAF roundels
+        cv.drawCircle(-14, sy * 22, 6.0, paint(PAPER))
+        cv.drawCircle(-14, sy * 22, 2.6, paint(INK))
     for sy in (-1, 1):
         line(cv, 8, sy * 9, -12, sy * 31, 1.4, PAPER)                           # wing panel lines
     cv.restore()
@@ -254,7 +261,7 @@ def _expl_params(seed):
         plume=r.normal(0, 1, (200, 2)))
 
 
-EXPL = [_expl_params(31 + i) for i in range(len(SITES))]
+EXPL = [_expl_params(31 + i) for i in range(len(_D))]
 
 
 def draw_explosion(cv, xy, te, P):
@@ -470,20 +477,19 @@ def make_draw(version):
         cv.translate(0, 24 * (1 - a))
         cv.drawImage(map_image(), 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), paint(INK, a))
         cv.restore()
-        draw_site_labels(cv, t)
+        draw_site_labels(cv, t, version)
         if version == 'drones':
             draw_trail(cv, t)
-            for xy, th in zip(SITE_XY, T_HIT):
+            for xy, th in zip(_D, T_HIT):
                 draw_reticle(cv, xy, t, th)
-            for xy, th, P in zip(SITE_XY, T_HIT, EXPL):
+            for xy, th, P in zip(_D, T_HIT, EXPL):
                 draw_explosion(cv, xy, t - th, P)
             draw_jet(cv, t)
         else:
-            for xy, tp in zip(SITE_XY, T_PIN):
+            for xy, tp in zip(SITE_XY['arrests'], T_PIN):
                 draw_marker(cv, xy, t, tp)
         cv.restore()
-        draw_text(cv, 'Boundaries: © EuroGeographics', W - 44, 1428, F_NOTE, GREY,
-                  eout(prog(t, 0.5, 0.9)), -0.1, anchor='r')
+        draw_text(cv, 'Boundaries: © EuroGeographics', W - 44, 1428, F_NOTE, GREY, 1.0, -0.1, anchor='r')
     return draw
 
 
