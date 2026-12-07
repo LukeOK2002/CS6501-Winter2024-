@@ -6,6 +6,7 @@ static areas stay perfectly still from frame to frame instead of crawling.
 """
 import numpy as np
 import skia
+from scipy.ndimage import binary_erosion
 
 _MASK = {}
 
@@ -54,14 +55,18 @@ def blue_noise(n=64, sigma=1.5, seed=7):
     return _MASK[key]
 
 
-def dither_surface(surf, dot=2, lo=0.50, hi=0.96):
+def dither_surface(surf, dot=2, lo=0.50, hi=0.96, ink=0.16, rim=2):
     """Dither a (greyscale) skia surface to black and white dots of `dot` px. Tones below `lo`
     go solid black and above `hi` solid white, so ink lines and the paper stay clean and only
-    true mid-tones break into dots."""
+    true mid-tones break into dots. ink > 0 also shades the inside of large black shapes as a
+    dark stipple of that tone, keeping a solid rim of `rim` dots and every thin line solid."""
     a = surf.makeImageSnapshot().toarray()[..., :3].astype(np.float32).mean(-1) / 255.0
     h, w = a.shape
     s = a.reshape(h // dot, dot, w // dot, dot).mean((1, 3))
     s = np.clip((s - lo) / (hi - lo), 0, 1)
+    if ink > 0:
+        inner = binary_erosion(s < 0.02, iterations=rim, border_value=1)
+        s = np.where(inner, np.maximum(s, ink), s)
     m = blue_noise()
     thr = np.tile(m, (s.shape[0] // m.shape[0] + 1, s.shape[1] // m.shape[1] + 1))[:s.shape[0], :s.shape[1]]
     on = np.repeat(np.repeat(s > thr, dot, 0), dot, 1)
