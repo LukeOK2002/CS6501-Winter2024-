@@ -8,7 +8,8 @@ arrests: a handcuff marker drops onto Belmullet, Tubbercurry and Moville in turn
          have taken place of homebrewing operators under [contrived pretences]."
 
 Geometry: ireland_map.json from build_ireland.py (Eurostat GISCO, © EuroGeographics).
-Run: python3 preemptive_action.py [drones|arrests]     (no argument: both;
+Run: python3 preemptive_action.py [drones|arrests] [dither]     (no version: both;
+     'dither' renders <name>_dither.mp4 with the artwork in 1-bit dots;
      STILLS=1.0,2.5,6.0 for preview frames)
 """
 import os, sys, json, math
@@ -18,6 +19,7 @@ import skia
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from slide import *     # noqa
+from dither import dither_surface
 
 FPS_P = 60
 L = 84
@@ -463,37 +465,54 @@ def draw_subtitle(cv, t, y0, segs, t0):
 
 
 # ---------------------------------------------------------------- frame
-def make_draw(version):
+def make_draw(version, dither=False):
+    """dither=True: the map, jet, explosions and markers are dithered to 1-bit dots; the type
+    (title, subtitle, place labels, credit) is drawn crisp on top."""
     V = VERSIONS[version]
+    art_surf = skia.Surface(W, H) if dither else None
 
     def draw(cv, t):
-        draw_title(cv, t)
-        draw_subtitle(cv, t, 160 + len(title_lines()) * TITLE_LH + 22, V['sub'], V['t_sub'])
+        art = cv
+        if dither:
+            art = art_surf.getCanvas()
+            art.clear(col(PAPER))
         off = shake(t) if version == 'drones' else np.zeros(2)
         a = eout(prog(t, 0.15, 0.75))
-        cv.save()
-        cv.translate(*off)
-        cv.save()
-        cv.translate(0, 24 * (1 - a))
-        cv.drawImage(map_image(), 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), paint(INK, a))
-        cv.restore()
-        draw_site_labels(cv, t, version)
+        art.save()
+        art.translate(*off)
+        art.save()
+        art.translate(0, 24 * (1 - a))
+        art.drawImage(map_image(), 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), paint(INK, a))
+        art.restore()
+        if not dither:
+            draw_site_labels(art, t, version)
         if version == 'drones':
-            draw_trail(cv, t)
+            draw_trail(art, t)
             for xy, th in zip(_D, T_HIT):
-                draw_reticle(cv, xy, t, th)
+                draw_reticle(art, xy, t, th)
             for xy, th, P in zip(_D, T_HIT, EXPL):
-                draw_explosion(cv, xy, t - th, P)
-            draw_jet(cv, t)
+                draw_explosion(art, xy, t - th, P)
+            draw_jet(art, t)
         else:
             for xy, tp in zip(SITE_XY['arrests'], T_PIN):
-                draw_marker(cv, xy, t, tp)
-        cv.restore()
+                draw_marker(art, xy, t, tp)
+        art.restore()
+        if dither:
+            cv.drawImage(dither_surface(art_surf), 0, 0)
+            cv.save()
+            cv.translate(*off)
+            draw_site_labels(cv, t, version)
+            cv.restore()
+        draw_title(cv, t)
+        draw_subtitle(cv, t, 160 + len(title_lines()) * TITLE_LH + 22, V['sub'], V['t_sub'])
         draw_text(cv, 'Boundaries: © EuroGeographics', W - 44, 1428, F_NOTE, GREY, 1.0, -0.1, anchor='r')
     return draw
 
 
 if __name__ == '__main__':
-    todo = sys.argv[1:] or list(VERSIONS)
+    args = sys.argv[1:]
+    dith = 'dither' in args
+    todo = [a for a in args if a != 'dither'] or list(VERSIONS)
     for v in todo:
-        print(render(VERSIONS[v]['name'], VERSIONS[v]['dur'], make_draw(v), fps=FPS_P))
+        name = VERSIONS[v]['name'] + ('_dither' if dith else '')
+        print(render(name, VERSIONS[v]['dur'], make_draw(v, dith), fps=FPS_P))

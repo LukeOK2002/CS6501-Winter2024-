@@ -7,11 +7,12 @@ only later text changes (new captions, the pre-emptive subtitles, the medieval t
 |---|---|
 | `what_is_scutter.mp4` | 13.7 s (20.6 s of animation played at 1.5× speed, `SPEED` in the script): title, *sciodar* in Bunchló GC, solid pint → liquid (MPM physics), balloon inflates and rises, gloved hand pops it |
 | `fianna_fail_quote.png` | static quote slide |
-| `hooley_homebrew_quote.png` | static quote slide: "Homebrewing leaders have spoken out in support of the so-called ‘scutter extremists’", an outlined quote box attributed to Hooley Homebrew (@hooleyhomebrew) with the denial underlined, and an Atkinson-dithered portrait bleeding off the bottom-right corner |
+| `hooley_homebrew_quote.png` | static quote slide: "Homebrewing leaders have spoken out in support of the so-called ‘scutter extremists’", an outlined quote box attributed to Al Poitíno (@hooleyhomebrew) with the denial underlined, and an Atkinson-dithered portrait bleeding off the bottom-right corner |
 | `recipe_overhaul.mp4` | 7 s, 60 fps: a black pint is engulfed by a cartoon work cloud (hammer, saw, spanner) that billows in at 1.85 s, works, and puffs away by 4.35 s, leaving the pint slightly paler |
 | `scutter_map.mp4` | 5.1 s, 60 fps animated choropleth "How scuttered is Europe?" (fill sweeps in over 0.9 s) |
 | `scutter_extremists.mp4` | 8 s, 60 fps: "However, underground brewers have vowed to resist this change" — opens close on a man in a balaclava, pulls out to show him tipping a SCUTTER barrel into a home-brewing vat; subtitle with *scutter extremists* boxed |
 | `preemptive_drones.mp4` | 7.6 s, 60 fps: "The government has begun to take preemptive action against homebrewing sites" on a map of the island of Ireland (one shape, no border). An RAF fighter jet (roundels on the wings) sweeps in from the north-east; targets lock and black explosions hit Muff, Castleblayney and Renvyle; then the RAF / *agricultural accidents* subtitle |
+| `preemptive_drones_dither.mp4` | the drones video with the artwork (map, jet, explosions) dithered to 2 px black dots against a fixed blue-noise mask, so still areas never flicker; the type stays crisp on top |
 | `preemptive_arrests.mp4` | 7 s, 60 fps: same title and map; a handcuff marker drops onto Belmullet, Tubbercurry and Moville in turn, then the *contrived pretences* subtitle |
 | `medieval_brew.mp4` | 9 s, 60 fps: "Scutter has been part of our culture since medieval times" as a black-and-white Insular miniature in the manner of the Book of Kells: a plaited interlace frame with triskele roundels draws itself in, then under a spiral-banded arch a haloed monk stirs a cauldron of scutter over a fire, steam rising in spiral curls; a cask lettered *sciodar* (Bunchló GC) and a barley sheaf either side, figures ringed with dots. At 3.5 s a tide of black brew floods the slide and drains away on the present day: the title becomes "We can’t let them take it from us" over the balaclava-clad scutter extremist, handcuffed and held by a Garda, beside a knocked-over home-brewing tank spilling black liquid across the floor |
 
@@ -33,6 +34,7 @@ python3 scutter_map.py
 # Ireland map: download the two 1:1M GISCO GeoJSONs listed in build_ireland.py, then
 python3 -I build_ireland.py NUTS_RG_01M_2021_4326_LEVL_1.geojson CNTR_RG_01M_2020_4326.geojson ireland_map.json
 python3 preemptive_action.py                   # both versions; or: drones / arrests
+python3 preemptive_action.py drones dither       # -> preemptive_drones_dither.mp4
 python3 medieval_brew.py                       # needs Bunchló GC for the cask lettering
 ```
 
