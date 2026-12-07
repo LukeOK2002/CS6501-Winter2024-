@@ -4,3 +4,5 @@ st_*.png
 __pycache__/
 europe_map.json
 ireland_map.json
+photos/
+hooley_homebrew_quote.png      # contains the portrait; kept out of the public repo
