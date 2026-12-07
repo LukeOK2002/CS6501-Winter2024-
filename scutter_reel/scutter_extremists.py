@@ -18,8 +18,7 @@ DUR = 8.0
 L = 84
 TITLE = 'However, underground brewers have vowed to resist this change'
 SUB_PRE, SUB_BOX, SUB_POST = ('Branded', '‘scutter extremists’',
-                              ', these brewers have said they will fight till the end to keep their '
-                              'original recipes.')
+                              ', members of the Scutter Defence Forces have vowed to fight until the end to keep their original recipes.')
 
 F_T = font('med', 66)
 TR_T = -2.2
@@ -534,8 +533,8 @@ def draw_labels(cv, t, s, c):
     # the brewer
     a = scr((790, 930))
     leader(cv, [a, (a[0] + 70, a[1] - 70), (a[0] + 96, a[1] - 70)], eio(p))
-    draw_text(cv, 'Underground', a[0] + 104, a[1] - 78, F_LAB, INK, prog(t, 4.0, 4.4), -0.6)
-    draw_text(cv, 'brewer', a[0] + 104, a[1] - 50, F_LAB, INK, prog(t, 4.0, 4.4), -0.6)
+    draw_text(cv, 'Scutter', a[0] + 104, a[1] - 78, F_LAB, INK, prog(t, 4.0, 4.4), -0.6)
+    draw_text(cv, 'extremist', a[0] + 104, a[1] - 50, F_LAB, INK, prog(t, 4.0, 4.4), -0.6)
     # the vat
     b = scr((VAT_X - VAT_W / 2 + 4, VAT_TOP + 200))
     leader(cv, [b, (b[0] - 60, b[1] - 60), (b[0] - 86, b[1] - 60)], eio(p))

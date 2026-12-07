@@ -16,7 +16,7 @@ L = 84
 TITLE = 'Homebrewing leaders have spoken out in support of the so-called ‘scutter extremists’'
 Q_PLAIN = ('In the past I have defended the right of the scutter extremists to engage in armed struggle. '
            'I did so because there was no alternative for those who would not bend the knee, however, ')
-Q_UNDER = 'I am not, nor ever have been a member of the Real Scutter Army'
+Q_UNDER = 'I am not, nor ever have been a member of the Scutter Defence Forces'
 NAME, HANDLE = 'Al Poit\u00edno', '@hooleyhomebrew'
 
 F_T = font('med', 66)
@@ -28,7 +28,7 @@ F_NAME = font('semi', 34)
 F_HANDLE = font('med', 28)
 
 PHOTO_W = 620                   # portrait width on the slide; it bleeds off the bottom and right edges
-PHOTO_DROP = 26                 # px of jumper cropped off the bottom, to clear the quote box
+PHOTO_DROP = 80                 # px of jumper cropped off the bottom, to clear the quote box
 DOT = 2                         # dither dot size, slide px
 
 
