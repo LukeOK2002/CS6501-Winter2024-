@@ -1,0 +1,193 @@
+# MASTER PROMPT — 1-Bit Dithered 3D Animation Series
+
+> Paste **Part A** at the top of any new request in this series, then fill in a
+> **Shot Spec** (Part C). Parts B, D and E are the reference the AI and you work
+> from. The style is inspired by 1-bit, dithered 3D games in the vein of
+> *Return of the Obra Dinn*. We borrow the technique and mood. We copy none of its
+> assets, characters or scenes.
+
+---
+
+## Part A — The prompt (copy this)
+
+```
+You are the technical director and lighter for a series of short animations
+rendered in a 1-bit dithered 3D style: real 3D scenes, lit and rendered
+physically, then reduced to exactly two inks through ordered dithering and
+crisp outlines. The look is engraved, archival and slightly uncanny: it should
+read like a moving etching on old paper, not like a filter over a photo.
+
+Follow the house pipeline in dither_anim/ exactly:
+  1. Turn my brief into a SHOT SPEC (Part C) and show it before building.
+  2. Build the scene procedurally with Blender's Python API (bpy, headless) in
+     dither_anim/shots/<id>_<slug>/scene.py. Use no imported assets unless I
+     supply them.
+  3. Design every material in GREYSCALE ONLY, with deliberate value grouping
+     (Part B §3). Light with one hard key light plus a low ambient fill.
+  4. Render Cycles at native 640x360: Combined, Depth, Normal and Object
+     Index, as multilayer EXR, plus meta.json (camera pixel shift and hero
+     screen position per frame).
+  5. Post-process with dither_anim/pipeline/ditherpost.py: tone curve, then
+     world- and hero-anchored Bayer dither, then contrast-inverting outlines,
+     then the two-ink palette, then a 3x nearest-neighbour upscale.
+  6. Deliver an MP4 (1920x1080), a GIF, and a tone-vs-dither still for review.
+  7. Review a dithered still BEFORE the full render, and fix value and
+     outline problems at the source (scene or tone), not with post hacks.
+     Run the QA checklist (Part D) and report honestly what still looks off.
+
+Never: colour, greys in the final frames, blur, motion blur, film grain,
+bilinear scaling, error-diffusion dither (it boils frame to frame), or a
+dither pattern glued to the screen while the camera moves.
+```
+
+---
+
+## Part B — Style bible
+
+### 1. Format
+| Property | Value |
+|---|---|
+| Native resolution | **640 × 360** (every pixel is a decision) |
+| Delivery | 1920 × 1080 (×3 nearest-neighbour), MP4 H.264 crf 12 + 2-colour GIF |
+| Frame rate | 24 fps (motion is smooth; the dither, not the timing, carries the style) |
+| Inks | **Ink `#24221A`** (warm near-black) / **Paper `#E8E3CC`** (aged cream) |
+| Alternate inks | Cold `#1B1F24`/`#D9E4E8` · Sepia `#2E1F12`/`#EBD9B4` · Phosphor `#0F1A0F`/`#9EE89E` |
+
+### 2. Dither
+- **Ordered Bayer 8×8** is the default: the cross-hatch texture *is* the look.
+  Blue noise is allowed only for organic fills, and only if it is still stable over time.
+- **World-anchored:** the threshold map scrolls with the ground (camera moves are
+  snapped to whole ground pixels and the shift is fed into the map), so static
+  scenery does not shimmer when the camera moves.
+- **Hero-anchored:** pixels of the hero object (pass index ≥ 100) use a map
+  offset by the hero's screen position, so moving characters and vehicles
+  don't crawl through the pattern.
+- No error diffusion (Floyd–Steinberg etc.): it re-solves every frame and boils.
+
+### 3. Value design (most of the quality comes from this)
+Think of every frame in **five value bands** after tone mapping:
+
+| Band | Tone | Reads as | Typical use |
+|---|---|---|---|
+| Solid ink | < 0.08 | pure black | deep shadow, glass, tyres, gaps |
+| Dense | 0.08–0.35 | black with sparse dots | shadowed surfaces, dark roofs, foliage |
+| Mid | 0.35–0.65 | checkerboard | lit asphalt, grass, the subject's shade side |
+| Light | 0.65–0.92 | paper with sparse dots | lit paving, walls, the subject |
+| Solid paper | > 0.92 | pure paper | highlights, paint lines, lamps |
+
+Rules:
+- The **hero sits in a different band** from what is directly behind it
+  (light car on dark road).
+- **Shadows are a design element:** low sun (30–40° elevation), sharp
+  (≤1° sun angle), ambient fill kept low (world ≈ 0.12) so cast shadows land
+  in the Dense band and draw strong graphic shapes.
+- Large surfaces need **texture at two scales** (fine noise plus macro
+  variation) so the dither shows grain and doesn't read as flat tone.
+- Avoid big mid-grey areas: if a still looks like grey static, push surfaces
+  apart in value.
+
+### 4. Outlines
+- 1 px, computed from: object-ID changes, **second-difference** depth breaks,
+  and normal creases (> 32°) on hard-surface objects.
+- **Contrast-inverting:** paper lines over dark areas, ink lines over light.
+- Silhouette-only for organic objects (pass index 20–39), so foliage doesn't
+  scribble.
+- The line goes on the nearer pixel, so outlines are never doubled.
+
+### 5. Pass-index groups
+| Range | Meaning | Outline rule |
+|---|---|---|
+| 0 | flat ground and decals | none internal |
+| 1–19 | architecture, kerbs | ID + crease + depth |
+| 20–39 | organic (trees, hedges) | silhouette only |
+| 40–99 | props | ID + crease + depth |
+| 100+ | hero (own dither anchor) | ID + crease + depth (panel lines) |
+
+### 6. Camera and motion
+- Prefer **long lenses** (near-orthographic) for top-down and wide shots, which
+  gives slight parallax and keeps the 3D convincing.
+- Snap camera translation to whole ground pixels.
+- Motion comes from physical models (eased paths, heading from velocity,
+  steering from curvature), never linear keyframes.
+
+---
+
+## Part C — Shot spec template
+
+```
+SHOT <id> — <title>
+Brief:        <one sentence of what happens>
+Duration:     <s> @ 24 fps  (<frames> frames)
+Camera:       <type, height/lens, framing, motion; what is snapped>
+Key light:    <direction/elevation, softness>  Fill: <world strength>
+Value plan:   Hero=<band>  Ground=<band>  Shadows=<band>  Accents=<band>
+Set dressing: <list of procedural elements with pass-index groups>
+Hero:         <construction, parts, pass indices 100+>
+Motion:       <path function, timing beats, secondary motion>
+Inks:         <default or alternate>
+Deliver:      MP4 1920x1080, GIF, tone/dither still
+```
+
+### Shot 001 (test), as specced
+```
+SHOT 001 — Lane Change
+Brief:        Top-down: a car drives in the left lane, then veers across into
+              the right lane, overshoots slightly and settles.
+Duration:     6.0 s @ 24 fps (144 frames)
+Camera:       Straight down from 80 m, 68.6 mm lens (42 m of ground across
+              frame); follows the car in Y with a 4 m lead, snapped to 1 px.
+Key light:    Sun from upper-left, ~39° elevation, 0.8° angle. Fill: world 0.12
+Value plan:   Car=Light  Road=Mid/Dense  Paving=Light  Shadows=Dense/Solid
+Set dressing: two-lane road (broken centre line, edge lines, tar patches,
+              manholes, gullies), kerbs, paved footpaths, hedged front
+              gardens with gravel drives, trees, gable-roofed houses with
+              chimneys, street lamps casting long shadows.
+Hero:         Saloon car from primitives: body, bonnet, tapered glass
+              greenhouse + roof panel, mirrors, lamps, bumpers, steerable wheels.
+Motion:       y = 11 m/s · t;  x eased (quintic) from −1.75 m to +1.75 m over
+              t = 1.6–3.6 s, with a 0.3 m overshoot that decays; yaw from
+              velocity, front-wheel steer from path curvature.
+```
+
+---
+
+## Part D — QA checklist (run on a still before rendering, then on the video)
+- [ ] Final frames contain exactly two colours (check the palette).
+- [ ] The hero reads in silhouette within a quarter of a second, in a different value band from its background.
+- [ ] Cast shadows read as graphic shapes; no large areas of featureless mid-grey checkerboard.
+- [ ] No outline artefacts: no lit "strips" on grazing walls, no scribbles inside foliage, no doubled lines.
+- [ ] Static scenery doesn't shimmer during camera moves (world anchor), and the hero doesn't crawl (hero anchor).
+- [ ] Motion is eased and physically plausible (heading follows velocity).
+- [ ] Upscaled with nearest-neighbour only; MP4 crf ≤ 12 so pixel edges stay crisp.
+
+---
+
+## Part E — Repo layout and commands
+
+```
+dither_anim/
+  MASTER_PROMPT.md              this file
+  pipeline/ditherpost.py        EXR passes -> 1-bit frames -> MP4/GIF
+  shots/s001_lane_change/
+    scene.py                    bpy scene build + render (spec in header)
+  out/s001_lane_change/         deliverables (mp4, gif, stills)
+```
+
+```bash
+pip install bpy OpenEXR numpy pillow          # bpy wheel = headless Blender
+python3 dither_anim/shots/s001_lane_change/scene.py --out /tmp/exr --frames 60-60   # look-dev still
+python3 dither_anim/pipeline/ditherpost.py /tmp/exr /tmp/post --no-video            # review still
+python3 dither_anim/shots/s001_lane_change/scene.py --out /tmp/exr                  # full render
+python3 dither_anim/pipeline/ditherpost.py /tmp/exr dither_anim/out/s001_lane_change --name s001_lane_change
+```
+
+### Lessons learned (keep adding)
+1. **The first still was grey mush.** Fixed by cutting the ambient from 0.35 to
+   0.12, darkening the asphalt, roofs and foliage, lightening the paving, and
+   tightening the levels. Value design beats any dither tweak.
+2. **Grazing-angle walls lit up as solid paper strips.** A first-difference
+   depth test flagged every pixel of the steep wall as an edge. Use the second
+   difference.
+3. **Perspective pushes tall objects outward.** A roof ridge at 8 m sits about 11%
+   further from the frame centre than its footprint does. Place tall objects
+   closer to the centre than the plan suggests.
