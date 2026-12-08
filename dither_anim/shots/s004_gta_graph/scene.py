@@ -25,7 +25,7 @@ from mathutils import Vector  # noqa: E402
 FPS = 12
 NF = 84
 Y0, Y1 = 1990.0, 2006.0
-X_PER_YEAR = 2.0
+X_PER_YEAR = 1.0
 LAUNCH = 1997.87            # GTA (Europe), late November 1997
 
 
@@ -79,7 +79,7 @@ def build_line(head_x, wall_mat, rail_mat, old=None):
     for o in old or []:
         L.bpy.data.objects.remove(o, do_unlink=True)
     pts = line_points(max(head_x, 0.05))
-    th, tw = 0.09, 0.06              # wall thickness, rail half-width
+    th, tw = 0.05, 0.05              # wall thickness, rail half-width
     v, f = [], []
     for x, h in pts:
         v += [(x, -th, 0), (x, -th, h), (x, th, h), (x, th, 0)]
@@ -98,7 +98,7 @@ def build_line(head_x, wall_mat, rail_mat, old=None):
             rf.append((a + k, b + k, b + (k + 1) % 4, a + (k + 1) % 4))
     rf += [(3, 2, 1, 0), (4 * (n - 1), 4 * (n - 1) + 1, 4 * (n - 1) + 2, 4 * (n - 1) + 3)]
     rail = L.mesh_obj("rail", rv, rf, rail_mat, 101)
-    head = L.sphere("head", (pts[-1][0], 0, pts[-1][1]), 0.14, rail_mat, 102, subdiv=3)
+    head = L.sphere("head", (pts[-1][0], 0, pts[-1][1]), 0.11, rail_mat, 102, subdiv=3)
     return [wall, rail, head]
 
 
@@ -110,38 +110,36 @@ def main():
     f0, f1 = (int(v) for v in a.frames.split("-"))
 
     L.reset(4)
-    cam = L.setup_render(fps=FPS, samples=40, world=0.22, lens=28, clip=(0.05, 300))
-    floor = L.brick("grid_floor", 0.62, 0.62, 0.3, brick_w=2.0, row_h=2.0, mortar_size=0.012,
-                    noise_amt=0.05, offset=0.0)
-    back = L.brick("grid_wall", 0.5, 0.5, 0.25, brick_w=400.0, row_h=1.0, mortar_size=0.012,
+    cam = L.setup_render(fps=FPS, samples=40, world=0.1, lens=35, clip=(0.05, 300))
+    floor = L.brick("grid_floor", 0.82, 0.82, 0.25, brick_w=1.0, row_h=1.0, mortar_size=0.025,
+                    noise_amt=0.04, offset=0.0)
+    back = L.brick("grid_wall", 0.5, 0.5, 0.12, brick_w=400.0, row_h=1.0, mortar_size=0.03,
                    noise_amt=0.04, offset=0.0)
-    wall_mat = L.principled("curtain", 0.1, 0.6)
+    wall_mat = L.principled("curtain", 0.03, 0.6)
     rail_mat = L.principled("rail", 0.88, 0.25, coat=0.6)
     label_mat = L.principled("label", 0.08, 0.6)
     post_mat = L.principled("post", 0.85, 0.3, emit=0.6)
     W = xs(Y1)
     L.box("floor", (W / 2, 0, -0.05), (W + 60, 60, 0.1), floor, L.ID_GROUND)
-    L.box("backwall", (W / 2, 3.0, 4.5), (W + 60, 0.1, 9.0), back, 2)
+    bw = L.box("backwall", (W / 2, 3.0, 4.5), (W + 60, 0.1, 9.0), back, 2)
+    bw.visible_shadow = False        # the low back sun must reach the floor
     # axis + year ticks and labels on the floor in front of the line
-    L.box("axis", (W / 2, -0.8, 0.01), (W, 0.05, 0.02), label_mat, 3)
+    L.box("axis", (W / 2, -0.55, 0.01), (W + 0.4, 0.06, 0.02), label_mat, 3)
     for yr in range(int(Y0), int(Y1) + 1):
         x = xs(yr)
-        big = yr % 5 == 0
-        L.box("tick", (x, -0.8, 0.01), (0.04, 0.5 if big else 0.25, 0.02), label_mat, 3)
-        L.text3d(str(yr), (x, -1.45, 0.005), 0.42 if big else 0.3, label_mat, 4,
-                 rot=(0, 0, 0), extrude=0.008)
+        L.box("tick", (x, -0.55, 0.01), (0.05, 0.4 if yr % 2 == 0 else 0.2, 0.02), label_mat, 3)
+        if yr % 2 == 0:
+            L.text3d(str(yr), (x, -1.25, 0.005), 0.5, label_mat, 4, extrude=0.01)
     # launch marker: a tall slim post with a cap, unlabelled
     xl = xs(LAUNCH)
-    L.cyl("marker", (xl, -0.5, 4.0), 0.035, 8.0, post_mat, 42, verts=12)
-    L.sphere("marker_cap", (xl, -0.5, 8.05), 0.1, post_mat, 42)
-    L.box("marker_foot", (xl, -0.5, 0.02), (0.5, 0.5, 0.04), label_mat, 43, bevel=0.02)
-    L.sun((0.55, 0.75, -0.42), energy=3.6, angle_deg=1.0)
+    L.cyl("marker", (xl, -0.35, 3.75), 0.05, 7.5, post_mat, 42, verts=12)
+    L.sphere("marker_cap", (xl, -0.35, 7.55), 0.09, post_mat, 42)
+    L.box("marker_foot", (xl, -0.35, 0.02), (0.4, 0.4, 0.04), label_mat, 43, bevel=0.02)
+    # backlight: sun behind the graph, shadows run toward the camera
+    L.sun((0.35, -0.75, -0.5), energy=4.0, angle_deg=1.0)
 
     line = []
     t_draw0, t_draw1 = 0.4, 4.9
-    for f in range(f0, f1 + 1):
-        pass
-
     def pose(f):
         nonlocal line
         t = (f - 1) / FPS
@@ -151,13 +149,14 @@ def main():
         line = build_line(hx, wall_mat, rail_mat, line)
         hz = interp(hx)
         # tracking shot at line height, then crane up and back for the reveal
-        track_c = Vector((hx - 3.2, -6.5, 0.9 + 0.55 * hz))
-        track_t = Vector((hx + 1.5, 0.0, 0.5 + 0.6 * hz))
+        track_c = Vector((hx - 2.2, -8.5, 1.7 + 0.45 * hz))
+        track_t = Vector((hx + 1.2, 0.5, 0.3 + 0.55 * hz))
         rev = (t - 4.6) / 2.0
         rev = min(max(rev, 0.0), 1.0)
         rev = rev * rev * (3 - 2 * rev)
-        end_c = Vector((W + 7.0, -15.0, 9.0))
-        end_t = Vector((W * 0.55, 0.5, 2.2))
+        end_c = Vector((W * 0.5 + 3.0, -17.0, 6.5))
+        end_t = Vector((W * 0.5, 0.0, 1.8))
+        cam.data.lens = 35 - 9 * rev
         cam.location = track_c.lerp(end_c, rev)
         L.look_at(cam, track_t.lerp(end_t, rev))
     L.render_loop(os.path.join(a.out, "graph"), range(f0, f1 + 1), pose,

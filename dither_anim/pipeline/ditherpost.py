@@ -93,8 +93,10 @@ def edges(z, n, idx):
         # depth breaks: second difference, so steep-but-continuous surfaces
         # (walls seen at grazing angles) are not flagged
         zp = np.roll(z, (dy, dx), (0, 1))
+        # ...and the jump must dwarf the gradient on the other side, so far
+        # ground seen at a grazing angle (depth grows non-linearly) isn't inked
         depth_edge = (np.abs(zq + zp - 2 * z) > EDGE_DEPTH_REL * z) & \
-                     (np.abs(zq - z) > np.abs(zp - z))
+                     (np.abs(zq - z) > 3.0 * np.abs(zp - z))
         crease = ((n * nq).sum(-1) < EDGE_NORMAL_COS) & ~organic & ~org_q
         crease &= (idx > 0) & (idx == iq)
         disc = id_edge | depth_edge | crease

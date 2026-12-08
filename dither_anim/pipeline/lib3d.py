@@ -306,7 +306,10 @@ def look_at(obj, target, roll=0.0):
 # Render setup
 # ----------------------------------------------------------------------------
 def setup_render(res=(360, 480), fps=12, samples=32, world=0.12, lens=35.0,
-                 sensor=36.0, clip=(0.05, 500.0), engine_bounces=4):
+                 sensor=36.0, clip=(0.05, 500.0), engine_bounces=4, sky_cam=None):
+    """world: ambient/sky light strength. sky_cam: if given, the brightness of
+    the sky as SEEN by the camera (lets the backdrop read as paper while the
+    fill light stays low)."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
@@ -329,6 +332,17 @@ def setup_render(res=(360, 480), fps=12, samples=32, world=0.12, lens=35.0,
     bg = _nodes(w).nodes.get("Background")
     bg.inputs["Color"].default_value = (1, 1, 1, 1)
     bg.inputs["Strength"].default_value = world
+    if sky_cam is not None:
+        nt = w.node_tree
+        out = [n for n in nt.nodes if n.type == "OUTPUT_WORLD"][0]
+        bg2 = nt.nodes.new("ShaderNodeBackground")
+        bg2.inputs["Strength"].default_value = sky_cam
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
+        nt.links.new(bg.outputs["Background"], mix.inputs[1])
+        nt.links.new(bg2.outputs["Background"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     sc.world = w
     cd = bpy.data.cameras.new("cam")
     cd.sensor_fit = "AUTO"
