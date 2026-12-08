@@ -17,7 +17,7 @@ TITLE = 'Homebrewing leaders have spoken out in support of the so-called ‘scut
 Q_PLAIN = ('In the past I have defended the right of the scutter extremists to engage in armed struggle. '
            'I did so because there was no alternative for those who would not bend the knee, however, ')
 Q_UNDER = 'I am not, nor ever have been a member of the Scutter Defence Forces'
-NAME, HANDLE = 'Fianna F\u00e1il insider', ''   # anonymous source: no handle
+NAME, HANDLE = 'Al Poit\u00edno', '@hooleyhomebrew'
 
 F_T = font('med', 66)
 TR_T, TITLE_LH = -2.2, 76

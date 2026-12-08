@@ -19,6 +19,8 @@ F_T = font('med', 76)
 F_Q = font('med', 54, italic=True)
 TR_T = -2.4
 TR_Q = -1.0
+ATTRIB = '\u2014 Fianna F\u00e1il insider'
+F_NAME = font('semi', 40)
 
 
 def layout():
@@ -45,6 +47,7 @@ def draw(cv, t=99.0):
     for i, ln in enumerate(ql):
         draw_text(cv, ln, L + pad - (hang if i == 0 else 0), y, F_Q, INK, 1.0, TR_Q)
         y += lh
+    draw_text(cv, ATTRIB, L, top + bh + 72, F_NAME, INK, 1.0, -0.8)    # attribution, under the box
 
 
 if __name__ == '__main__':
