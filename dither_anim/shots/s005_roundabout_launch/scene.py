@@ -264,7 +264,7 @@ def build_debris():
         o = L.sphere("puff", (0, 0, -50), 1.0, puff_m, L.ID_ORGANIC + 18, subdiv=3)
         L.displace(o, scale=0.22, strength=0.55)
         puffs.append((o, Vector((rr.choice((-1, 1)) * rr.uniform(0.7, 1.1), rr.uniform(-0.3, 2.2), 0)),
-                      rr.uniform(0.35, 0.7), 0 if k < 6 else 1))
+                      rr.uniform(0.22, 0.42), 0 if k < 6 else 1))
     return clods, puffs
 
 
@@ -320,7 +320,8 @@ def main():
                 continue
             tau = t - t0
             _, lx, ly, *_r = sample(st, t0)
-            grow = min(tau / 0.35, 1.0) * max(0.0, 1 - max(0.0, tau - 0.9) / 1.1)
+            # brief kick of dust: swells in 0.15 s, gone by 0.9 s
+            grow = min(tau / 0.15, 1.0) * max(0.0, 1 - max(0.0, tau - 0.25) / 0.65)
             s = max(0.001, size * grow)
             o.scale = (s, s, s * 0.7)
             o.location = (lx + off.x * (1 + 0.6 * tau), ly + off.y, 0.35 * s + 0.25 * tau)
