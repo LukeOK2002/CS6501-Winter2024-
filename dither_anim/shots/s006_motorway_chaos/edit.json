@@ -1,0 +1,3 @@
+{"name": "s006_motorway_chaos",
+ "segments": [{"exr": "poles", "frames": [1, 39]}, {"exr": "traffic", "frames": [1, 78]}],
+ "dissolve": [6]}

@@ -289,3 +289,18 @@ python3 dither_anim/pipeline/ditherpost.py /tmp/s002 dither_anim/out/s002_flag_b
     licence in `assets/models/CREDITS.md`. CC BY needs the credit line in
     the video description. Check the licence before use: non-commercial
     only unless it says otherwise.
+12. **Thin props need exaggerating.** Delineator posts at their real 4.5 cm
+    radius were about 2 px wide at 360 px and the dither ate them. They
+    also stood on a white line, white on white. Fatten anything thin to
+    at least 3 px at its typical distance. Give it a contrasting band, and
+    darken whatever it stands on.
+13. **Solid smoke reads as eggs.** Shaded spheres, even displaced ones, look
+    like rocks or balls in 1-bit and cast shadows. Use emissive sparks or
+    debris instead, and put them against a surface in shade (move the sun if
+    you have to) so they pop.
+14. **Choreograph collisions with a check, not by eye.** For multi-car shots,
+    build the motion from closed-form paths (`Hero`/`Traffic` in s006), place
+    the struck cars from the hero's position at the hit time, and run
+    `scene.py --seg check`. That is an SAT overlap test between every pair of
+    cars and the camera, at 48 Hz. The only contacts it reports should be the
+    scripted hits.
