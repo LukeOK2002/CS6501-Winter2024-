@@ -254,6 +254,47 @@ def smooth(o):
         p.use_smooth = True
 
 
+def import_model(path, mat, idx, rotz_deg=0.0, length=1.0, axis="Y", parent=None):
+    """Import a third-party glTF/GLB as ONE mesh: parts joined, transforms
+    baked (the glTF root carries the Y-up rotation, so world matrices are
+    kept when un-parenting), rotated about Z, scaled so its extent along
+    `axis` equals `length`, centred on its bounding box at the origin, given
+    our greyscale material and pass index. Credit models in
+    assets/models/CREDITS.md."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    ms = [o for o in new if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in ms:
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+        o.select_set(True)
+    for o in new:                      # drop the glTF's empties / cameras
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.objects.active = ms[0]
+    if len(ms) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    o.data.transform(Matrix.Rotation(math.radians(rotz_deg), 4, "Z"))
+    co = np.empty(len(o.data.vertices) * 3)
+    o.data.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    mn, mx = co.min(0), co.max(0)
+    ax = "XYZ".index(axis)
+    s = length / (mx[ax] - mn[ax])
+    c = Vector(((mn + mx) / 2).tolist())
+    o.data.transform(Matrix.Scale(s, 4) @ Matrix.Translation(-c))
+    o.data.update()
+    o.name = os.path.splitext(os.path.basename(path))[0]
+    o.data.materials.clear()
+    smooth(o)
+    return _finish(o, mat, idx, parent)
+
+
 def empty(name, loc=(0, 0, 0), parent=None):
     e = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(e)

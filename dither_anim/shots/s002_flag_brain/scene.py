@@ -156,42 +156,36 @@ def seg_room(out, frames):
 
 
 # ----------------------------------------------------------------------------
-def build_brain(mat):
-    parts = []
-    for sx in (-1, 1):
-        o = L.sphere("hemisphere", (sx * 0.355, 0, 0), 0.5, mat, 101 + (sx > 0),
-                     scale=(0.72, 1.4, 0.86), subdiv=6)
-        # flatten the medial face and the underside a little
-        for v in o.data.vertices:
-            if v.co.x * sx < -0.3:
-                v.co.x = -sx * (0.3 + (abs(v.co.x) - 0.3) * 0.35)
-            if v.co.z < -0.25:
-                v.co.z = -0.25 + (v.co.z + 0.25) * 0.55
-        tex = L.bpy.data.textures.new("gyri", "MARBLE")
-        tex.marble_type = "SHARPER"
-        tex.noise_basis_2 = "SIN"
-        tex.noise_type = "SOFT_NOISE"
-        tex.turbulence = 14.0
-        tex.noise_scale = 0.11
-        tex.noise_depth = 3
-        d = o.modifiers.new("gyri", "DISPLACE")
-        d.texture = tex
-        d.texture_coords = "GLOBAL"
-        d.strength = 0.11
-        d.mid_level = 0.5
-        parts.append(o)
-    cb = L.sphere("cerebellum", (0, -0.48, -0.42), 0.34, mat, 103, scale=(1.35, 0.8, 0.6),
-                  subdiv=5)
-    tex = L.bpy.data.textures.new("folia", "WOOD")
-    tex.wood_type = "BANDNOISE"
-    tex.noise_basis_2 = "SIN"
-    tex.turbulence = 2.0
-    tex.noise_scale = 0.06
-    d = cb.modifiers.new("folia", "DISPLACE")
-    d.texture, d.texture_coords, d.strength = tex, "GLOBAL", 0.025
-    stem = L.capsule("stem", (0, -0.15, -0.35), (0, -0.26, -0.8), 0.13, mat, 104, r1=0.1)
-    parts += [cb, stem]
-    return parts
+BRAIN_GLB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets",
+                         "models", "brain_3DPX-021161.glb")
+BRAIN_TOP = 0.42      # height of the midline crown after placement
+
+
+def build_brain(mat, parent):
+    """Third-party brain (Johnson J, NIH 3D 3DPX-021161, CC BY 4.0; see
+    assets/models/CREDITS.md). Front faces +Y, 1.55 long. Returns the mesh
+    and the flag's plant point: dead centre on the crown, in the
+    longitudinal fissure (x = 0)."""
+    o = L.import_model(BRAIN_GLB, mat, 101, rotz_deg=180.0, length=1.55, parent=parent)
+    L.bpy.context.view_layer.update()
+
+    def surf(x, y):
+        hit, loc, *_ = o.ray_cast(Vector((x, y, 5.0)), Vector((0, 0, -1)))
+        return loc.z if hit else -9.0
+
+    # crown height along the midline, read just either side of the fissure
+    # so the ray doesn't drop into the groove; take the highest point near
+    # the middle of the brain's length
+    best = None
+    for i in range(41):
+        y = -0.25 + 0.5 * i / 40
+        h = min(surf(-0.05, y), surf(0.05, y))
+        if best is None or h > best[1] + 1e-4:
+            best = (y, h)
+    y_top, z_top = best
+    o.data.transform(L.Matrix.Translation((0, 0, BRAIN_TOP - z_top)))
+    o.data.update()
+    return o, Vector((0.0, y_top, BRAIN_TOP))
 
 
 def seg_brain(out, frames):
@@ -199,9 +193,7 @@ def seg_brain(out, frames):
     cam = L.setup_render(fps=FPS, samples=48, world=0.0, lens=50)
     tissue = L.noisy("tissue", 0.5, 0.66, scale=20, rough=0.45, macro=(0.9, 1.05))
     brain = L.empty("BrainRig")
-    parts = build_brain(tissue)
-    for p in parts:
-        p.parent = brain
+    _, plant = build_brain(tissue, brain)
     # key: soft top light (like the TV glow from the front), plus a hard rim
     L.area_light((0.8, 3.2, 3.2), (0, 0, 0), 2.5, 260.0)
     L.area_light((-3.0, -3.0, 1.5), (0, 0, 0.2), 0.6, 140.0)
@@ -217,7 +209,6 @@ def seg_brain(out, frames):
     flag = L.Flag(img, width=0.95, height=0.5, nu=40, nv=20, idx=111, parent=rig)
     flag.obj.location = (0.02, 0, pole_len - 0.02)
 
-    plant = Vector((0.36, 0.25, 0.42))          # point on the right hemisphere top
     t_drop, t_hit = 1.0, 1.42
 
     def pose(f):
@@ -249,10 +240,10 @@ def seg_brain(out, frames):
         # three-quarter hero angle
         u = ease(t / 6.0)
         ang = math.radians(-160 + 115 * u)
-        r = 3.9 + 0.9 * ease((t - 1.0) / 2.5)
+        r = 3.9 + 1.25 * ease((t - 1.0) / 2.5)
         cam.location = (r * math.sin(-ang), r * math.cos(ang), 1.3 + 0.9 * u)
         k2 = ease((t - 1.0) / 2.5)
-        L.look_at(cam, (0.3 * k2, -0.05 * k2, 0.05 + 0.8 * k2))
+        L.look_at(cam, (plant.x * k2, plant.y * k2, 0.05 + 0.6 * k2))
     L.render_loop(os.path.join(out, "brain"), frames, pose,
                   tone={"exposure": 1.0, "black": 0.03, "white": 0.85, "gamma": 1.0})
 

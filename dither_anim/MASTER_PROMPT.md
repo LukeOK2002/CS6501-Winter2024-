@@ -278,3 +278,14 @@ python3 dither_anim/pipeline/ditherpost.py /tmp/s002 dither_anim/out/s002_flag_b
    bright while shadows stay deep.
 10. **A chase cam that follows height kills a jump.** With the camera rising
     with the car, the airborne car looked grounded. Lag the camera in height.
+11. **Organic hero props: source them, don't model them.** The procedural
+    brain read as a lumpy blob. A scanned model from NIH 3D (CC BY) looked
+    right straight away. Load models with `L.import_model(path, mat, idx,
+    rotz_deg, length)`, which joins the parts, keeps world matrices (the glTF
+    root carries the Y-up flip), and scales and centres the result. Swap
+    their materials for ours, and find contact points (e.g. where a flag goes
+    in) by ray-casting the surface rather than hard-coding coordinates. Keep
+    the files in `assets/models/` and record title, author, source and
+    licence in `assets/models/CREDITS.md`. CC BY needs the credit line in
+    the video description. Check the licence before use: non-commercial
+    only unless it says otherwise.
