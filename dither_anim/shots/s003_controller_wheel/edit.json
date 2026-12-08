@@ -1,0 +1,3 @@
+{"name": "s003_controller_wheel",
+ "segments": [{"exr": "couch", "frames": [1, 42]}, {"exr": "drive", "frames": [1, 60]}],
+ "dissolve": [6]}
