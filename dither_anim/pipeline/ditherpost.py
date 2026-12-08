@@ -4,9 +4,11 @@
 Multilayer EXR (Combined, Depth, Normal, Object Index) + meta.json
   -> tone curve -> world/hero-anchored ordered dither -> ID/normal/depth
      outlines (contrast-inverting) -> two-ink palette -> nearest upscale
+  -> crisp (non-dithered) Space Grotesk title overlay
   -> PNG frames, MP4, GIF.
 
     python3 ditherpost.py EXR_DIR OUT_DIR [--name shot] [--scale 3]
+        [--kicker "SHOT 001"] [--title "Lane Change"] [--subtitle "..."]
 """
 import argparse
 import glob
@@ -16,7 +18,7 @@ import subprocess
 
 import numpy as np
 import OpenEXR
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 # --- Look constants (the "style bible" in code) -----------------------------
 INK = (0x24, 0x22, 0x1A)      # warm near-black
@@ -130,15 +132,79 @@ def to_rgb(bit, scale):
     return img
 
 
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets",
+                    "fonts", "SpaceGrotesk-VF.ttf")
+
+
+def _font(size, weight):
+    f = ImageFont.truetype(FONT, size)
+    f.set_variation_by_name(weight)
+    return f
+
+
+def _tracked(draw, xy, text, font, tracking, **kw):
+    """Draw text with letter-spacing (PIL has no native tracking)."""
+    x, y = xy
+    for ch in text:
+        draw.text((x, y), ch, font=font, **kw)
+        x += font.getlength(ch) + tracking
+    return x
+
+
+def make_overlay(W, H, kicker="", title="", subtitle=""):
+    """Typography layer: Space Grotesk, top-left, NOT dithered. Sizes scale
+    with output width (designed at 1080 px). Paper text, ink stroke, so it
+    stays legible over any dither."""
+    k = W / 1080
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    ink, paper = INK + (255,), PAPER + (255,)
+    x, y = round(72 * k), round(84 * k)
+    sw = max(2, round(5 * k))
+    if kicker:
+        f = _font(round(30 * k), "Medium")
+        _tracked(d, (x, y), kicker.upper(), f, 5 * k, fill=paper,
+                 stroke_width=sw, stroke_fill=ink)
+        y += round(48 * k)
+    if title:
+        f = _font(round(84 * k), "Bold")
+        d.text((x, y), title, font=f, fill=paper, stroke_width=round(sw * 1.4),
+               stroke_fill=ink)
+        y += round(100 * k)
+    if subtitle:
+        f = _font(round(34 * k), "Regular")
+        d.text((x, y), subtitle, font=f, fill=paper, stroke_width=sw,
+               stroke_fill=ink)
+    return ov
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("exr_dir")
     ap.add_argument("out_dir")
     ap.add_argument("--name", default="shot")
     ap.add_argument("--scale", type=int, default=3)
+    ap.add_argument("--kicker", default="", help="small tracked caps line")
+    ap.add_argument("--title", default="", help="headline")
+    ap.add_argument("--subtitle", default="")
     ap.add_argument("--no-video", action="store_true")
     a = ap.parse_args()
     meta = json.load(open(os.path.join(a.exr_dir, "meta.json")))
+    W, H = (r * a.scale for r in meta["res"])
+    overlay = None
+    if a.kicker or a.title or a.subtitle:
+        overlay = make_overlay(W, H, a.kicker, a.title, a.subtitle)
+    os.makedirs(a.out_dir, exist_ok=True)
+    ov_path = os.path.join(a.out_dir, f"{a.name}_overlay.png")
+    if overlay:
+        overlay.save(ov_path)
+
+    def still(bit):
+        img = Image.fromarray(to_rgb(bit, a.scale)).convert("RGBA")
+        if overlay:
+            img.alpha_composite(overlay)
+        return img.convert("RGB")
+
     frames_dir = os.path.join(a.out_dir, "frames")
     os.makedirs(frames_dir, exist_ok=True)
     paths = sorted(glob.glob(os.path.join(a.exr_dir, "f_*.exr")))
@@ -149,21 +215,26 @@ def main():
         if i == 1 or fnum == "60":
             Image.fromarray((v * 255).astype(np.uint8)).save(
                 os.path.join(a.out_dir, f"{a.name}_tone_f{fnum}.png"))
-            Image.fromarray(to_rgb(bit, a.scale)).save(
-                os.path.join(a.out_dir, f"{a.name}_still_f{fnum}.png"))
+            still(bit).save(os.path.join(a.out_dir, f"{a.name}_still_f{fnum}.png"))
     if a.no_video:
         return
     fps = str(meta.get("fps", 24))
-    W, H = (r * a.scale for r in meta["res"])
     src = os.path.join(frames_dir, "d_%04d.png")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", fps, "-i", src,
-                    "-vf", f"scale={W}:{H}:flags=neighbor", "-c:v", "libx264",
-                    "-preset", "slow", "-crf", "12", "-tune", "grain",
-                    "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+    ins = ["-framerate", fps, "-i", src] + (["-i", ov_path] if overlay else [])
+    up = f"[0:v]scale={W}:{H}:flags=neighbor"
+    vf = up + ("[b];[b][1:v]overlay=0:0" if overlay else "") + ",format=yuv420p"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", vf,
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "12",
+                    "-tune", "grain", "-movflags", "+faststart",
                     os.path.join(a.out_dir, f"{a.name}.mp4")], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", fps, "-i", src,
-                    "-vf", "scale=iw*2:ih*2:flags=neighbor,split[a][b];[a]palettegen="
-                    "max_colors=2:reserve_transparent=0[p];[b][p]paletteuse=dither=none",
+    # GIF at 2/3 size; a few extra palette entries for the anti-aliased type
+    gw, gh = W * 2 // 3, H * 2 // 3
+    g = f"[0:v]scale={gw}:{gh}:flags=neighbor"
+    if overlay:
+        g += f"[b];[1:v]scale={gw}:{gh}:flags=lanczos[o];[b][o]overlay=0:0"
+    g += (",split[a][c];[a]palettegen=max_colors=%d:reserve_transparent=0[p];"
+          "[c][p]paletteuse=dither=none" % (16 if overlay else 2))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", g,
                     "-loop", "0", os.path.join(a.out_dir, f"{a.name}.gif")], check=True)
 
 

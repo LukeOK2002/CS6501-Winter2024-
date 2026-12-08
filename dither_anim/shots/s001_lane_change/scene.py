@@ -6,6 +6,7 @@ Stage 2-4 of the pipeline (see MASTER_PROMPT.md): build the scene in Blender
 (bpy), light it in greyscale and render the data passes to multilayer EXR.
 
     python3 scene.py --out /path/to/exr_dir [--frames 1-144] [--samples 48]
+                     [--res 360x480] [--ground-width 27] [--lead 6]
 
 Writes   <out>/f_0001.exr ...  and  <out>/meta.json  (per-frame camera pixel
 shift + hero screen position, consumed by the dither post-process so the
@@ -25,16 +26,17 @@ from mathutils import Vector
 # ----------------------------------------------------------------------------
 # Shot spec (mirrors the SHOT SPEC block in MASTER_PROMPT.md)
 # ----------------------------------------------------------------------------
-RES_X, RES_Y = 640, 360          # native 1-bit resolution
+# Series default: 1080x1440 delivery = 360x480 native x3 (see MASTER_PROMPT)
+RES_X, RES_Y = 360, 480          # native 1-bit resolution
 FPS = 24
 DURATION_S = 6.0
 N_FRAMES = int(DURATION_S * FPS)  # 144
-GROUND_WIDTH_M = 42.0             # metres of ground visible across the frame
+GROUND_WIDTH_M = 27.0             # metres of ground visible across the frame
 CAM_HEIGHT = 80.0                 # long lens, high camera: near-orthographic
 PX_M = GROUND_WIDTH_M / RES_X     # metres per pixel on the ground plane
 CAR_SPEED = 11.0                  # m/s (~40 km/h)
 LANE = 1.75                       # lane centre offset from road centre
-CAM_LEAD = 4.0                    # camera looks ahead of the car
+CAM_LEAD = 6.0                    # camera looks ahead (keeps car below title)
 
 # Pass-index groups (drive the outline rules in the post-process)
 ID_GROUND, ID_KERB = 0, 1
@@ -515,12 +517,19 @@ def setup_render(samples):
 
 
 def main():
+    global RES_X, RES_Y, GROUND_WIDTH_M, PX_M, CAM_LEAD
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--frames", default=f"1-{N_FRAMES}")
     ap.add_argument("--samples", type=int, default=48)
+    ap.add_argument("--res", default=f"{RES_X}x{RES_Y}")
+    ap.add_argument("--ground-width", type=float, default=GROUND_WIDTH_M)
+    ap.add_argument("--lead", type=float, default=CAM_LEAD)
     a = ap.parse_args(argv)
+    RES_X, RES_Y = (int(v) for v in a.res.split("x"))
+    GROUND_WIDTH_M, CAM_LEAD = a.ground_width, a.lead
+    PX_M = GROUND_WIDTH_M / RES_X
     f0, f1 = (int(v) for v in a.frames.split("-"))
     os.makedirs(a.out, exist_ok=True)
 

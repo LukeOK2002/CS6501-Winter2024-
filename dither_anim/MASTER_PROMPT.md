@@ -24,18 +24,24 @@ Follow the house pipeline in dither_anim/ exactly:
      supply them.
   3. Design every material in GREYSCALE ONLY, with deliberate value grouping
      (Part B §3). Light with one hard key light plus a low ambient fill.
-  4. Render Cycles at native 640x360: Combined, Depth, Normal and Object
-     Index, as multilayer EXR, plus meta.json (camera pixel shift and hero
-     screen position per frame).
+  4. Render Cycles at native 360x480 (portrait 3:4): Combined, Depth,
+     Normal and Object Index, as multilayer EXR, plus meta.json (camera pixel
+     shift and hero screen position per frame). Keep the top ~22% of the
+     frame free of key action: the title lives there.
   5. Post-process with dither_anim/pipeline/ditherpost.py: tone curve, then
      world- and hero-anchored Bayer dither, then contrast-inverting outlines,
-     then the two-ink palette, then a 3x nearest-neighbour upscale.
-  6. Deliver an MP4 (1920x1080), a GIF, and a tone-vs-dither still for review.
+     then the two-ink palette, then a 3x nearest-neighbour upscale to
+     1080x1440, then the typography overlay. The overlay is Space Grotesk,
+     top-left, drawn crisp and anti-aliased at full output resolution and
+     NEVER dithered: a tracked-caps kicker, a Bold title and an optional
+     Regular subtitle, in paper ink with an ink stroke.
+  6. Deliver a 1080x1440 MP4, a GIF, and a tone-vs-dither still for review.
   7. Review a dithered still BEFORE the full render, and fix value and
      outline problems at the source (scene or tone), not with post hacks.
      Run the QA checklist (Part D) and report honestly what still looks off.
 
-Never: colour, greys in the final frames, blur, motion blur, film grain,
+Never: colour, greys in the image layer (only the type may anti-alias),
+blur, motion blur, film grain,
 bilinear scaling, error-diffusion dither (it boils frame to frame), or a
 dither pattern glued to the screen while the camera moves.
 ```
@@ -47,8 +53,9 @@ dither pattern glued to the screen while the camera moves.
 ### 1. Format
 | Property | Value |
 |---|---|
-| Native resolution | **640 × 360** (every pixel is a decision) |
-| Delivery | 1920 × 1080 (×3 nearest-neighbour), MP4 H.264 crf 12 + 2-colour GIF |
+| Native resolution | **360 × 480**, portrait 3:4 (every pixel is a decision) |
+| Delivery | **1080 × 1440** (×3 nearest-neighbour), MP4 H.264 crf 12 + GIF (720 × 960) |
+| Typography | **Space Grotesk** (`assets/fonts`, OFL), top-left, not dithered (see §7) |
 | Frame rate | 24 fps (motion is smooth; the dither, not the timing, carries the style) |
 | Inks | **Ink `#24221A`** (warm near-black) / **Paper `#E8E3CC`** (aged cream) |
 | Alternate inks | Cold `#1B1F24`/`#D9E4E8` · Sepia `#2E1F12`/`#EBD9B4` · Phosphor `#0F1A0F`/`#9EE89E` |
@@ -110,6 +117,23 @@ Rules:
 - Motion comes from physical models (eased paths, heading from velocity,
   steering from curvature), never linear keyframes.
 
+### 7. Typography overlay (series standard)
+- The font is **Space Grotesk** (variable: Light/Regular/Medium/Bold), shipped
+  at `assets/fonts/SpaceGrotesk-VF.ttf` with its OFL licence.
+- It goes **on top of** the 1-bit image after the upscale, so it is never
+  dithered and never pixelated. It is the only anti-aliased element in the
+  frame.
+- Layout, designed at 1080 px wide and scaled with the output width:
+  | Element | Weight | Size | Notes |
+  |---|---|---|---|
+  | Kicker | Medium | 30 px | UPPERCASE, +5 px tracking, at x 72 / y 84 |
+  | Title | Bold | 84 px | Sentence case, 48 px below the kicker |
+  | Subtitle | Regular | 34 px | Optional, 100 px below the title |
+- Colour is paper fill with an ink stroke (5 px, 7 px on the title), so it stays
+  legible over any dither density.
+- Keep the **top ~22 %** of the frame (≈ 320 px of 1440) clear of key action.
+  Static type: it is composited identically on every frame.
+
 ---
 
 ## Part C — Shot spec template
@@ -125,7 +149,8 @@ Set dressing: <list of procedural elements with pass-index groups>
 Hero:         <construction, parts, pass indices 100+>
 Motion:       <path function, timing beats, secondary motion>
 Inks:         <default or alternate>
-Deliver:      MP4 1920x1080, GIF, tone/dither still
+Overlay:      Kicker "<SHOT nnn · ...>"  Title "<...>"  Subtitle "<... or none>"
+Deliver:      MP4 1080x1440, GIF, tone/dither still
 ```
 
 ### Shot 001 (test), as specced
@@ -134,8 +159,10 @@ SHOT 001 — Lane Change
 Brief:        Top-down: a car drives in the left lane, then veers across into
               the right lane, overshoots slightly and settles.
 Duration:     6.0 s @ 24 fps (144 frames)
-Camera:       Straight down from 80 m, 68.6 mm lens (42 m of ground across
-              frame); follows the car in Y with a 4 m lead, snapped to 1 px.
+Camera:       Straight down from 80 m, 106.7 mm lens (27 m of ground across
+              the 360 px frame); follows the car in Y with a 6 m lead (car
+              sits below the title), snapped to 1 px.
+              (The first test was rendered landscape: 640x360, 42 m, 4 m lead.)
 Key light:    Sun from upper-left, ~39° elevation, 0.8° angle. Fill: world 0.12
 Value plan:   Car=Light  Road=Mid/Dense  Paving=Light  Shadows=Dense/Solid
 Set dressing: two-lane road (broken centre line, edge lines, tar patches,
@@ -147,6 +174,8 @@ Hero:         Saloon car from primitives: body, bonnet, tapered glass
 Motion:       y = 11 m/s · t;  x eased (quintic) from −1.75 m to +1.75 m over
               t = 1.6–3.6 s, with a 0.3 m overshoot that decays; yaw from
               velocity, front-wheel steer from path curvature.
+Overlay:      Kicker "Shot 001 · Test"  Title "Lane Change"
+              Subtitle "Left lane → right lane"
 ```
 
 ---
@@ -159,6 +188,8 @@ Motion:       y = 11 m/s · t;  x eased (quintic) from −1.75 m to +1.75 m over
 - [ ] Static scenery doesn't shimmer during camera moves (world anchor), and the hero doesn't crawl (hero anchor).
 - [ ] Motion is eased and physically plausible (heading follows velocity).
 - [ ] Upscaled with nearest-neighbour only; MP4 crf ≤ 12 so pixel edges stay crisp.
+- [ ] Output is 1080 × 1440, and the title block doesn't cover the hero at any frame.
+- [ ] The type is crisp Space Grotesk; only the type has anti-aliased pixels.
 
 ---
 
@@ -167,7 +198,8 @@ Motion:       y = 11 m/s · t;  x eased (quintic) from −1.75 m to +1.75 m over
 ```
 dither_anim/
   MASTER_PROMPT.md              this file
-  pipeline/ditherpost.py        EXR passes -> 1-bit frames -> MP4/GIF
+  pipeline/ditherpost.py        EXR passes -> 1-bit frames -> overlay -> MP4/GIF
+  assets/fonts/                 Space Grotesk variable TTF + OFL licence
   shots/s001_lane_change/
     scene.py                    bpy scene build + render (spec in header)
   out/s001_lane_change/         deliverables (mp4, gif, stills)
@@ -178,7 +210,10 @@ pip install bpy OpenEXR numpy pillow          # bpy wheel = headless Blender
 python3 dither_anim/shots/s001_lane_change/scene.py --out /tmp/exr --frames 60-60   # look-dev still
 python3 dither_anim/pipeline/ditherpost.py /tmp/exr /tmp/post --no-video            # review still
 python3 dither_anim/shots/s001_lane_change/scene.py --out /tmp/exr                  # full render
-python3 dither_anim/pipeline/ditherpost.py /tmp/exr dither_anim/out/s001_lane_change --name s001_lane_change
+python3 dither_anim/pipeline/ditherpost.py /tmp/exr dither_anim/out/s001_lane_change \
+    --name s001_lane_change --kicker "Shot 001 · Test" --title "Lane Change" \
+    --subtitle "Left lane → right lane"
+# scene.py takes --res WxH --ground-width M --lead M to reframe (e.g. a 640x360 landscape one-off)
 ```
 
 ### Lessons learned (keep adding)
