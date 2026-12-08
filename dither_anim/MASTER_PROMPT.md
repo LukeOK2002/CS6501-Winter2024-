@@ -20,18 +20,23 @@ read like a moving etching on old paper, not like a filter over a photo.
 Follow the house pipeline in dither_anim/ exactly:
   1. Turn my brief into a SHOT SPEC (Part C) and show it before building.
   2. Build the scene procedurally with Blender's Python API (bpy, headless) in
-     dither_anim/shots/<id>_<slug>/scene.py. Use no imported assets unless I
-     supply them.
+     dither_anim/shots/<id>_<slug>/scene.py, using the shared toolkit
+     dither_anim/pipeline/lib3d.py (materials, hero car, roads, trees, flag,
+     render loop). Use no imported assets unless I supply them. Multi-part
+     shots are SEGMENTS (--seg name) joined by an edit.json with 1-bit
+     dither dissolves; anything shown on a screen inside the shot is its own
+     PNG insert segment, played back as an image-sequence texture.
   3. Design every material in GREYSCALE ONLY, with deliberate value grouping
      (Part B §3). Light with one hard key light plus a low ambient fill.
-  4. Render Cycles at native 360x480 (portrait 3:4): Combined, Depth,
+  4. Render Cycles at native 360x480 (portrait 3:4), 12 fps: Combined, Depth,
      Normal and Object Index, as multilayer EXR, plus meta.json (camera pixel
-     shift and hero screen position per frame). Keep the top ~22% of the
-     frame free of key action: the title lives there.
+     shift and hero screen position per frame, plus the shot's tone curve).
+     If the shot has a title, keep the top ~22% of the frame free of key
+     action: the title lives there.
   5. Post-process with dither_anim/pipeline/ditherpost.py: tone curve, then
      world- and hero-anchored Bayer dither, then contrast-inverting outlines,
      then the two-ink palette, then a 3x nearest-neighbour upscale to
-     1080x1440, then the typography overlay. The overlay is Space Grotesk,
+     1080x1440, then (only if I ask for titles) the typography overlay. It is Space Grotesk,
      top-left, drawn crisp and anti-aliased at full output resolution and
      NEVER dithered: a tracked-caps kicker, a Bold title and an optional
      Regular subtitle, in paper ink with an ink stroke.
@@ -56,7 +61,7 @@ dither pattern glued to the screen while the camera moves.
 | Native resolution | **360 × 480**, portrait 3:4 (every pixel is a decision) |
 | Delivery | **1080 × 1440** (×3 nearest-neighbour), MP4 H.264 crf 12 + GIF (720 × 960) |
 | Typography | **Space Grotesk** (`assets/fonts`, OFL), top-left, not dithered (see §7) |
-| Frame rate | 24 fps (motion is smooth; the dither, not the timing, carries the style) |
+| Frame rate | **12 fps** (animated "on twos"; the MP4 is muxed at 24 fps with each frame held twice so every player plays it smoothly) |
 | Inks | **Ink `#24221A`** (warm near-black) / **Paper `#E8E3CC`** (aged cream) |
 | Alternate inks | Cold `#1B1F24`/`#D9E4E8` · Sepia `#2E1F12`/`#EBD9B4` · Phosphor `#0F1A0F`/`#9EE89E` |
 
@@ -115,9 +120,21 @@ Rules:
   gives slight parallax and keeps the 3D convincing.
 - Snap camera translation to whole ground pixels.
 - Motion comes from physical models (eased paths, heading from velocity,
-  steering from curvature), never linear keyframes.
+  steering from curvature, ballistic flight, damped bounces), never linear
+  keyframes. At 12 fps each frame must read on its own, so favour clear poses
+  over subtle in-betweens.
+- **Free-moving cameras** (chase, POV, orbit) use screen-space dither
+  (`cam_shift_px` 0). World anchoring applies to locked-off or panning
+  top-down shots only.
+- **Chase cameras:** lag behind the subject, lag *more* in height (so a jump
+  lifts the car out of frame level), never pass through set geometry, and
+  shake with a decaying shake on impacts.
+- **Transitions** are 1-bit dissolves (16×16 Bayer threshold sweep, ~6
+  frames), usually on a push-in: into a head, into a TV screen.
 
-### 7. Typography overlay (series standard)
+### 7. Typography overlay (when titles are wanted)
+- Titles are optional per shot. Tonight's batch (S002–S005) is delivered
+  without titles, for adding in the edit.
 - The font is **Space Grotesk** (variable: Light/Regular/Medium/Bold), shipped
   at `assets/fonts/SpaceGrotesk-VF.ttf` with its OFL licence.
 - It goes **on top of** the 1-bit image after the upscale, so it is never
@@ -141,7 +158,8 @@ Rules:
 ```
 SHOT <id> — <title>
 Brief:        <one sentence of what happens>
-Duration:     <s> @ 24 fps  (<frames> frames)
+Duration:     <s> @ 12 fps  (<frames> frames)
+Segments:     <name: frames, what it shows>   Edit: <seg a | dissolve n | seg b>
 Camera:       <type, height/lens, framing, motion; what is snapped>
 Key light:    <direction/elevation, softness>  Fill: <world strength>
 Value plan:   Hero=<band>  Ground=<band>  Shadows=<band>  Accents=<band>
@@ -149,7 +167,7 @@ Set dressing: <list of procedural elements with pass-index groups>
 Hero:         <construction, parts, pass indices 100+>
 Motion:       <path function, timing beats, secondary motion>
 Inks:         <default or alternate>
-Overlay:      Kicker "<SHOT nnn · ...>"  Title "<...>"  Subtitle "<... or none>"
+Overlay:      none | Kicker "<SHOT nnn · ...>"  Title "<...>"  Subtitle "<...>"
 Deliver:      MP4 1080x1440, GIF, tone/dither still
 ```
 
@@ -188,8 +206,10 @@ Overlay:      Kicker "Shot 001 · Test"  Title "Lane Change"
 - [ ] Static scenery doesn't shimmer during camera moves: under 1 % of ground pixels flip between frames (Lessons §3). The hero doesn't crawl (hero anchor).
 - [ ] Motion is eased and physically plausible (heading follows velocity).
 - [ ] Upscaled with nearest-neighbour only; MP4 crf ≤ 12 so pixel edges stay crisp.
-- [ ] Output is 1080 × 1440, and the title block doesn't cover the hero at any frame.
-- [ ] The type is crisp Space Grotesk; only the type has anti-aliased pixels.
+- [ ] Output is 1080 × 1440 at 12 fps (muxed at 24 fps). If titled, the title block doesn't cover the hero at any frame.
+- [ ] If titled, the type is crisp Space Grotesk; only the type has anti-aliased pixels.
+- [ ] Directions are right: steering wheel rotation matches the turn, and traffic side matches the country (Ireland/UK: keep left, right-hand drive).
+- [ ] Contact sheet reviewed: first, middle, last, and every beat (transition, impact).
 
 ---
 
@@ -198,11 +218,16 @@ Overlay:      Kicker "Shot 001 · Test"  Title "Lane Change"
 ```
 dither_anim/
   MASTER_PROMPT.md              this file
-  pipeline/ditherpost.py        EXR passes -> 1-bit frames -> overlay -> MP4/GIF
+  pipeline/ditherpost.py        EXR passes -> 1-bit frames -> (edit/dissolve) -> overlay -> MP4/GIF
+  pipeline/lib3d.py             shared bpy toolkit (materials, car, road, trees, flag, render loop)
   assets/fonts/                 Space Grotesk variable TTF + OFL licence
   shots/s001_lane_change/
     scene.py                    bpy scene build + render (spec in header)
-  out/s001_lane_change/         deliverables (mp4, gif, stills)
+  shots/s002_flag_brain/        TV flag -> brain flag  (segments tv, room, brain + edit.json)
+  shots/s003_controller_wheel/  gamepad POV -> RHD steering wheel (game, couch, drive)
+  shots/s004_gta_graph/         3D line graph, spike after Nov 1997 (illustrative data)
+  shots/s005_roundabout_launch/ chase cam, car launched off a roundabout mound
+  out/<shot>/                   deliverables (mp4, stills; gifs and frames are git-ignored)
 ```
 
 ```bash
@@ -214,6 +239,11 @@ python3 dither_anim/pipeline/ditherpost.py /tmp/exr dither_anim/out/s001_lane_ch
     --name s001_lane_change --kicker "Shot 001 · Test" --title "Lane Change" \
     --subtitle "Left lane → right lane"
 # scene.py takes --res WxH --ground-width M --lead M to reframe (e.g. a 640x360 landscape one-off)
+
+# segmented shot (inserts first: later segments use them as textures)
+for s in tv room brain; do python3 dither_anim/shots/s002_flag_brain/scene.py --seg $s --out /tmp/s002; done
+python3 dither_anim/pipeline/ditherpost.py /tmp/s002 dither_anim/out/s002_flag_brain \
+    --edit dither_anim/shots/s002_flag_brain/edit.json
 ```
 
 ### Lessons learned (keep adding)
@@ -230,3 +260,21 @@ python3 dither_anim/pipeline/ditherpost.py /tmp/exr dither_anim/out/s001_lane_ch
 4. **Perspective pushes tall objects outward.** A roof ridge at 8 m sits about 11%
    further from the frame centre than its footprint does. Place tall objects
    closer to the centre than the plan suggests.
+5. **Light sources have to be lights, not just bright pixels.** An emissive TV
+   screen bright enough to light the room blows out its own picture. Keep the
+   screen emission low (~1.3) so the image reads, and add an invisible area
+   light of the same size in front of it for the spill.
+6. **Big occluders kill backlight.** A tall back wall shaded the whole floor
+   from a low sun behind it. Set `visible_shadow = False` on set pieces that
+   are only backdrops.
+7. **Far ground at grazing angles inked a black band on the horizon.** The depth
+   second difference grows with distance. A depth edge now also needs the jump to
+   be 3× the gradient on the other side.
+8. **Sign conventions bite.** Heading uses +Z (left) as positive, so the
+   steering angle is negative for a right turn. The wheel first turned the wrong
+   way. Check direction on a contact sheet, every time.
+9. **Read the sky separately.** `sky_cam` sets the sky the camera sees (paper)
+   apart from the sky that lights the scene (low), so outdoor backdrops can be
+   bright while shadows stay deep.
+10. **A chase cam that follows height kills a jump.** With the camera rising
+    with the car, the airborne car looked grounded. Lag the camera in height.
