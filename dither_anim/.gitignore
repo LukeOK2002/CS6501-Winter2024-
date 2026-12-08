@@ -1,2 +1,3 @@
 out/*/frames/
+out/*/*.gif
 __pycache__/

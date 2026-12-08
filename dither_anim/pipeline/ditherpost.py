@@ -68,7 +68,7 @@ def threshold_map(h, w, ground_shift, hero_mask, hero_px):
     yy, xx = np.mgrid[0:h, 0:w]
     # world-anchored: the ground scrolls down by ground_shift px as the camera
     # rises, so index the pattern in ground coordinates
-    t = BAYER8[(yy + ground_shift) % 8, xx % 8]
+    t = BAYER8[(yy - ground_shift) % 8, xx % 8]
     if hero_mask is not None:
         hx, hy = (int(round(c)) for c in hero_px)
         th = BAYER8[(yy - hy) % 8, (xx - hx) % 8]   # hero-anchored
