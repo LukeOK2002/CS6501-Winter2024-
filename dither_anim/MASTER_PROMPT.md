@@ -185,7 +185,7 @@ Overlay:      Kicker "Shot 001 · Test"  Title "Lane Change"
 - [ ] The hero reads in silhouette within a quarter of a second, in a different value band from its background.
 - [ ] Cast shadows read as graphic shapes; no large areas of featureless mid-grey checkerboard.
 - [ ] No outline artefacts: no lit "strips" on grazing walls, no scribbles inside foliage, no doubled lines.
-- [ ] Static scenery doesn't shimmer during camera moves (world anchor), and the hero doesn't crawl (hero anchor).
+- [ ] Static scenery doesn't shimmer during camera moves: under 1 % of ground pixels flip between frames (Lessons §3). The hero doesn't crawl (hero anchor).
 - [ ] Motion is eased and physically plausible (heading follows velocity).
 - [ ] Upscaled with nearest-neighbour only; MP4 crf ≤ 12 so pixel edges stay crisp.
 - [ ] Output is 1080 × 1440, and the title block doesn't cover the hero at any frame.
@@ -223,6 +223,10 @@ python3 dither_anim/pipeline/ditherpost.py /tmp/exr dither_anim/out/s001_lane_ch
 2. **Grazing-angle walls lit up as solid paper strips.** A first-difference
    depth test flagged every pixel of the steep wall as an edge. Use the second
    difference.
-3. **Perspective pushes tall objects outward.** A roof ridge at 8 m sits about 11%
+3. **Measure flicker, don't eyeball it.** Compare consecutive frames on
+   ground-only pixels (pass index 0) after undoing the camera shift. The first
+   render had 12.9 % of those pixels flipping because the world-anchor offset had
+   the wrong sign; after the fix it was 0.3 %. Target: < 1 %.
+4. **Perspective pushes tall objects outward.** A roof ridge at 8 m sits about 11%
    further from the frame centre than its footprint does. Place tall objects
    closer to the centre than the plan suggests.
