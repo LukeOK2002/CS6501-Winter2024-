@@ -59,7 +59,7 @@
  },
  "s009_americanisation": {
   "dirs": [
-   "out/s003_controller_wheel",
+   "out/s009_americanisation/s003_fast",
    "out/s002_flag_brain"
   ],
   "join": [
@@ -69,21 +69,21 @@
   "captions": [
    "After spending hours driving on the wrong side of the road...",
    "It becomes almost impossible to avoid in real life",
-   "this is due to a process known as ‘subconscious Americanisation’",
+   "This is due to a process known as **‘subconscious Americanisation’**",
    "Prolonged exposure to American culture irreversibly changes your brain’s structure"
   ],
   "swaps": [
    [
-    37,
-    42
+    35,
+    40
    ],
    [
-    91,
-    96
+    89,
+    94
    ],
    [
-    133,
-    138
+    131,
+    136
    ]
   ]
  }

@@ -1,0 +1,3 @@
+{"name": "s003_fast",
+ "segments": [{"exr": "couch", "frames": [1, 40]}, {"exr": "drive", "frames": [1, 60]}],
+ "dissolve": [6]}

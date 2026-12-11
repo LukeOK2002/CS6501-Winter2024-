@@ -41,15 +41,31 @@ FADE = 300           # px of ombre below the solid panel
 PAD_BELOW = 34       # solid paper below the last line before the fade begins
 
 
-def wrap(text, font, width):
-    lines, cur = [], ""
-    for w in text.replace("GTA VI", "GTA\u00a0VI").split(" "):     # never split "GTA VI"
-        t = (cur + " " + w).strip()
-        if font.getlength(t) <= width or not cur:
-            cur = t
-        else:
+def tokens(text):
+    """Words with a bold flag. **...** marks bold spans; "GTA VI" never splits."""
+    out, bold = [], False
+    for w in text.replace("GTA VI", "GTA\u00a0VI").split(" "):
+        b0 = bold
+        if w.startswith("**"):
+            w, b0, bold = w[2:], True, True
+        if w.endswith("**") or "**" in w:
+            w, bold = w.replace("**", ""), False
+        out.append((w, b0))
+    return out
+
+
+def wrap(toks, fonts, width):
+    space = fonts[False].getlength(" ")
+    lines, cur, cw = [], [], 0.0
+    for w, b in toks:
+        ww = fonts[b].getlength(w)
+        add = ww + (space if cur else 0)
+        if cur and cw + add > width:
             lines.append(cur)
-            cur = w
+            cur, cw = [(w, b)], ww
+        else:
+            cur.append((w, b))
+            cw += add
     if cur:
         lines.append(cur)
     return lines
@@ -57,12 +73,17 @@ def wrap(text, font, width):
 
 def text_layer(text, font):
     """RGBA layer with just the text (ink), and the y where the text block ends."""
+    fonts = {False: font, True: _font(SIZE, "Bold")}
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     y = TOP
     step = round(SIZE * LEAD)
-    for ln in wrap(text, font, W - 2 * MARGIN_X):
-        d.text((MARGIN_X, y), ln, font=font, fill=INK + (255,))
+    space = font.getlength(" ")
+    for ln in wrap(tokens(text), fonts, W - 2 * MARGIN_X):
+        x = MARGIN_X
+        for w, b in ln:
+            d.text((x, y), w, font=fonts[b], fill=INK + (255,))
+            x += fonts[b].getlength(w) + space
         y += step
     return lay, y - step + round(SIZE * 1.05)
 
