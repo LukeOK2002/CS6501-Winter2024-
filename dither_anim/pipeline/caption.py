@@ -60,7 +60,7 @@ def wrap(toks, fonts, width):
     for w, b in toks:
         ww = fonts[b].getlength(w)
         add = ww + (space if cur else 0)
-        if cur and cw + add > width:
+        if cur and cw + add > width + 4:          # a few px of slack inside the margin
             lines.append(cur)
             cur, cw = [(w, b)], ww
         else:
