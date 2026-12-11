@@ -1,3 +1,4 @@
 out/*/frames/
 out/*/*.gif
 __pycache__/
+out/*/captioned/
