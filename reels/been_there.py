@@ -702,9 +702,9 @@ def bedroom(cv, t):
 
 # ---------------------------------------------------------------- frame
 SUB_A = L([[("Your friend pays for a round of drinks", INK)], [("or a meal,", INK)]],
-          [[("Un ami paie une tournée", INK)], [("ou le resto,", INK)]])
+          [[("Un pote paie la tournée", INK)], [("ou le resto…", INK)]])
 SUB_B = L([[("then the next morning,", INK)], [("the payment request", OR), (" arrives.", INK)]],
-          [[("et le lendemain matin,", INK)], [("la demande Lydia", OR), (" arrive.", INK)]])
+          [[("et le lendemain matin,", INK)], [("la demande Lydia", OR), (" tombe.", INK)]])
 
 
 def subtitles(cv, t):

@@ -1,7 +1,7 @@
 """Slide 4 - "Revolut requests allow the rich to extract wealth from the poor." -> 72% figure."""
 from mono import *
 
-DUR = 10.0
+DUR = L(10.0, 8.0)       # the French edition is cut tighter
 T_WIPE = 3.4
 FLOOR = 1300
 

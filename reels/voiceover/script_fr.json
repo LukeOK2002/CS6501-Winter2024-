@@ -1,17 +1,21 @@
 {
- "voice_ref": "MLS French speaker 6249 (CC-BY 4.0, LibriVox)",
+ "note": "French edition. t = when each line starts, in seconds from the start of its slide. Voice files go in one folder, named <slide id>_<line index> (s1_0.wav, s1_1.m4a, ...).",
  "slides": [
   {
    "id": "s1",
    "src": "weve_all_been_there_fr.mp4",
    "lines": [
     {
-     "t": 0.25,
+     "t": 0.2,
      "text": "On est tous passés par là."
     },
     {
-     "t": 1.6,
-     "text": "Un ami paye la tournée… et le lendemain matin, la demande Lydia tombe."
+     "t": 1.7,
+     "text": "Un pote paie la tournée…"
+    },
+    {
+     "t": 3.5,
+     "text": "…et le lendemain matin, la demande Lydia tombe."
     }
    ]
   },
@@ -20,26 +24,26 @@
    "src": "american_tradition_fr.mp4",
    "lines": [
     {
-     "t": 0.4,
-     "text": "Les demandes de paiement, c'est surtout une tradition américaine."
+     "t": 0.2,
+     "text": "Venue des États-Unis, la demande de paiement s'est installée dans plusieurs pays d'Europe…"
     },
     {
-     "t": 5.4,
-     "text": "Mais elle s'est installée dans plusieurs pays européens."
+     "t": 4.6,
+     "text": "…dont la France."
     }
    ]
   },
   {
    "id": "s3",
-   "src": "ireland_requests_fr.mp4",
+   "src": "france_lydia_fr.mp4",
    "lines": [
     {
-     "t": 0.3,
-     "text": "Et selon plusieurs rapports, la pratique commence à se banaliser en Irlande aussi."
+     "t": 0.2,
+     "text": "En France, Lydia est devenue un réflexe."
     },
     {
-     "t": 5.3,
-     "text": "Le nombre de demandes a presque triplé depuis deux mille vingt."
+     "t": 2.4,
+     "text": "Un demi-million d'utilisateurs en 2016… huit millions en 2024."
     }
    ]
   },
@@ -48,26 +52,25 @@
    "src": "rich_poor_fr.mp4",
    "lines": [
     {
-     "t": 0.3,
-     "text": "Avec Lydia, les riches ponctionnent les pauvres."
+     "t": 0.2,
+     "text": "Le problème ? Avec Lydia, les riches ponctionnent les pauvres."
     },
     {
      "t": 3.9,
-     "text": "Soixante-douze pour cent des demandes viennent de la personne la plus aisée du groupe."
+     "text": "72 % des demandes viennent de la personne la plus aisée du groupe."
     }
    ]
   },
   {
    "id": "s5",
-   "src": "psychological_damage_fr.png",
-   "hold": 3.0,
+   "src": "psychological_damage_fr.mp4",
    "lines": [
     {
-     "t": 0.3,
-     "text": "Les demandes de paiement rapportent de l'argent… mais elles font aussi des dégâts."
+     "t": 0.2,
+     "text": "Ça rapporte de l'argent… mais ça fait des dégâts."
     },
     {
-     "t": 4.6,
+     "t": 2.3,
      "text": "Moins de confiance, plus de matérialisme, d'individualisme… et de cupidité."
     }
    ]
@@ -77,12 +80,12 @@
    "src": "budget_flexibility_fr.mp4",
    "lines": [
     {
-     "t": 0.3,
+     "t": 0.2,
      "text": "Ne pas payer ses demandes Lydia, c'est plus de liberté financière."
     },
     {
-     "t": 5.6,
-     "text": "Sans elles, deux cent treize euros se libèrent chaque mois."
+     "t": 6.0,
+     "text": "Soit 213 euros libérés chaque mois."
     }
    ]
   },
@@ -92,22 +95,21 @@
    "lines": [
     {
      "t": 0.2,
-     "text": "Avec Lydia, on fait payer le coût de l'amitié à ses proches les plus modestes."
+     "text": "Avec Lydia, on fait payer le prix de l'amitié à ses potes les plus modestes."
     },
     {
-     "t": 6.9,
-     "text": "Alors refusons-les… et vivons plus pleinement !"
+     "t": 4.9,
+     "text": "Alors refusons-les, et vivons plus pleinement !"
     }
    ]
   },
   {
    "id": "s8",
-   "src": "tshirt_promo_fr.png",
-   "hold": 2.0,
+   "src": "tshirt_promo_fr.mp4",
    "lines": [
     {
-     "t": 0.3,
-     "text": "Et avec l'argent économisé, offre-toi un de nos nouveaux T-shirts. Le lien est en bio !"
+     "t": 0.2,
+     "text": "Avec l'argent économisé, offre-toi un de nos nouveaux T-shirts. Lien en bio !"
     }
    ]
   }

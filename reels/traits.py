@@ -1,9 +1,10 @@
-"""Static slide - "Sending payment requests brings financial benefits but also psychological damage" + 4 traits."""
+"""Slide - "Sending payment requests brings financial benefits but also psychological damage" + 4 traits.
+Static PNG in English; the French edition is animated (the cards pop in one by one, on the narration's beats)."""
 from mono import *
 from ireland_chart import wrap
 
 TITLE = wrap(L([("Sending payment requests brings financial benefits but also ", INK), ("psychological damage", OR)],
-               [("Envoyer des demandes de paiement rapporte de l’argent, mais fait aussi ", INK),
+               [("Les demandes de paiement rapportent de l’argent, mais font aussi ", INK),
                 ("des dégâts psychologiques.", OR)]), font('bold', 56), 900)
 OR_BG = (250, 228, 212)        # pale orange icon disc
 
@@ -91,9 +92,13 @@ TRAITS = [(L('Reduced trust', 'Moins de confiance'), icon_trust), (L('Materialis
           (L('Individualistic mindset', 'Individualisme'), icon_individual), (L('Greediness', 'Cupidité'), icon_greed)]
 
 
-def draw(cv):
+DUR = 6.5
+T_TILES = [2.3, 3.1, 3.9, 4.8]           # French edition: each card pops in as it is named
+
+
+def draw(cv, t=10.0):
     cv.clear(col('#ffffff'))
-    header_lines(cv, 10, TITLE, y0=128, size=56, gap=74)
+    header_lines(cv, t, TITLE, y0=128, size=56, gap=74)
     l, tp, rr, b = CARD
     cv.save()
     cv.clipPath(card_path(), skia.ClipOp.kIntersect, True)
@@ -104,6 +109,19 @@ def draw(cv):
     for i, (name, fn) in enumerate(TRAITS):
         x0 = l + gap + (i % 2) * (tw + gap)
         y0 = tp + gap + (i // 2) * (th + gap)
+        k = prog(t, T_TILES[i], T_TILES[i] + .45)
+        if k < 1:                                 # faint placeholder until the card lands
+            cv.drawPath(rrp(x0, y0, x0 + tw, y0 + th, 30), paint('#ffffff', 90))
+        if k <= 0:
+            continue
+        anim = k < 1
+        if anim:
+            s_, a_ = eback(k), eout(min(1, k * 2.5))
+            cv.save()
+            cv.translate(x0 + tw / 2, y0 + th / 2)
+            cv.scale(.6 + .4 * s_, .6 + .4 * s_)
+            cv.translate(-(x0 + tw / 2), -(y0 + th / 2))
+            cv.saveLayerAlpha(None, int(255 * a_))
         tile = rrp(x0, y0, x0 + tw, y0 + th, 30)
         drop_shadow(cv, tile, 6, 12, 30)
         cv.drawPath(tile, paint('#ffffff'))
@@ -116,9 +134,14 @@ def draw(cv):
         ly = y0 + th - 78 - 22 * (len(lines) - 1)
         for j, ln in enumerate(lines):
             text(cv, ln, cx, ly + j * 44, f, hexc(INK))
+        if anim:
+            cv.restore()
+            cv.restore()
 
 
 if __name__ == '__main__':
+    if FR:
+        run('psychological_damage', DUR, lambda cv, t, fi: draw(cv, t))
     surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
     draw(surf.getCanvas())
     surf.makeImageSnapshot().save(os.path.join(os.path.dirname(os.path.abspath(__file__)), out_name('psychological_damage') + '.png'),

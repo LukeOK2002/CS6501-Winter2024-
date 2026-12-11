@@ -4,17 +4,20 @@ import numpy as np
 from mono import *
 from ireland_chart import wrap
 
-DUR = 12.5
+# The French edition is cut tighter and ends on France, where the habit runs through Lydia: its line is drawn
+# last, on its own beat, and its label is the orange one.
+DUR = L(12.5, 6.8)
 TITLE = wrap(L([("Sending payment requests is largely an American tradition which has taken root in ", INK),
                 ("several European countries.", OR)],
-               [("Les demandes de paiement sont une tradition surtout américaine, désormais ancrée dans ", INK),
-                ("plusieurs pays d’Europe.", OR)]), font('bold', 54), 910)
+               [("Venue des États-Unis, la demande de paiement s’est installée dans plusieurs pays d’Europe, ", INK),
+                (f"dont{NB}la{NB}France.", OR)]), font('bold', 54), 910)
 NAME_FR = {'Norway': 'Norvège', 'Sweden': 'Suède', 'Denmark': 'Danemark', 'Netherlands': 'Pays-Bas',
-           'Germany': 'Allemagne', 'Austria': 'Autriche', 'Switzerland': 'Suisse'}
-HL = ['Netherlands', 'Germany', 'Denmark', 'Norway', 'Sweden', 'Switzerland', 'Austria']
-T_MAP = 4.4                       # flag starts shrinking into a badge
-T_ARC = 5.6                       # lines start emanating from the flag badge
+           'Germany': 'Allemagne', 'Austria': 'Autriche', 'Switzerland': 'Suisse', 'France': 'France'}
+HL = ['Netherlands', 'Germany', 'Denmark', 'Norway', 'Sweden', 'Switzerland', 'Austria'] + L([], ['France'])
+T_MAP = L(4.4, 1.2)               # flag starts shrinking into a badge
+T_ARC = L(5.6, 2.2)               # lines start emanating from the flag badge
 ARC_STAGGER, ARC_DUR = .16, .85
+T_FRANCE = 3.65                   # French edition: France's line starts on its own beat
 
 # ---------------------------------------------------------------- map data (LAEA, centred 10E 52N)
 DATA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'europe.json')))
@@ -65,6 +68,7 @@ LABELS = {
     'Germany': ((10.4, 51.2), (175, 30)),
     'Austria': ((14.6, 47.6), (150, 46)),
     'Switzerland': ((8.2, 46.8), (50, 175)),
+    'France': ((2.4, 46.9), (-40, 185)),
 }
 
 BADGE = (*P(-14.5, 44.5), 128, 68)      # centre x, centre y, w, h  (Atlantic, west of France)
@@ -78,8 +82,10 @@ def _dest(n):
 
 
 # nearest countries are reached first
-ORDER = sorted(HL, key=lambda n: math.dist(ORIGIN, _dest(n)))
-LAND_T = {n: T_ARC + i * ARC_STAGGER + ARC_DUR for i, n in enumerate(ORDER)}
+ORDER = sorted([n for n in HL if n != 'France'], key=lambda n: math.dist(ORIGIN, _dest(n))) + \
+    (['France'] if 'France' in HL else [])
+ARC_T0 = {n: (T_FRANCE if n == 'France' else T_ARC + i * ARC_STAGGER) for i, n in enumerate(ORDER)}
+LAND_T = {n: ARC_T0[n] + ARC_DUR for n in ORDER}
 T_GONE = max(LAND_T.values()) + .2   # flag badge disappears once every line has been drawn
 T_LEG = T_GONE + .9
 
@@ -376,7 +382,8 @@ def labels(cv, t):
         (lon, lat), (dx, dy) = LABELS[n]
         ax, ay = P(lon, lat)
         ay -= 9
-        f = font('semi', 26)
+        hero = n == 'France'
+        f = font('bold' if hero else 'semi', 32 if hero else 26)
         n = NAME_FR.get(n, n) if FR else n
         if dx == 0 and dy == 0:
             text(cv, n, ax, ay, f, '#ffffff', int(255 * k))
@@ -384,15 +391,16 @@ def labels(cv, t):
         lx, ly = ax + dx, ay + dy
         tw = f.measureText(n)
         cx = lx - tw / 2 if dx < 0 else lx + tw / 2
-        pill = rrp(cx - tw / 2 - 16, ly - 22, cx + tw / 2 + 16, ly + 22, 22)
+        ph = 27 if hero else 22
+        pill = rrp(cx - tw / 2 - 16 - (6 if hero else 0), ly - ph, cx + tw / 2 + 16 + (6 if hero else 0), ly + ph, ph)
         cv.saveLayerAlpha(None, int(255 * k))
         ex = lx + (8 if dx < 0 else -8)
         cv.drawLine(ax, ay, ex, ly, paint(INK, stroke=2.5))
         cv.drawCircle(ax, ay, 6, paint('#ffffff'))
         cv.drawCircle(ax, ay, 4, paint(INK))
         drop_shadow(cv, pill, 4, 6, 35)
-        cv.drawPath(pill, paint('#ffffff'))
-        text(cv, n, cx, ly, f, hexc(INK))
+        cv.drawPath(pill, paint(OR if hero else '#ffffff'))
+        text(cv, n, cx, ly, f, '#ffffff' if hero else hexc(INK))
         cv.restore()
 
 
@@ -410,7 +418,7 @@ def arcs(cv, t):
     cv.save()
     map_zoom(cv, t)
     for i, n in enumerate(ORDER):
-        t0 = T_ARC + i * ARC_STAGGER
+        t0 = ARC_T0[n]
         k = prog(t, t0, t0 + ARC_DUR)
         if k <= 0:
             continue

@@ -3,7 +3,7 @@ once the Revolut requests are dropped."""
 from mono import *
 from ireland_chart import wrap
 
-DUR = 12.0
+DUR = L(12.0, 9.0)       # the French edition is cut tighter
 TITLE = wrap(L([("Not paying Revolut requests allows for ", INK), ("more financial flexibility.", OR)],
                [("Ne pas payer ses demandes Lydia, c’est ", INK), ("plus de liberté financière.", OR)]),
              font('bold', 56), 900)

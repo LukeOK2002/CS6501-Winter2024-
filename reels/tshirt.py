@@ -1,4 +1,4 @@
-"""Static closing slide - "Use the money saved from declining Revolut requests to buy one of our new T-shirts!"
+"""Closing slide (static PNG in English; the French edition is also animated) - "Use the money saved from declining Revolut requests to buy one of our new T-shirts!"
 The T-shirt photo (assets/tshirt_back.png, a transparent cut-out) sits on the card with an orange price sticker and a
 "Link in bio" call to action."""
 import numpy as np
@@ -19,12 +19,18 @@ PTOP = 438                  # top of the hat
 STICKER = (842, 640, 122)   # centre x, centre y, radius
 
 
+DUR = 5.0
+_IMG = []
+
+
 def photo(cv):
-    im = Image.open(os.path.join(HERE, 'assets', 'tshirt_back.png')).convert('RGBA')
-    w = round(im.width * PH / im.height)
-    im = im.resize((w, PH), Image.LANCZOS)
-    img = skia.Image.fromarray(np.ascontiguousarray(np.array(im)), colorType=skia.kRGBA_8888_ColorType,
-                               alphaType=skia.kUnpremul_AlphaType)
+    if not _IMG:
+        im = Image.open(os.path.join(HERE, 'assets', 'tshirt_back.png')).convert('RGBA')
+        im = im.resize((round(im.width * PH / im.height), PH), Image.LANCZOS)
+        _IMG.append(skia.Image.fromarray(np.ascontiguousarray(np.array(im)), colorType=skia.kRGBA_8888_ColorType,
+                                         alphaType=skia.kUnpremul_AlphaType))
+    img = _IMG[0]
+    w = img.width()
     x0 = PCX - w / 2
     # soft contact shadow so the cut-out sits on the card rather than floating
     sh = skia.Paint()
@@ -73,21 +79,56 @@ def link_in_bio(cv):
     text(cv, s, cx + 34, y + 1, f, '#ffffff', anchor='l')
 
 
-def draw(cv):
+def entering(cv, k, dx=0, dy=0, scale=None, rot=0, pivot=(0, 0)):
+    """Open a fade/slide/scale-in layer for an element at progress k (0..1); returns False once fully in."""
+    if k >= 1:
+        return False
+    cv.save()
+    cv.translate(dx * (1 - eout(k)), dy * (1 - eout(k)))
+    if scale is not None or rot:
+        cv.translate(*pivot)
+        if rot:
+            cv.rotate(rot * (1 - eout(k)))
+        if scale is not None:
+            s = lerp(scale, 1, eback(k))
+            cv.scale(s, s)
+        cv.translate(-pivot[0], -pivot[1])
+    cv.saveLayerAlpha(None, int(255 * eout(min(1, k * 2))))
+    return True
+
+
+def draw(cv, t=10.0):
     cv.clear(col('#ffffff'))
-    header_lines(cv, 10, TITLE, y0=128, size=56, gap=74)
+    header_lines(cv, t, TITLE, y0=128, size=56, gap=74)
     l, tp, rr, b = CARD
     cv.save()
     cv.clipPath(card_path(), skia.ClipOp.kIntersect, True)
     cv.drawRect(R(l, tp, rr, b), paint(shader=lin(0, tp, 0, b, [(240, 237, 233), (230, 226, 221)])))
     glow(cv, PCX, 900, 420, (255, 250, 244), 200, mid=1)
-    photo(cv)
+    k = prog(t, .15, .85)
+    if k > 0:
+        on = entering(cv, k, dy=60)
+        photo(cv)
+        if on:
+            cv.restore(); cv.restore()
     cv.restore()
-    sticker(cv)
-    link_in_bio(cv)
+    k = prog(t, .9, 1.4)
+    if k > 0:
+        on = entering(cv, k, scale=.2, rot=-50, pivot=STICKER[:2])
+        sticker(cv)
+        if on:
+            cv.restore(); cv.restore()
+    k = prog(t, 1.5, 1.9)
+    if k > 0:
+        on = entering(cv, k, dx=50)
+        link_in_bio(cv)
+        if on:
+            cv.restore(); cv.restore()
 
 
 if __name__ == '__main__':
+    if FR:
+        run('tshirt_promo', DUR, lambda cv, t, fi: draw(cv, t))
     surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
     draw(surf.getCanvas())
     surf.makeImageSnapshot().save(os.path.join(HERE, out_name('tshirt_promo') + '.png'), skia.kPNG)
