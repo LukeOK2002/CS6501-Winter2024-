@@ -12,9 +12,12 @@ TX, CX = 318, 790                         # thrower (left) / catcher (right)
 BAG = (TX - 186, FLOOR - 52)
 BALL_R = 31
 
-TITLE1 = wrap([("Revolut requests are a means for people to ", INK), ("impose the costs of friendship", OR),
-               (" on their disadvantaged peers.", INK)], font('bold', 52), 910)
-TITLE2 = wrap([("Let's reject them, and ", INK), ("enjoy fuller lives.", OR)], font('bold', 60), 910)
+TITLE1 = wrap(L([("Revolut requests are a means for people to ", INK), ("impose the costs of friendship", OR),
+                 (" on their disadvantaged peers.", INK)],
+                [("Avec les demandes Lydia, on ", INK), ("fait payer le coût de l’amitié", OR),
+                 (" à ses proches les plus modestes.", INK)]), font('bold', 52), 910)
+TITLE2 = wrap(L([("Let's reject them, and ", INK), ("enjoy fuller lives.", OR)],
+                [("Refusons-les, et ", INK), ("vivons plus pleinement.", OR)]), font('bold', 60), 910)
 T_TEXT = 4.0
 T_SHAKE, T_BURST = 4.35, 4.8
 
@@ -526,5 +529,5 @@ if __name__ == '__main__':
     if not os.environ.get('STILLS'):
         surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
         draw(surf.getCanvas(), 3.75, 0)
-        surf.makeImageSnapshot().save(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beach_friendship.png'),
+        surf.makeImageSnapshot().save(os.path.join(os.path.dirname(os.path.abspath(__file__)), out_name('beach_friendship') + '.png'),
                                       skia.kPNG)

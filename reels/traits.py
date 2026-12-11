@@ -2,8 +2,9 @@
 from mono import *
 from ireland_chart import wrap
 
-TITLE = wrap([("Sending payment requests brings financial benefits but also ", INK),
-              ("psychological damage", OR)], font('bold', 56), 900)
+TITLE = wrap(L([("Sending payment requests brings financial benefits but also ", INK), ("psychological damage", OR)],
+               [("Envoyer des demandes de paiement rapporte de l’argent, mais fait aussi ", INK),
+                ("des dégâts psychologiques.", OR)]), font('bold', 56), 900)
 OR_BG = (250, 228, 212)        # pale orange icon disc
 
 
@@ -86,8 +87,8 @@ def icon_greed(cv, cx, cy):
     cv.drawPath(d, paint((170, 214, 240)))
 
 
-TRAITS = [('Reduced trust', icon_trust), ('Materialism', icon_materialism),
-          ('Individualistic mindset', icon_individual), ('Greediness', icon_greed)]
+TRAITS = [(L('Reduced trust', 'Moins de confiance'), icon_trust), (L('Materialism', 'Matérialisme'), icon_materialism),
+          (L('Individualistic mindset', 'Individualisme'), icon_individual), (L('Greediness', 'Cupidité'), icon_greed)]
 
 
 def draw(cv):
@@ -120,5 +121,5 @@ def draw(cv):
 if __name__ == '__main__':
     surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
     draw(surf.getCanvas())
-    surf.makeImageSnapshot().save(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'psychological_damage.png'),
+    surf.makeImageSnapshot().save(os.path.join(os.path.dirname(os.path.abspath(__file__)), out_name('psychological_damage') + '.png'),
                                   skia.kPNG)

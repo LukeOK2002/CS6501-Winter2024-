@@ -42,8 +42,15 @@ def wrap(segs, f, maxw):
     return out
 
 
-TITLE = wrap([("However, reports are suggesting that this practice has started to become normal ", INK),
-              ("in Ireland too.", OR)], font('bold', 56), 900)
+TITLE = wrap(L([("However, reports are suggesting that this practice has started to become normal ", INK),
+                ("in Ireland too.", OR)],
+               [("Pourtant, selon plusieurs rapports, cette pratique commence à se banaliser ", INK),
+                ("en Irlande aussi.", OR)]), font('bold', 56), 900)
+
+
+def mfmt(v, dec=1):
+    s = f'{v:.{dec}f}'
+    return (s.replace('.', ',') + NB + 'M') if FR else s + 'M'
 
 
 def yv(v):
@@ -64,7 +71,7 @@ def chart(cv, t):
     cv.drawRect(R(l, tp, rr, b), paint(shader=lin(0, tp, 0, b, [(240, 237, 233), (230, 226, 221)])))
     # chart title
     ha = eout(prog(t, .4, 1.0))
-    text(cv, 'Growth of Revolut payment requests in Ireland', 110, 488, font('bold', 34), hexc(INK),
+    text(cv, L('Growth of Revolut payment requests in Ireland', 'Croissance des demandes de paiement en Irlande'), 110, 488, font('bold', 34), hexc(INK),
          int(255 * ha), anchor='l')
 
     # grid + y labels
@@ -78,7 +85,7 @@ def chart(cv, t):
             cv.drawLine(CX0, y, CX0 + w, y, paint((70, 68, 66), stroke=2.5))
         else:
             cv.drawLine(CX0, y, CX0 + w, y, paint((196, 191, 185), stroke=1.5))
-        text(cv, f'{v}M' if v else '0', CX0 - 20, y, font('med', 24), hexc(MUTED), int(255 * ga), anchor='r')
+        text(cv, mfmt(v, 0) if v else '0', CX0 - 20, y, font('med', 24), hexc(MUTED), int(255 * ga), anchor='r')
 
     n = len(DATA)
     slot = (CX1 - CX0) / n
@@ -96,7 +103,7 @@ def chart(cv, t):
             shaded(cv, p, c, OR_D if last else (44, 43, 48), dx=-7, dy=0)
             # value label (ink, counts up)
             va = eout(prog(t, 1.6 + i * .42, 2.2 + i * .42))
-            text(cv, f'{h:.1f}M', cx, yv(h) - 30, font('bold' if last else 'semi', 30 if last else 27),
+            text(cv, mfmt(h), cx, yv(h) - 30, font('bold' if last else 'semi', 30 if last else 27),
                  hexc(INK), int(255 * va))
         text(cv, str(yr), cx, CY1 + 36, font('semi' if last else 'med', 26), hexc(INK if last else MUTED),
              int(255 * ga))
@@ -130,7 +137,9 @@ def chart(cv, t):
     bk = prog(t, 5.3, 5.85)
     if bk > 0:
         mult = DATA[-1][1] / DATA[0][1]
-        s1, s2 = f'{mult:.2f}×'.replace('.00', ''), ' more requests than in 2020'
+        s1 = f'{mult:.2f}×'.replace('.00', '')
+        s1 = s1.replace('.', ',') if FR else s1
+        s2 = L(' more requests than in 2020', ' plus de demandes qu’en 2020')
         f1, f2 = font('bold', 34), font('med', 26)
         w1, w2 = f1.measureText(s1), f2.measureText(s2)
         bx, by = 200, 652
@@ -150,10 +159,12 @@ def chart(cv, t):
 
     # method note
     na = eout(prog(t, 5.8, 6.4))
-    note = [f'Estimate: Revolut’s year-end Irish customers × ~{PER_USER} requests per customer per year.',
-            'Customer figures: Revolut, via RTÉ, The Irish Times and the Business Post.']
+    note = L([f'Estimate: Revolut’s year-end Irish customers × ~{PER_USER} requests per customer per year.',
+              'Customer figures: Revolut, via RTÉ, The Irish Times and the Business Post.'],
+             [f'Estimation{NB}: clients Revolut irlandais en fin d’année × ~{PER_USER} demandes par client et par an.',
+              'Nombre de clients{NB}: Revolut, via RTÉ, The Irish Times et le Business Post.'.replace('{NB}', NB)])
     for i, s in enumerate(note):
-        text(cv, s, 110, 1290 + i * 34, font('med', 21), hexc(MUTED), int(255 * na), anchor='l')
+        text(cv, s, 110, 1290 + i * 34, font('med', L(21, 19)), hexc(MUTED), int(255 * na), anchor='l')
 
 
 def draw(cv, t, fi):

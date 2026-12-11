@@ -4,11 +4,13 @@ from mono import *
 from ireland_chart import wrap
 
 DUR = 12.0
-TITLE = wrap([("Not paying Revolut requests allows for ", INK), ("more financial flexibility.", OR)], font('bold', 56), 900)
+TITLE = wrap(L([("Not paying Revolut requests allows for ", INK), ("more financial flexibility.", OR)],
+               [("Ne pas payer ses demandes Lydia, c’est ", INK), ("plus de liberté financière.", OR)]),
+             font('bold', 56), 900)
 
 PAY = 1900                                   # monthly take-home pay (EUR)
-CATS = [('Rent', 700, 'rent'), ('Food', 420, 'food'), ('Transport', 150, 'bus'), ('Entertainment', 240, 'fun'),
-        ('Gym', 45, 'gym'), ('Vapes', 60, 'vape'), ('Revolut requests', 213, 'req')]     # stacked bottom-up
+CATS = [(L('Rent', 'Loyer'), 700, 'rent'), (L('Food', 'Courses'), 420, 'food'), (L('Transport', 'Transports'), 150, 'bus'), (L('Entertainment', 'Sorties'), 240, 'fun'),
+        (L('Gym', 'Salle de sport'), 45, 'gym'), (L('Vapes', 'Vapoteuse'), 60, 'vape'), (L('Revolut requests', 'Demandes Lydia'), 213, 'req')]     # stacked bottom-up
 NREQ = len(CATS) - 1                         # the requests block sits on top of the stack
 LEFT0 = PAY - sum(v for _, v, _ in CATS)     # 72
 REQ = 213
@@ -35,7 +37,7 @@ GREYS = {'rent': (62, 60, 66), 'food': (90, 88, 94), 'bus': (118, 115, 120), 'fu
 
 
 def eur(v):
-    return '€{:,.0f}'.format(v)
+    return money(v, 0)
 
 
 # ---------------------------------------------------------------- flat icons (centred, ~30 px)
@@ -205,7 +207,7 @@ def rows(cv, t, blocks, free):
     la = eout(prog(t, T_TIGHT, T_TIGHT + .5))
     items = []        # top-to-bottom: (key, label, amount, kind, desired y, alpha, anchor y)
     fy0, fy1 = free
-    items.append(('left', 'Left over', left, 'left', (fy0 + fy1) / 2, la, (fy0 + fy1) / 2))
+    items.append(('left', L('Left over', 'Reste'), left, 'left', (fy0 + fy1) / 2, la, (fy0 + fy1) / 2))
     for i in range(NREQ, -1, -1):
         name, v, kind = CATS[i]
         y0, y1, d = blocks[i]
@@ -271,7 +273,7 @@ def header_card(cv, t):
         _, _, grow, left = state(t)
         pct = 100 * (PAY - left) / PAY
         f = font('bold', 30)
-        s = f'{pct:.0f}% of pay spent'
+        s = L(f'{pct:.0f}% of pay spent', f'{pct:.0f}{NB}% du salaire dépensé')
         tw = f.measureText(s)
         x1, y = 980, 478
         pill = rrp(x1 - tw - 44, y - 30, x1, y + 30, 30)
@@ -288,7 +290,7 @@ def badge(cv, t):
         return
     e = eback(k)
     f1, f2 = font('bold', 40), font('med', 28)
-    s1, s2 = '+' + eur(REQ), ' freed up every month'
+    s1, s2 = '+' + eur(REQ), L(' freed up every month', ' libérés chaque mois')
     w = f1.measureText(s1) + f2.measureText(s2)
     cx, cy = 540, 1298
     cv.save()

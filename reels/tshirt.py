@@ -6,9 +6,11 @@ from PIL import Image
 from mono import *
 from ireland_chart import wrap
 
-TITLE = wrap([("Use the money saved from declining Revolut requests to buy ", INK), ("one of our new T-shirts!", OR)],
+TITLE = wrap(L([("Use the money saved from declining Revolut requests to buy ", INK), ("one of our new T-shirts!", OR)],
+               [("Avec l’argent économisé en refusant les demandes Lydia, offre-toi ", INK),
+                (f"un de nos nouveaux T-shirts{NB}!", OR)]),
              font('bold', 56), 910)
-PRICE = '€17.99'
+PRICE = money(17.99)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 PH = 1110                   # photo height on the slide (its bottom runs off the card, below the print)
@@ -56,7 +58,7 @@ def sticker(cv):
 
 def link_in_bio(cv):
     f = font('bold', 34)
-    s = 'Link in bio'
+    s = L('Link in bio', 'Lien en bio')
     tw = f.measureText(s)
     x1, y = 984, 1316
     w = tw + 120
@@ -88,4 +90,4 @@ def draw(cv):
 if __name__ == '__main__':
     surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
     draw(surf.getCanvas())
-    surf.makeImageSnapshot().save(os.path.join(HERE, 'tshirt_promo.png'), skia.kPNG)
+    surf.makeImageSnapshot().save(os.path.join(HERE, out_name('tshirt_promo') + '.png'), skia.kPNG)

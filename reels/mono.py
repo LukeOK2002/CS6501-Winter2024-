@@ -2,12 +2,43 @@
 Built on the kz toolkit, re-tuned for a white page: neutral shading, muted skin tones,
 dark ink, and a single orange accent."""
 import sys, math, os
-sys.path.insert(0, '/root/.claude/skills/synced/4e0ea4d7-c568-4bbf-ae1d-e23fce685fc3_d1ab2ef0-75cd-4219-be4f-f884141ad564/kurzgesagt-reel/scripts')
+import glob
+# the kz toolkit ships with the kurzgesagt-reel skill; its install path has moved between versions
+for _p in sorted(glob.glob('/root/.claude/plugins/synced/*/kurzgesagt-reel/skills/kurzgesagt-reel/scripts')) + \
+        sorted(glob.glob('/root/.claude/skills/synced/*/kurzgesagt-reel/scripts')):
+    if os.path.exists(os.path.join(_p, 'kz.py')):
+        sys.path.insert(0, _p)
+        break
 import kz
 from kz import *  # noqa
 
 W, H = 1080, 1440
 kz.W, kz.H = W, H
+
+# ---------------------------------------------------------------- language (REEL_LANG=fr renders the French edition,
+# where the payment app is Lydia; outputs get a _fr suffix)
+FR = os.environ.get('REEL_LANG', '').lower() == 'fr'
+NB = '\u00a0'                   # French typography: no-break space before : ! ? % and €
+
+
+def L(en, fr):
+    return fr if FR else en
+
+
+def money(v, dec=2):
+    """€42.50 (English) / 42,50 € (French)."""
+    if FR:
+        s = f'{v:,.{dec}f}'.replace(',', ' ').replace('.', ',').replace(' ', NB)
+        return s + NB + '€'
+    return f'€{v:,.{dec}f}'
+
+
+def out_name(name):
+    return name + ('_fr' if FR else '')
+
+
+def run(name, dur, draw):
+    kz.run(out_name(name), dur, draw)
 
 # ---------------------------------------------------------------- palette
 INK = (22, 21, 23)
@@ -223,7 +254,7 @@ def drop_shadow(cv, path, dy=8, blur=10, a=40):
     cv.restore()
 
 
-def notification(cv, cx, cy, k, amount='€42.50', w=760):
+def notification(cv, cx, cy, k, amount=None, w=760):
     """Phone-style notification banner centred at (cx, cy); k = pop progress (eback)."""
     if k <= 0:
         return
@@ -235,9 +266,10 @@ def notification(cv, cx, cy, k, amount='€42.50', w=760):
     drop_shadow(cv, card, 14, 22, 55)
     cv.drawPath(card, paint('#ffffff'))
     coin(cv, -w / 2 + 82, 0, 1.0, 255, r=44)
-    text(cv, 'Payment request', -w / 2 + 150, -26, font('bold', 34), hexc(INK), anchor='l')
-    text(cv, 'now', w / 2 - 34, -26, font('med', 24), hexc(MUTED), anchor='r')
+    amount = amount or money(42.5)
+    text(cv, L('Payment request', 'Demande de paiement'), -w / 2 + 150, -26, font('bold', 34), hexc(INK), anchor='l')
+    text(cv, L('now', 'maintenant'), w / 2 - 34, -26, font('med', 24), hexc(MUTED), anchor='r')
     f = font('med', 28)
-    ww = text(cv, 'Your share of last night: ', -w / 2 + 150, 26, f, '#55524f', anchor='l')
+    ww = text(cv, L('Your share of last night: ', f'Ta part d’hier soir{NB}: '), -w / 2 + 150, 26, f, '#55524f', anchor='l')
     text(cv, amount, -w / 2 + 150 + ww, 26, font('bold', 28), hexc(OR), anchor='l')
     cv.restore()

@@ -5,8 +5,12 @@ from mono import *
 from ireland_chart import wrap
 
 DUR = 12.5
-TITLE = wrap([("Sending payment requests is largely an American tradition which has taken root in ", INK),
-              ("several European countries.", OR)], font('bold', 54), 910)
+TITLE = wrap(L([("Sending payment requests is largely an American tradition which has taken root in ", INK),
+                ("several European countries.", OR)],
+               [("Les demandes de paiement sont une tradition surtout américaine, désormais ancrée dans ", INK),
+                ("plusieurs pays d’Europe.", OR)]), font('bold', 54), 910)
+NAME_FR = {'Norway': 'Norvège', 'Sweden': 'Suède', 'Denmark': 'Danemark', 'Netherlands': 'Pays-Bas',
+           'Germany': 'Allemagne', 'Austria': 'Autriche', 'Switzerland': 'Suisse'}
 HL = ['Netherlands', 'Germany', 'Denmark', 'Norway', 'Sweden', 'Switzerland', 'Austria']
 T_MAP = 4.4                       # flag starts shrinking into a badge
 T_ARC = 5.6                       # lines start emanating from the flag badge
@@ -373,6 +377,7 @@ def labels(cv, t):
         ax, ay = P(lon, lat)
         ay -= 9
         f = font('semi', 26)
+        n = NAME_FR.get(n, n) if FR else n
         if dx == 0 and dy == 0:
             text(cv, n, ax, ay, f, '#ffffff', int(255 * k))
             continue
@@ -436,7 +441,8 @@ def legend(cv, t):
     if k <= 0:
         return
     f = font('med', 27)
-    s = 'Countries where requests to split payments are most common'
+    s = L('Countries where requests to split payments are most common',
+          'Pays où ces demandes sont les plus courantes')
     tw = f.measureText(s)
     x0, y = 92, 456 - 12 * (1 - k)
     pill = rrp(x0 - 22, y - 30, x0 + 52 + tw + 22, y + 30, 30)

@@ -701,8 +701,10 @@ def bedroom(cv, t):
 
 
 # ---------------------------------------------------------------- frame
-SUB_A = [[("Your friend pays for a round of drinks", INK)], [("or a meal,", INK)]]
-SUB_B = [[("then the next morning,", INK)], [("the payment request", OR), (" arrives.", INK)]]
+SUB_A = L([[("Your friend pays for a round of drinks", INK)], [("or a meal,", INK)]],
+          [[("Un ami paie une tournée", INK)], [("ou le resto,", INK)]])
+SUB_B = L([[("then the next morning,", INK)], [("the payment request", OR), (" arrives.", INK)]],
+          [[("et le lendemain matin,", INK)], [("la demande Lydia", OR), (" arrive.", INK)]])
 
 
 def subtitles(cv, t):
@@ -726,7 +728,7 @@ def subtitles(cv, t):
 
 def draw(cv, t, fi):
     cv.clear(col('#ffffff'))
-    header_lines(cv, t, [[("We've all been there.", INK)]], y0=128, size=78, t0=.05)
+    header_lines(cv, t, [[(L("We've all been there.", "On est tous passés par là."), INK)]], y0=128, size=78, t0=.05)
     subtitles(cv, t)
 
     cv.save()

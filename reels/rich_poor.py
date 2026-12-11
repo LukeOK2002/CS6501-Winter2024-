@@ -11,7 +11,7 @@ POOR = bw(dict(skin=(226, 186, 156), hair='#6A4E3A', style='curly', top=(128, 12
 RX, RR = 372, 70          # rich man x, head radius
 PX, PR = 790, 62          # poor man x, head radius
 BAG = (RX - 118, 1196)    # money bag centre (rich man's left hand)
-SENDS = [(.75, '€42.50'), (1.3, '€18.00'), (1.85, '€63.90'), (2.4, '€9.40'), (2.95, '€27.00')]
+SENDS = [(.75, money(42.5)), (1.3, money(18)), (1.85, money(63.9)), (2.4, money(9.4)), (2.95, money(27))]
 
 
 def zoom(t):
@@ -362,7 +362,7 @@ def scene(cv, t):
             cv.drawPath(poly([(-60, 30), (-95, 75), (-20, 36)]), paint('#ffffff'))
         cv.drawPath(bub, paint('#ffffff'))
         coin(cv, -80, 0, 1, 255, r=24)
-        text(cv, 'Request', -44, -12, font('med', 20), hexc(MUTED), anchor='l')
+        text(cv, L('Request', 'Demande'), -44, -12, font('med', 20), hexc(MUTED), anchor='l')
         text(cv, amt, -44, 14, font('bold', 28), hexc(INK), anchor='l')
         cv.restore()
         cv.restore()
@@ -426,21 +426,25 @@ def figure(cv, t):
         text(cv, '%', x0 + w1 + 4, 38, f2, hexc(OR), anchor='l')
         cv.restore()
     la = eout(prog(t, T_WIPE + 1.6, T_WIPE + 2.2))
-    lines = [[('of Revolut requests come from', INK)], [('the ', INK), ('wealthiest person', INK), (' in the group.', INK)]]
+    BOLD = L('wealthiest person', 'la plus aisée')
+    lines = L([[('of Revolut requests come from', INK)], [('the ', INK), (BOLD, INK), (' in the group.', INK)]],
+              [[('des demandes Lydia viennent de', INK)], [('la personne ', INK), (BOLD, INK), (' du groupe.', INK)]])
     for i, segs in enumerate(lines):
         f = font('semi', 40)
-        total = sum(font('bold' if s == 'wealthiest person' else 'semi', 40).measureText(s) for s, _ in segs)
+        total = sum(font('bold' if s == BOLD else 'semi', 40).measureText(s) for s, _ in segs)
         x = 540 - total / 2
         y = 1222 + i * 56 + 12 * (1 - la)
         for s, c in segs:
-            ff = font('bold' if s == 'wealthiest person' else 'semi', 40)
+            ff = font('bold' if s == BOLD else 'semi', 40)
             x += text(cv, s, x, y, ff, hexc(c), int(255 * la), anchor='l')
 
 
 def draw(cv, t, fi):
     cv.clear(col('#ffffff'))
-    header_lines(cv, t, [[("Revolut requests allow the rich", INK)],
-                         [("to ", INK), ("extract wealth", OR), (" from the poor.", INK)]], y0=150, size=60, gap=80)
+    header_lines(cv, t, L([[("Revolut requests allow the rich", INK)],
+                           [("to ", INK), ("extract wealth", OR), (" from the poor.", INK)]],
+                          [[("Avec Lydia, les riches", INK)],
+                           [("ponctionnent", OR), (" les pauvres.", INK)]]), y0=150, size=60, gap=80)
     cv.save()
     cv.clipPath(card_path(), skia.ClipOp.kIntersect, True)
     wp = ease(prog(t, T_WIPE, T_WIPE + .7))
