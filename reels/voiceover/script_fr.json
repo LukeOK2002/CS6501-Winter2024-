@@ -1,30 +1,115 @@
 {
-  "voice_ref": "MLS French speaker 6249 (CC-BY 4.0, LibriVox)",
-  "slides": [
-    {"id": "s1", "src": "weve_all_been_there_fr.mp4", "lines": [
-      {"t": 0.25, "text": "On est tous passés par là."},
-      {"t": 1.7,  "text": "Un ami paye la tournée…"},
-      {"t": 3.35, "text": "et le lendemain matin, la demande Lydia tombe."}]},
-    {"id": "s2", "src": "american_tradition_fr.mp4", "lines": [
-      {"t": 0.4, "text": "Les demandes de paiement, c'est surtout une tradition américaine…"},
-      {"t": 5.4, "text": "qui s'est installée dans plusieurs pays d'Europe."}]},
-    {"id": "s3", "src": "ireland_requests_fr.mp4", "lines": [
-      {"t": 0.3, "text": "Et selon plusieurs rapports, la pratique commence à se banaliser en Irlande aussi."},
-      {"t": 5.3, "text": "Le nombre de demandes a presque triplé depuis deux mille vingt."}]},
-    {"id": "s4", "src": "rich_poor_fr.mp4", "lines": [
-      {"t": 0.3, "text": "Avec Lydia, les riches ponctionnent les pauvres."},
-      {"t": 3.9, "text": "Soixante-douze pour cent des demandes viennent de la personne la plus aisée du groupe."}]},
-    {"id": "s5", "src": "psychological_damage_fr.png", "hold": 3.0, "lines": [
-      {"t": 0.3, "text": "Les demandes de paiement rapportent de l'argent… mais elles font aussi des dégâts."},
-      {"t": 4.6, "text": "Moins de confiance, plus de matérialisme, d'individualisme… et de cupidité."}]},
-    {"id": "s6", "src": "budget_flexibility_fr.mp4", "lines": [
-      {"t": 0.3, "text": "Ne pas payer ses demandes Lydia, c'est plus de liberté financière."},
-      {"t": 5.6, "text": "Sans elles, deux cent treize euros se libèrent chaque mois."}]},
-    {"id": "s7", "src": "beach_friendship_fr.mp4", "lines": [
-      {"t": 0.2, "text": "Avec Lydia, on fait payer le coût de l'amitié à ses proches les plus modestes."},
-      {"t": 4.15, "text": "Alors refusons-les… et vivons plus pleinement !"}]},
-    {"id": "s8", "src": "tshirt_promo_fr.png", "hold": 2.0, "lines": [
-      {"t": 0.3, "text": "Et avec l'argent économisé, offre-toi un de nos nouveaux T-shirts."},
-      {"t": 3.6, "text": "Le lien est en bio !"}]}
-  ]
+ "voice_ref": "MLS French speaker 6249 (CC-BY 4.0, LibriVox)",
+ "slides": [
+  {
+   "id": "s1",
+   "src": "weve_all_been_there_fr.mp4",
+   "lines": [
+    {
+     "t": 0.25,
+     "text": "On est tous passés par là."
+    },
+    {
+     "t": 1.6,
+     "text": "Un ami paye la tournée… et le lendemain matin, la demande Lydia tombe."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "src": "american_tradition_fr.mp4",
+   "lines": [
+    {
+     "t": 0.4,
+     "text": "Les demandes de paiement, c'est surtout une tradition américaine…"
+    },
+    {
+     "t": 5.4,
+     "text": "qui s'est installée dans plusieurs pays d'Europe."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "src": "ireland_requests_fr.mp4",
+   "lines": [
+    {
+     "t": 0.3,
+     "text": "Et selon plusieurs rapports, la pratique commence à se banaliser en Irlande aussi."
+    },
+    {
+     "t": 5.3,
+     "text": "Le nombre de demandes a presque triplé depuis deux mille vingt."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "src": "rich_poor_fr.mp4",
+   "lines": [
+    {
+     "t": 0.3,
+     "text": "Avec Lydia, les riches ponctionnent les pauvres."
+    },
+    {
+     "t": 3.9,
+     "text": "Soixante-douze pour cent des demandes viennent de la personne la plus aisée du groupe."
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "src": "psychological_damage_fr.png",
+   "hold": 3.0,
+   "lines": [
+    {
+     "t": 0.3,
+     "text": "Les demandes de paiement rapportent de l'argent… mais elles font aussi des dégâts."
+    },
+    {
+     "t": 4.6,
+     "text": "Moins de confiance, plus de matérialisme, d'individualisme… et de cupidité."
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "src": "budget_flexibility_fr.mp4",
+   "lines": [
+    {
+     "t": 0.3,
+     "text": "Ne pas payer ses demandes Lydia, c'est plus de liberté financière."
+    },
+    {
+     "t": 5.6,
+     "text": "Sans elles, deux cent treize euros se libèrent chaque mois."
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "src": "beach_friendship_fr.mp4",
+   "lines": [
+    {
+     "t": 0.2,
+     "text": "Avec Lydia, on fait payer le coût de l'amitié à ses proches les plus modestes."
+    },
+    {
+     "t": 4.15,
+     "text": "Alors refusons-les… et vivons plus pleinement !"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "src": "tshirt_promo_fr.png",
+   "hold": 2.0,
+   "lines": [
+    {
+     "t": 0.3,
+     "text": "Et avec l'argent économisé, offre-toi un de nos nouveaux T-shirts. Le lien est en bio !"
+    }
+   ]
+  }
+ ]
 }

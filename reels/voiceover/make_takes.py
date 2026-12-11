@@ -1,6 +1,6 @@
 """Generate the French voiceover with Chatterbox Multilingual (MIT), voice-matched to a native French narrator
 reference. Every line is generated N times; Whisper transcribes each take and the most faithful one is kept.
-Usage: python make_takes.py script_fr.json ref.wav out_dir [takes]"""
+Usage: python make_takes.py script_fr.json ref.wav out_dir [takes] [only=key1,key2]"""
 import sys, os, json, re, unicodedata, difflib
 import numpy as np, torch, torchaudio, librosa, soundfile as sf
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
@@ -8,6 +8,7 @@ from faster_whisper import WhisperModel
 
 script, ref, out = sys.argv[1], sys.argv[2], sys.argv[3]
 N = int(sys.argv[4]) if len(sys.argv) > 4 else 3
+ONLY = set(sys.argv[5].split(',')) if len(sys.argv) > 5 else None
 os.makedirs(out, exist_ok=True)
 tts = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
 asr = WhisperModel('medium', device='cpu', compute_type='int8')
@@ -19,10 +20,13 @@ def norm(s):
     return re.sub(r'[^a-z0-9 ]+', ' ', s.replace("'", ' ').replace('’', ' ')).split()
 
 
-manifest = {}
+mpath = os.path.join(out, 'takes.json')
+manifest = json.load(open(mpath)) if ONLY and os.path.exists(mpath) else {}
 for slide in json.load(open(script))['slides']:
     for j, line in enumerate(slide['lines']):
         key = f"{slide['id']}_{j}"
+        if ONLY and key not in ONLY:
+            continue
         best = None
         for k in range(N):
             torch.manual_seed(1000 * k + 7)
