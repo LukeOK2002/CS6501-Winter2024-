@@ -158,7 +158,9 @@ def main():
         rev = rev * rev * (3 - 2 * rev)
         end_c = Vector((W + 4.2, -8.6, 2.5))
         end_t = Vector((W * 0.7, 0.0, 2.5))
-        cam.data.lens = 35 - 9 * rev
+        # wider and shifted down so the spike clears the caption panel up top
+        cam.data.lens = (35 - 9 * rev) * 0.8
+        cam.data.shift_y = 0.18
         cam.location = track_c.lerp(end_c, rev)
         L.look_at(cam, track_t.lerp(end_t, rev))
     L.render_loop(os.path.join(a.out, "graph"), range(f0, f1 + 1), pose,

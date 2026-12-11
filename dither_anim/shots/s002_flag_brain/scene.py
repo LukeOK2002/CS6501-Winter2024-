@@ -190,7 +190,10 @@ def build_brain(mat, parent):
 
 def seg_brain(out, frames):
     L.reset(4)
-    cam = L.setup_render(fps=FPS, samples=48, world=0.0, lens=50)
+    # framed wide and low: the caption panel covers the top ~third of the frame,
+    # and the flag has to stay visible beneath it
+    cam = L.setup_render(fps=FPS, samples=48, world=0.0, lens=40)
+    cam.data.shift_y = 0.16
     tissue = L.noisy("tissue", 0.5, 0.66, scale=20, rough=0.45, macro=(0.9, 1.05))
     brain = L.empty("BrainRig")
     _, plant = build_brain(tissue, brain)
