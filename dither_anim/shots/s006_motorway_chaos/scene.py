@@ -534,6 +534,20 @@ def seg_traffic(out, frames):
                        Vector((rr.uniform(0.3, 3.0), rr.uniform(-10, -3), rr.uniform(0.5, 4.0))),
                        rr.uniform(0.2, 0.42), rr.uniform(-0.9, 1.0)))
     contact = {T_A: (xa + 0.6, ya + HL - 0.3), T_B: (xb + 0.85, yb + 0.9)}
+    # impact sparks at the two car hits: metal on metal at the hero's struck
+    # corner (front-right for A, right flank for B); a sharp burst that tails
+    # off over the ~0.3 s the panels grind
+    bursts = []
+    for ev, (u, v), n, dur in ((T_A, (HW - 0.05, HL - 0.25), 150, 0.3),
+                              (T_B, (HW, 0.6), 170, 0.4)):
+        for k in range(n):
+            o = L.box("spark", (0, 0, -50), (0.08, 0.85, 0.08), spark_m, 99)
+            bursts.append((o, ev + dur * rr.random() ** 2, (u, v + rr.uniform(-0.5, 0.3)),
+                           Vector((rr.uniform(-4.0, 6.0), rr.uniform(-14, -3), rr.uniform(1.0, 6.5))),
+                           rr.uniform(0.35, 0.7)))
+    # a hard flash at each contact lights the panels for a couple of frames
+    flashes = [(L.point_light((0, 0, -50), 0.0, radius=0.05), ev, (u, v))
+               for ev, (u, v) in ((T_A, (HW + 0.1, HL - 0.25)), (T_B, (HW + 0.1, 0.6)))]
 
     cams = traffic_camera(hero, t_end)
 
@@ -577,6 +591,25 @@ def seg_traffic(out, frames):
             p.z = max(p.z, 0.02)
             o.location = p
             vel = Vector((v0.x, vh * 0.75 + v0.y, v0.z - 9.81 * tau))
+            o.rotation_euler = (math.atan2(vel.z, vel.y), 0, -math.atan2(vel.x, vel.y))
+        for lo, ev, (u, v) in flashes:
+            _, sx, sy, syaw, *_r = hero.at(ev)
+            c, sn = math.cos(syaw), math.sin(syaw)
+            lo.location = (sx + u * c - v * sn, sy + u * sn + v * c, 0.6)
+            lo.data.energy = 2500.0 * math.exp(-(t - ev) / 0.1) if t >= ev else 0.0
+        for o, ts, (u, v), v0, life in bursts:
+            if t < ts or t > ts + life:
+                o.location = (0, 0, -50)
+                continue
+            tau = t - ts
+            _, sx, sy, syaw, _r, _s, _w, vh = hero.at(ts)
+            c, sn = math.cos(syaw), math.sin(syaw)
+            org = Vector((sx + u * c - v * sn, sy + u * sn + v * c, 0.55))
+            vel0 = Vector((v0.x, vh * 0.8 + v0.y, v0.z))
+            p = org + vel0 * tau
+            p.z = max(p.z - 4.905 * tau * tau, 0.02)
+            o.location = p
+            vel = Vector((vel0.x, vel0.y, vel0.z - 9.81 * tau))
             o.rotation_euler = (math.atan2(vel.z, vel.y), 0, -math.atan2(vel.x, vel.y))
         cc, tt = cams[min(int(round(t / DT)), len(cams) - 1)]
         cam.location = cc
