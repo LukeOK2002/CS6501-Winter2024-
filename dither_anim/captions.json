@@ -86,5 +86,25 @@
     136
    ]
   ]
+ },
+ "s010_consequences": {
+  "dirs": [
+   "out/s007_window_smash",
+   "out/s008_jail_cell"
+  ],
+  "join": [
+   6
+  ],
+  "out": "out/s010_consequences",
+  "captions": [
+   "People have been stealing cars, forgetting they're not playing the game",
+   "Unlike the game however, these actions have long term consequences"
+  ],
+  "swaps": [
+   [
+    91,
+    96
+   ]
+  ]
  }
 }
