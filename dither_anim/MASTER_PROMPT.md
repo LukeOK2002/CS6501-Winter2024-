@@ -304,3 +304,16 @@ python3 dither_anim/pipeline/ditherpost.py /tmp/s002 dither_anim/out/s002_flag_b
     `scene.py --seg check`. That is an SAT overlap test between every pair of
     cars and the camera, at 48 Hz. The only contacts it reports should be the
     scripted hits.
+15. **People come from `pipeline/human3d.py`.** It starts from the CC0 Blender
+    Studio base mesh. Joints are measured from the mesh, the skin uses bone-heat
+    weights, clothing is grown as offset shells of body regions, and the arms
+    and legs are IK. Pitfalls:
+    - Move the body by moving the armature object. Don't translate the hips bone.
+    - Read posed joints through the evaluated depsgraph (`Human.joint`).
+    - Mirror the arm IK pole angle between sides (180 deg left, 0 deg right).
+      Otherwise one arm twists 180 deg and the sleeve crumples.
+    - Derive hand targets from the posed shoulder positions, so the arms don't
+      over-stretch when the spine leans.
+    - For a contact beat (an elbow on glass, a hand on a handle), calibrate the
+      stance from the measured joint at the hit time. Don't hand-tune the
+      numbers.
