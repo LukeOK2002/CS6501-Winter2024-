@@ -1,12 +1,13 @@
 """
 SHOT 004 — The Spike
-Brief:   A 3D line graph drawn across a gridded floor: reported incidents of
-         driving on the wrong side of the road, flat through the early 90s,
-         then a spike after the first GTA launched (Nov 1997). The camera
-         tracks the drawing head at line height, then cranes up and back to
-         reveal the spike towering over the baseline.
+Brief:   A 3D line graph drawn across a gridded floor: daily reported
+         incidents of driving on the wrong side of the road, flat through the
+         autumn of 2026, then a spike from the day GTA VI launched
+         (19 Nov 2026). Runs 1 Sep -> 11 Dec 2026. The camera tracks the
+         drawing head at line height, then cranes up and back to reveal the
+         spike towering over the baseline.
 Data:    ILLUSTRATIVE ONLY (generated below), not real statistics.
-Format:  360x480 native -> 1080x1440, 12 fps, no titles (year labels and an
+Format:  360x480 native -> 1080x1440, 12 fps, no titles (month labels and an
          unlabelled marker post at the launch date are part of the set).
 Frames:  84 (7 s)
 
@@ -24,28 +25,26 @@ from mathutils import Vector  # noqa: E402
 
 FPS = 12
 NF = 84
-Y0, Y1 = 1990.0, 2006.0
-X_PER_YEAR = 1.0
-LAUNCH = 1997.87            # GTA (Europe), late November 1997
+# time axis in days from 1 Sep 2026
+Y0, Y1 = 0.0, 101.0         # 1 Sep -> 11 Dec 2026
+X_PER_DAY = 0.16
+LAUNCH = 79.0               # GTA VI, 19 Nov 2026
+MONTHS = [(0, "SEP"), (30, "OCT"), (61, "NOV"), (91, "DEC")]
 
 
 def data():
-    """Quarterly index, baseline ~1. Purely illustrative."""
-    r = random.Random(1997)
+    """Daily index, baseline ~1, weekend bumps. Purely illustrative."""
+    r = random.Random(2026)
     pts = []
-    q = 0
-    while True:
-        yr = Y0 + q / 4
-        if yr > Y1 + 1e-6:
-            break
-        v = 1.0 + 0.08 * math.sin(yr * 2.1) + r.uniform(-0.09, 0.09) - 0.01 * (yr - Y0)
-        if yr > LAUNCH:
-            k = yr - LAUNCH
-            v += 4.4 * (1 - math.exp(-k / 0.55)) - 0.35 * max(0, k - 2.2) * 0.5
-            v += r.uniform(-0.35, 0.35) * min(1, k * 2)
-            v += 1.1 * math.exp(-((yr - 2001.9) / 0.5) ** 2)     # second wave
-        pts.append((yr, max(0.3, v)))
-        q += 1
+    for d in range(int(Y0), int(Y1) + 1):
+        dow = (d + 1) % 7                     # 1 Sep 2026 is a Tuesday; 5, 6 = Sat, Sun
+        v = 1.0 + 0.09 * (dow >= 5) + r.uniform(-0.05, 0.05)
+        if d >= LAUNCH:
+            k = d - LAUNCH
+            v += 4.3 * (1 - math.exp(-(k + 0.6) / 1.4)) - 0.025 * k
+            v += r.uniform(-0.25, 0.25) + 0.45 * (dow >= 5)
+            v += 0.9 * math.exp(-((d - 87.0) / 1.5) ** 2)       # first weekend after launch
+        pts.append((d, max(0.3, v)))
     return pts
 
 
@@ -53,7 +52,7 @@ DATA = data()
 
 
 def xs(yr):
-    return (yr - Y0) * X_PER_YEAR
+    return (yr - Y0) * X_PER_DAY
 
 
 def interp(x):
@@ -125,11 +124,14 @@ def main():
     bw.visible_shadow = False        # the low back sun must reach the floor
     # axis + year ticks and labels on the floor in front of the line
     L.box("axis", (W / 2, -0.55, 0.01), (W + 0.4, 0.06, 0.02), label_mat, 3)
-    for yr in range(int(Y0), int(Y1) + 1):
-        x = xs(yr)
-        L.box("tick", (x, -0.55, 0.01), (0.05, 0.4 if yr % 2 == 0 else 0.2, 0.02), label_mat, 3)
-        if yr % 2 == 0:
-            L.text3d(str(yr), (x, -1.25, 0.005), 0.5, label_mat, 4, extrude=0.01)
+    month_starts = {d for d, _ in MONTHS}
+    for d in range(int(Y0), int(Y1) + 1):
+        if d in month_starts:
+            L.box("tick", (xs(d), -0.55, 0.01), (0.05, 0.4, 0.02), label_mat, 3)
+        elif (d - 6) % 7 == 0:                  # Mondays
+            L.box("tick", (xs(d), -0.55, 0.01), (0.04, 0.2, 0.02), label_mat, 3)
+    for d, name in MONTHS:
+        L.text3d(name, (xs(d) + 0.8, -1.5, 0.005), 0.85, label_mat, 4, extrude=0.01)
     # launch marker: a tall slim post with a cap, unlabelled
     xl = xs(LAUNCH)
     L.cyl("marker", (xl, -0.35, 3.75), 0.05, 7.5, post_mat, 42, verts=12)
@@ -154,8 +156,8 @@ def main():
         rev = (t - 4.6) / 2.0
         rev = min(max(rev, 0.0), 1.0)
         rev = rev * rev * (3 - 2 * rev)
-        end_c = Vector((W * 0.5 + 3.0, -17.0, 6.5))
-        end_t = Vector((W * 0.5, 0.0, 1.8))
+        end_c = Vector((W + 4.2, -8.6, 2.5))
+        end_t = Vector((W * 0.7, 0.0, 2.5))
         cam.data.lens = 35 - 9 * rev
         cam.location = track_c.lerp(end_c, rev)
         L.look_at(cam, track_t.lerp(end_t, rev))
