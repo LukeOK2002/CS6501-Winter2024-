@@ -312,6 +312,17 @@ python3 dither_anim/pipeline/ditherpost.py /tmp/s002 dither_anim/out/s002_flag_b
     - Read posed joints through the evaluated depsgraph (`Human.joint`).
     - Mirror the arm IK pole angle between sides (180 deg left, 0 deg right).
       Otherwise one arm twists 180 deg and the sleeve crumples.
+    - The base mesh's legs are almost straight at rest. That lets IK bend a knee
+      backwards, and the pole then twists the whole leg 180 deg, so the feet and
+      buttocks face backwards. The armature has a 3.5 cm forward pre-bend at the
+      knee. Leg poles are -85 deg (left) and -95 deg (right), which measure as
+      zero thigh twist.
+    - Always check a new pose from four sides on a plain background. The
+      dithered frame hides twisted limbs until a viewer spots them.
+    - Clothing edges come from plane cuts (`_plane_cut`): sleeve cuffs
+      perpendicular to the arm, horizontal shirt and trouser hems. Edges taken
+      from vertex masks follow the mesh's triangles and look jagged.
+    - The crotch is flattened rather than cut out.
     - Derive hand targets from the posed shoulder positions, so the arms don't
       over-stretch when the spine leans.
     - For a contact beat (an elbow on glass, a hand on a handle), calibrate the

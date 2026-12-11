@@ -167,6 +167,12 @@ def _armature(J):
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="EDIT")
     eb = ad.edit_bones
+    # the rest legs are almost dead straight, which leaves the IK solver free
+    # to bend a knee backwards (then the pole twists the leg 180 deg to bring
+    # it forward). A small forward pre-bend at the knee fixes the bend direction.
+    J = dict(J)
+    for s_ in ("l", "r"):
+        J["shin_" + s_] = J["shin_" + s_] + Vector((0, -0.035, 0))
     for name, h, t, par in BONES:
         b = eb.new(name)
         b.head, b.tail = J[h], J[t]
@@ -174,8 +180,15 @@ def _armature(J):
             b.parent = eb[par]
             b.use_connect = name.startswith(("forearm", "hand", "shin", "foot", "upper_arm"))
         # rolls so local X is the hinge axis (world X) for limbs and spine
-        b.align_roll(Vector((0, -1, 0)) if not name.startswith(("upper_arm", "forearm", "hand", "clav", "foot"))
-                     else Vector((0, 0, 1)))
+        if name.startswith(("thigh", "shin")):
+            # Z axis BEHIND the leg: with the IK pole angle at -90 deg the knee
+            # then bends toward its pole with no thigh twist (a Z-forward roll
+            # needs the leg twisted 180 deg to bend forward)
+            b.align_roll(Vector((0, 1, 0)))
+        elif name.startswith(("upper_arm", "forearm", "hand", "clav", "foot")):
+            b.align_roll(Vector((0, 0, 1)))
+        else:
+            b.align_roll(Vector((0, -1, 0)))
     # thigh heads are not connected to hips tail: fine
     bpy.ops.object.mode_set(mode="OBJECT")
     return arm
@@ -191,7 +204,7 @@ def _skin(body, arm):
         raise RuntimeError("bone heat weighting failed")
 
 
-def _regions(co, J, outfit):
+def _regions(co, J, outfit, armish=None):
     """Boolean masks per clothing piece over the body's vertices."""
     H = co[:, 2].max()
     x, y, z = co[:, 0], co[:, 1], co[:, 2]
@@ -209,20 +222,42 @@ def _regions(co, J, outfit):
         arm_t = np.where(on, t, arm_t)
         arm_side = np.where(on, sx, arm_side)
     is_arm = arm_t > -0.5
+    sleeve_frac = outfit.get("sleeve", 0.97)
+    beyond = np.zeros(len(co), bool)          # past the cuff plane, however far off-axis
+    for side, sx in (("l", 1), ("r", -1)):
+        sh = np.array(J["upper_arm_" + side])
+        d = np.array(J["hand_" + side]) - sh
+        t = (co - sh) @ d / (d @ d)
+        perp = np.linalg.norm((co - sh) - np.outer(t, d), axis=1)
+        beyond |= (x * sx > 0.13 * H / 1.78) & (t >= sleeve_frac) & (t < 1.6) & (perp < 0.16 * H / 1.78)
+    if armish is not None:
+        beyond &= armish                       # only skin that moves with the arm
     core = (np.abs(x) < 0.27 * H / 1.78) & ~is_arm
     belt = outfit.get("belt", 0.565) * H
     top = outfit.get("collar", 0.81) * H
     sleeve = outfit.get("sleeve", 0.97)          # fraction of the way to the wrist
     collar = top + np.maximum(0.0, np.abs(x) - 0.06) * 1.1       # rises over the shoulders
-    torso = core & (z > belt - 0.02 * H) & (z < collar)
+    band = (z < collar) & ~(is_arm & (arm_t >= sleeve)) & ~beyond
+    torso = band & (z > belt - 0.02 * H)
     masks["top"] = torso | (is_arm & (arm_t < sleeve))
+    # generous version: the shell is grown past the hems, then cut by planes
+    masks["top_cut"] = (band & (z > belt - 0.06 * H)) | (is_arm & (arm_t < sleeve + 0.12))
+    masks["top_cut"] &= ~(~is_arm & (np.abs(x) > 0.3 * H / 1.78) & (z < belt))   # never the hands
+    masks["sleeve_t"] = sleeve
+    masks["belt_z"] = belt
+    masks["collar_z"] = top
     masks["arm"] = is_arm
     masks["arm_t"], masks["arm_side"] = arm_t, arm_side
     hem = outfit.get("hem", 0.07) * H
     masks["bottom"] = core & (z <= belt + 0.01 * H) & (z > hem)
+    masks["bottom_cut"] = core & (z <= belt + 0.01 * H) & (z > hem - 0.03 * H)
+    masks["hem_z"] = hem
     masks["shoes"] = core & (z <= hem + 0.012 * H)
     # anatomy that cloth hides outright (never left as skin under a shell)
     masks["groin"] = (np.abs(x) < 0.085) & (z > 0.44 * H) & (z < 0.56 * H) & (y < 0.03)
+    belly = (np.abs(x) < 0.03) & (z > 0.57 * H) & (z < 0.59 * H)
+    masks["groin_y"] = float(y[belly].min()) + 0.012 if belly.any() else -0.1
+    masks["groin_soft"] = (np.abs(x) < 0.11) & (z > 0.42 * H) & (z < 0.58 * H) & (y < 0.04)
     head_c = np.array(J["head"])
     # scalp: everything above the hairline, plus the back and sides of the
     # head down to the nape / above the ears
@@ -232,8 +267,40 @@ def _regions(co, J, outfit):
     return masks
 
 
+def _dominant_groups(bm, body):
+    """Per bmesh vert: the name of its strongest deform group."""
+    dl = bm.verts.layers.deform.active
+    names = {vg.index: vg.name for vg in body.vertex_groups}
+    out = {}
+    for v in bm.verts:
+        d = v[dl] if dl is not None else {}
+        out[v] = names[max(d.keys(), key=lambda k: d[k])] if len(d) else ""
+    return out
+
+
+def _plane_cut(bm, body, point, normal, groups):
+    """Bisect the faces owned by `groups` with a plane and delete the part on
+    the +normal side: a straight hem instead of a jagged edge-loop."""
+    point, normal = Vector(point), Vector(normal).normalized()
+    dom = _dominant_groups(bm, body)
+
+    def owned(f):
+        return sum(dom.get(v, "").startswith(groups) for v in f.verts) * 2 > len(f.verts)
+    faces = [f for f in bm.faces if owned(f)]
+    if not faces:
+        return
+    verts = list({v for f in faces for v in f.verts})
+    edges = list({e for f in faces for e in f.edges})
+    bmesh.ops.bisect_plane(bm, geom=verts + edges + faces, plane_co=point, plane_no=normal, dist=1e-6)
+    dom = _dominant_groups(bm, body)
+    kill = [f for f in bm.faces if owned(f) and (f.calc_center_median() - point).dot(normal) > 1e-6]
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    loose = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=loose, context="VERTS")
+
+
 def _shell(body, mask, name, offset, mat, idx, arm, noise_amp=0.0, smooth=0, relax=0,
-           fill_box=None, pinned=None, sleeve_info=None):
+           fill_box=None, pinned=None, sleeve_info=None, cuts=(), flatten=None):
     """Duplicate the faces whose verts are all in mask, push them out along
     the normals, keep skin weights, add the armature modifier."""
     me = body.data.copy()
@@ -248,6 +315,10 @@ def _shell(body, mask, name, offset, mat, idx, arm, noise_amp=0.0, smooth=0, rel
     if pinned is not None:
         for v in bm.verts:
             v[pin] = int(pinned[v.index])
+    flat = bm.verts.layers.int.new("flat")
+    if flatten is not None:
+        for v in bm.verts:
+            v[flat] = int(flatten[0][v.index])
     if sleeve_info is not None:
         # sleeves follow the upper arm: blend weights from the shoulder's
         # (chest/clavicle) toward upper_arm over the first quarter of the arm
@@ -273,6 +344,15 @@ def _shell(body, mask, name, offset, mat, idx, arm, noise_amp=0.0, smooth=0, rel
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     loose = [v for v in bm.verts if not v.link_faces]
     bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    if flatten is not None:
+        # cloth hides anatomy: nothing in the region may stand proud of the belly
+        fmask, ymin = flatten
+        for v in bm.verts:
+            if v[flat] and v.co.y < ymin:
+                v.co.y = ymin
+    for point, normal, groups in cuts:
+        _plane_cut(bm, body, point, normal, groups)
+    bm.verts.ensure_lookup_table()
     bm.edges.ensure_lookup_table()
     bm.edges.index_update()
     # close small interior holes (e.g. where anatomy was masked out), keep the
@@ -346,7 +426,13 @@ class Human:
         arm = _armature(J)
         _skin(body, arm)
         self.arm, self.body = arm, body
-        masks = _regions(co, J, outfit)
+        armish = np.zeros(len(co), bool)
+        gname = {vg.index: vg.name for vg in body.vertex_groups}
+        for v in body.data.vertices:
+            if len(v.groups):
+                g = max(v.groups, key=lambda e: e.weight)
+                armish[v.index] = gname[g.group].startswith(("upper_arm", "forearm", "hand"))
+        masks = _regions(co, J, outfit, armish)
         mats = outfit.get("mats", {})
         self.parts = {}
         spec = [("top", 0.028, 0.0), ("bottom", 0.022, 0.0), ("shoes", 0.02, 0.0),
@@ -355,8 +441,22 @@ class Human:
             m = mats.get(key)
             if m is None:
                 continue
-            shell_mask = masks[key] & ~masks["groin"] if key == "bottom" else masks[key]
+            cuts, flatten = [], None
+            shell_mask = masks[key]
+            torso_groups = ("hips", "spine", "chest", "thigh")
+            if key == "top":
+                shell_mask = masks["top_cut"]
+                for s_ in ("l", "r"):
+                    sh, wr = J["upper_arm_" + s_], J["hand_" + s_]
+                    cuts.append((sh + (wr - sh) * masks["sleeve_t"], wr - sh,
+                                 ("upper_arm_" + s_, "forearm_" + s_, "hand_" + s_)))
+                cuts.append(((0, 0, masks["belt_z"] - 0.02 * HEIGHT), (0, 0, -1), torso_groups))
+            elif key == "bottom":
+                shell_mask = masks["bottom_cut"] | masks["groin"]
+                cuts.append(((0, 0, masks["hem_z"]), (0, 0, -1), ("shin", "foot")))
+                flatten = (masks["groin_soft"], masks["groin_y"])
             self.parts[key] = _shell(body, shell_mask, "man_" + key, off, m, idx + 2 + k, arm, na,
+                                     cuts=cuts, flatten=flatten,
                                      smooth={"top": 2, "bottom": 2, "shoes": 2, "hair": 2}[key],
                                      relax={"top": 10, "bottom": 6, "shoes": 6, "hair": 4}[key],
                                      fill_box=((-0.12, 0.12), (-0.2, 0.08), (0.7, 1.05))
@@ -419,7 +519,9 @@ class Human:
                 c.target = t
                 c.pole_target = p
                 c.chain_count = chain
-                c.pole_angle = math.radians((180 if side == "l" else 0) if limb == "hand" else -90)
+                # mirrored per side (measured: these give zero thigh / upper-arm twist)
+                c.pole_angle = math.radians((180 if side == "l" else 0) if limb == "hand"
+                                            else (-85 if side == "l" else -95))
                 self.targets[f"{limb}_{side}"] = t
                 self.targets[f"{'elbow' if limb == 'hand' else 'knee'}_{side}"] = p
                 c.influence = 1.0

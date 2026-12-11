@@ -136,10 +136,10 @@ def man_pose(man, t):
     chest = (0.26 - 0.04 * lift + breath, 0.0, 0.0)
     neck = (0.15 - 0.42 * lift, 0.0, 0.0)
     head = (0.38 - 0.62 * lift - 0.12 * flinch, 0.0, 0.0)
-    fy = base.y - 0.5
+    fy = base.y - 0.36
     man.pose(hips=(0, 0.1, -0.30), spine=spine, chest=chest, neck=neck, head=head,
-             foot_l=Vector((0.17, fy, 0.09)), foot_r=Vector((-0.17, fy, 0.09)),
-             knee_l=Vector((0.3, base.y - 2.0, 0.9)), knee_r=Vector((-0.3, base.y - 2.0, 0.9)))
+             foot_l=Vector((0.2, fy, 0.09)), foot_r=Vector((-0.2, fy, 0.09)),
+             knee_l=Vector((0.45, base.y - 2.0, 1.2)), knee_r=Vector((-0.45, base.y - 2.0, 1.2)))
     # arms hang from wherever the lean put the shoulders
     tgt = {}
     for side, sx in (("l", 1), ("r", -1)):
