@@ -28,9 +28,9 @@ from mathutils import Vector
 # ----------------------------------------------------------------------------
 # Series default: 1080x1440 delivery = 360x480 native x3 (see MASTER_PROMPT)
 RES_X, RES_Y = 360, 480          # native 1-bit resolution
-FPS = 24
+FPS = 12
 DURATION_S = 6.0
-N_FRAMES = int(DURATION_S * FPS)  # 144
+N_FRAMES = int(DURATION_S * FPS)  # 72
 GROUND_WIDTH_M = 27.0             # metres of ground visible across the frame
 CAM_HEIGHT = 80.0                 # long lens, high camera: near-orthographic
 PX_M = GROUND_WIDTH_M / RES_X     # metres per pixel on the ground plane
