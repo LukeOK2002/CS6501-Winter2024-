@@ -15,7 +15,10 @@ asr = WhisperModel('medium', device='cpu', compute_type='int8')
 
 
 def norm(s):
-    s = unicodedata.normalize('NFKD', s.lower())
+    from num2words import num2words
+    s = re.sub(r'(\d+)\s*%', lambda m: num2words(int(m.group(1)), lang='fr') + ' pour cent', s)
+    s = re.sub(r'\d+', lambda m: num2words(int(m.group(0)), lang='fr'), s)
+    s = unicodedata.normalize('NFKD', s.lower().replace('-', ' '))
     s = ''.join(c for c in s if not unicodedata.combining(c))
     return re.sub(r'[^a-z0-9 ]+', ' ', s.replace("'", ' ').replace('’', ' ')).split()
 
@@ -37,7 +40,7 @@ for slide in json.load(open(script))['slides']:
             heard = ' '.join(s.text for s in segs).strip()
             score = difflib.SequenceMatcher(None, norm(line['text']), norm(heard)).ratio()
             print(key, k, round(score, 3), '|', heard, flush=True)
-            if best is None or score > best[0] + 1e-6:
+            if best is None or score >= best[0] - 1e-6:          # on a tie keep the later (fresher) take
                 best = (score, a, heard)
             if score >= 0.999:
                 break
