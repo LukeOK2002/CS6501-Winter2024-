@@ -114,6 +114,7 @@ def oblique(layer, slant=0.21):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "out", "s011_tee"))
+    ap.add_argument("--renders", help="dir of 3D renders r_####.png (tee3d.py); else the 2D card turn")
     a = ap.parse_args()
     fr_dir = os.path.join(a.out, "frames")
     os.makedirs(fr_dir, exist_ok=True)
@@ -142,14 +143,23 @@ def main():
         d = deg % 360
         img = back if 90 < d < 270 else front
         cx, cy = CENTER[0], CENTER[1] + bob
-        lay, wpx = turned(img, deg, cx, cy)
-        lay = lay.rotate(sway, resample=Image.BICUBIC, center=(cx, cy - 380))
-        lay = shade(lay, 0.72 + 0.28 * abs(math.cos(math.radians(deg))))
+        if a.renders:
+            lay = Image.open(os.path.join(a.renders, f"r_{f:04d}.png")).convert("RGBA").resize((W, H), Image.LANCZOS)
+            al = np.array(lay)[..., 3]
+            xs = np.nonzero(al.max(0) > 20)[0]
+            wpx = (xs.max() - xs.min()) * 0.8 if len(xs) else 0
+            ys = np.nonzero(al.max(1) > 20)[0]
+            hem_y = ys.max() if len(ys) else CENTER[1] + 420
+        else:
+            lay, wpx = turned(img, deg, cx, cy)
+            lay = lay.rotate(sway, resample=Image.BICUBIC, center=(cx, cy - 380))
+            lay = shade(lay, 0.72 + 0.28 * abs(math.cos(math.radians(deg))))
+            hem_y = CENTER[1] + 418
         frame = bg.copy()
         # contact shadow on the paper, narrows with the turn
         sh = Image.new("L", (W, H), 0)
         sw = max(wpx, 60) * 0.42
-        ImageDraw.Draw(sh).ellipse((cx - sw, CENTER[1] + 418, cx + sw, CENTER[1] + 450), fill=70)
+        ImageDraw.Draw(sh).ellipse((cx - sw, hem_y + 10, cx + sw, hem_y + 42), fill=70)
         sh = sh.filter(ImageFilter.GaussianBlur(18))
         frame.paste(Image.new("RGBA", (W, H), INK + (255,)), (0, 0), sh)
         frame.alpha_composite(lay)
