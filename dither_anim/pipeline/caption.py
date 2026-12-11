@@ -90,41 +90,68 @@ def with_alpha(layer, k):
     return Image.fromarray(arr, "RGBA")
 
 
+def load_bits(d):
+    """Dithered native frames of a shot -> list of bool arrays (True = paper)."""
+    out = []
+    for p in sorted(glob.glob(os.path.join(d, "frames", "d_*.png"))):
+        a = np.array(Image.open(p).convert("RGB"), np.int16)
+        out.append(np.abs(a - np.array(PAPER)).sum(-1) < np.abs(a - np.array(INK)).sum(-1))
+    return out
+
+
+def caption_weights(i, swaps, n):
+    """Per-caption text opacity at output frame i (1-based). Each swap window
+    fades the outgoing caption over its first half, the incoming over its second."""
+    k = [0.0] * n
+    cur = 0
+    for j, (a0, a1) in enumerate(swaps):
+        if i > a1:
+            cur = j + 1
+        elif i >= a0:
+            u = (i - a0 + 0.5) / (a1 - a0 + 1)
+            k[j] = max(0.0, 1 - 2 * u)
+            k[j + 1] = max(0.0, 2 * u - 1)
+            return k, -1
+    k[cur] = 1.0
+    return k, cur
+
+
 def run(name, spec, root):
-    src = os.path.join(root, spec["dir"], "frames")
-    paths = sorted(glob.glob(os.path.join(src, "d_*.png")))
+    from ditherpost import dissolve, to_rgb
+    # sources: one shot ("dir") or several joined with 1-bit dissolves ("dirs" + "join")
+    dirs = spec.get("dirs") or [spec["dir"]]
+    bits = load_bits(os.path.join(root, dirs[0]))
+    for k, d in enumerate(dirs[1:]):
+        seg = load_bits(os.path.join(root, d))
+        n = spec.get("join", [6] * len(dirs))[k]
+        tail, bits = bits[-n:], bits[:-n]
+        bits += [dissolve(tail[i], seg[i], (i + 1) / (n + 1)) for i in range(n)]
+        bits += seg[n:]
     font = _font(SIZE, "Medium")
     texts = spec["captions"]
     layers = [text_layer(t, font) for t in texts]
-    # one panel height for the whole shot (tallest caption): no jumping box
+    # one panel height for the whole clip (tallest caption): no jumping box
     panel = panel_layer(max(b for _, b in layers))
-    swap = spec.get("swap")
-    tmp = os.path.join(root, spec["dir"], "captioned")
+    swaps = spec.get("swaps") or ([spec["swap"]] if spec.get("swap") else [])
+    out_dir = os.path.join(root, spec.get("out", dirs[0]))
+    os.makedirs(out_dir, exist_ok=True)
+    tmp = os.path.join(out_dir, "captioned")
     os.makedirs(tmp, exist_ok=True)
     for old in glob.glob(os.path.join(tmp, "c_*.png")):
         os.remove(old)
     stills = {}
-    for i, p in enumerate(paths, 1):
-        img = Image.open(p).convert("RGB").resize((W, H), Image.NEAREST).convert("RGBA")
+    for i, bit in enumerate(bits, 1):
+        img = Image.fromarray(to_rgb(bit, 1)).resize((W, H), Image.NEAREST).convert("RGBA")
         img.alpha_composite(panel)
-        if len(layers) == 1 or not swap:
-            img.alpha_composite(layers[0][0])
-            key = 0
-        else:
-            a0, a1 = swap
-            u = (i - a0 + 0.5) / (a1 - a0 + 1)            # 0..1 across the window
-            ka = 1.0 if i < a0 else max(0.0, 1 - 2 * u) if i <= a1 else 0.0
-            kb = 0.0 if i < a0 else max(0.0, 2 * u - 1) if i <= a1 else 1.0
-            if ka > 0:
-                img.alpha_composite(with_alpha(layers[0][0], ka))
-            if kb > 0:
-                img.alpha_composite(with_alpha(layers[1][0], kb))
-            key = 0 if i < a0 else (1 if i > a1 else -1)
+        ks, key = caption_weights(i, swaps, len(layers))
+        for lay, kk in zip(layers, ks):
+            if kk > 0:
+                img.alpha_composite(with_alpha(lay[0], kk))
         img = img.convert("RGB")
         img.save(os.path.join(tmp, f"c_{i:04d}.png"))
-        if key >= 0 and (key not in stills or i == len(paths) // 2):
+        if key >= 0 and key not in stills:
             stills[key] = img
-    out_dir = os.path.join(root, spec["dir"])
+    paths = bits
     for k, im in stills.items():
         im.save(os.path.join(out_dir, f"{name}_caption_{k + 1}.png"))
     mp4 = os.path.join(out_dir, f"{name}_captioned.mp4")

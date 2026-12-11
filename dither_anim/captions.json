@@ -1,21 +1,90 @@
 {
- "s001_lane_change": {"dir": "out/s001_lane_change",
-  "captions": ["More and more people are driving on the wrong side of the road due to GTA"]},
- "s002_flag_brain": {"dir": "out/s002_flag_brain",
-  "captions": ["By playing a game set in America", "Your brain is conditioned American driving habits"],
-  "swap": [43, 48]},
- "s003_controller_wheel": {"dir": "out/s003_controller_wheel",
-  "captions": ["Driving on the right hand side of the road in game for extended periods of time",
-               "Makes driving on the left hand side less natural"],
-  "swap": [37, 42]},
- "s004_gta_graph": {"dir": "out/s004_gta_graph",
-  "captions": ["Since the game's release, incidents of people driving on the wrong side of the road have spiked"]},
- "s005_roundabout_launch": {"dir": "out/s005_roundabout_launch",
-  "captions": ["People are forgetting how to use roundabouts, which aren't in GTA VI"]},
- "s006_motorway_chaos": {"dir": "out/s006_motorway_chaos",
-  "captions": ["Reckless driving has skyrocketed, as the line between the real world and the game has blurred"]},
- "s007_window_smash": {"dir": "out/s007_window_smash",
-  "captions": ["People have been stealing cars, forgetting they're not playing the game"]},
- "s008_jail_cell": {"dir": "out/s008_jail_cell",
-  "captions": ["Unlike the game however, these actions have long term consequences"]}
+ "s001_lane_change": {
+  "dir": "out/s001_lane_change",
+  "captions": [
+   "More and more people are driving on the wrong side of the road due to GTA"
+  ]
+ },
+ "s002_flag_brain": {
+  "dir": "out/s002_flag_brain",
+  "captions": [
+   "By playing a game set in America",
+   "Your brain is conditioned American driving habits"
+  ],
+  "swap": [
+   43,
+   48
+  ]
+ },
+ "s003_controller_wheel": {
+  "dir": "out/s003_controller_wheel",
+  "captions": [
+   "Driving on the right hand side of the road in game for extended periods of time",
+   "Makes driving on the left hand side less natural"
+  ],
+  "swap": [
+   37,
+   42
+  ]
+ },
+ "s004_gta_graph": {
+  "dir": "out/s004_gta_graph",
+  "captions": [
+   "Since the game's release, incidents of people driving on the wrong side of the road have spiked"
+  ]
+ },
+ "s005_roundabout_launch": {
+  "dir": "out/s005_roundabout_launch",
+  "captions": [
+   "People are forgetting how to use roundabouts, which aren't in GTA VI"
+  ]
+ },
+ "s006_motorway_chaos": {
+  "dir": "out/s006_motorway_chaos",
+  "captions": [
+   "Reckless driving has skyrocketed, as the line between the real world and the game has blurred"
+  ]
+ },
+ "s007_window_smash": {
+  "dir": "out/s007_window_smash",
+  "captions": [
+   "People have been stealing cars, forgetting they're not playing the game"
+  ]
+ },
+ "s008_jail_cell": {
+  "dir": "out/s008_jail_cell",
+  "captions": [
+   "Unlike the game however, these actions have long term consequences"
+  ]
+ },
+ "s009_americanisation": {
+  "dirs": [
+   "out/s003_controller_wheel",
+   "out/s002_flag_brain"
+  ],
+  "join": [
+   6
+  ],
+  "out": "out/s009_americanisation",
+  "captions": [
+   "After spending hours driving on the wrong side of the road...",
+   "it becomes almost impossible to avoid in real life",
+   "this is due to a process known as ‘subconscious Americanisation’",
+   "Prolonged exposure to American culture irreversibly changes your brain’s structure"
+  ],
+  "swaps": [
+   [
+    37,
+    42
+   ],
+   [
+    91,
+    96
+   ],
+   [
+    133,
+    138
+   ]
+  ]
+ }
 }
