@@ -1,0 +1,92 @@
+{
+ "s1_0": {
+  "text": "On est tous passés par là.",
+  "heard": "On est tous passés par là.",
+  "score": 1.0,
+  "dur": 2.363
+ },
+ "s1_1": {
+  "text": "Un ami paye la tournée… et le lendemain matin, la demande Lydia tombe.",
+  "heard": "Un ami paye la tournée et le lendemain matin, la demande Lydia tombe.",
+  "score": 1.0,
+  "dur": 5.243
+ },
+ "s2_0": {
+  "text": "Les demandes de paiement, c'est surtout une tradition américaine…",
+  "heard": "Les demandes de paiement, c'est surtout une tradition américaine.",
+  "score": 1.0,
+  "dur": 4.549
+ },
+ "s2_1": {
+  "text": "Mais elle s'est installée dans plusieurs pays européens.",
+  "heard": "mais elle s'est installée dans plusieurs pays européens.",
+  "score": 1.0,
+  "dur": 3.595
+ },
+ "s3_0": {
+  "text": "Et selon plusieurs rapports, la pratique commence à se banaliser en Irlande aussi.",
+  "heard": "Et selon plusieurs rapports, la pratique commence à se banaliser en Irlande aussi.",
+  "score": 1.0,
+  "dur": 6.027
+ },
+ "s3_1": {
+  "text": "Le nombre de demandes a presque triplé depuis deux mille vingt.",
+  "heard": "Le nombre de demandes a presque triplé depuis 2020.",
+  "score": 0.8,
+  "dur": 4.731
+ },
+ "s4_0": {
+  "text": "Avec Lydia, les riches ponctionnent les pauvres.",
+  "heard": "Avec Lydia, les riches ponctionnent les pauvres.",
+  "score": 1.0,
+  "dur": 3.733
+ },
+ "s4_1": {
+  "text": "Soixante-douze pour cent des demandes viennent de la personne la plus aisée du groupe.",
+  "heard": "72% des demandes viennent de la personne la plus aisée du groupe.",
+  "score": 0.815,
+  "dur": 5.659
+ },
+ "s5_0": {
+  "text": "Les demandes de paiement rapportent de l'argent… mais elles font aussi des dégâts.",
+  "heard": "Les demandes de paiement rapportent de l'argent, mais elles font aussi des dégâts.",
+  "score": 1.0,
+  "dur": 6.773
+ },
+ "s5_1": {
+  "text": "Moins de confiance, plus de matérialisme, d'individualisme… et de cupidité.",
+  "heard": "Moins de confiance, plus de matérialisme, d'individualisme et de cupidité.",
+  "score": 1.0,
+  "dur": 7.405
+ },
+ "s6_0": {
+  "text": "Ne pas payer ses demandes Lydia, c'est plus de liberté financière.",
+  "heard": "Ne pas payer ces demandes Lydia, c'est plus de liberté financière.",
+  "score": 0.917,
+  "dur": 5.419
+ },
+ "s6_1": {
+  "text": "Sans elles, deux cent treize euros se libèrent chaque mois.",
+  "heard": "Sans elle, 213 euros se libèrent chaque mois.",
+  "score": 0.667,
+  "dur": 4.613
+ },
+ "s7_0": {
+  "text": "Avec Lydia, on fait payer le coût de l'amitié à ses proches les plus modestes.",
+  "heard": "Avec Lydia, on fait payer le coût de l'amitié à ses proches, les plus modestes.",
+  "score": 1.0,
+  "dur": 6.256
+ },
+ "s7_1": {
+  "text": "Alors refusons-les… et vivons plus pleinement !",
+  "heard": "Alors refusons-les, et vivons plus pleinement.",
+  "score": 1.0,
+  "dur": 3.851
+ },
+ "s8_0": {
+  "text": "Et avec l'argent économisé, offre-toi un de nos nouveaux T-shirts. Le lien est en bio !",
+  "heard": "Et avec l'argent économisé, offre-toi un de nos nouveaux T-shirts.  Le lien est en bio.",
+  "score": 1.0,
+  "dur": 7.195
+ }
+}

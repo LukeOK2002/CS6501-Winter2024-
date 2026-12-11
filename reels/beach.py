@@ -20,6 +20,16 @@ TITLE2 = wrap(L([("Let's reject them, and ", INK), ("enjoy fuller lives.", OR)],
                 [("Refusons-les, et ", INK), ("vivons plus pleinement.", OR)]), font('bold', 60), 910)
 T_TEXT = 4.0
 T_SHAKE, T_BURST = 4.35, 4.8
+# The French narration of the first title runs ~6.3 s, so in French the game of catch is played slower (lazier lobs)
+# and the title change, burst and joy follow at normal speed. Beat time drives the story; the sky and sea keep
+# real time.
+STRETCH, PH1 = L(1.0, 1.65), 4.05
+SHIFT = PH1 * (STRETCH - 1)
+DUR += SHIFT
+
+
+def beat(t):
+    return t / STRETCH if t < PH1 * STRETCH else t - SHIFT
 
 THROWER = dict(skin=SKIN_MED, hair='#5A3A26', style='short', top=(38, 158, 156), pants=(40, 62, 112), shoes=(232, 190, 158))
 # long straight blonde hair (centre parting, past the shoulders) and a goatee; style='long' keeps the back hair
@@ -496,6 +506,7 @@ def titles(cv, t):
 
 def draw(cv, t, fi):
     cv.clear(col('#ffffff'))
+    tr, t = t, beat(t)
     titles(cv, t)
     ap, jy = apathy(t), joy(t)
     s_bg = lerp(1 - .55 * ap, 1.06, jy)
@@ -505,7 +516,7 @@ def draw(cv, t, fi):
     cv.save()
     cv.clipPath(card_path(), skia.ClipOp.kIntersect, True)
     cv.saveLayer(None, sat_paint(s_bg, lerp(1 - .06 * ap, 1, jy)))
-    beach_bg(cv, t)
+    beach_bg(cv, tr)
     cv.restore()
     arrived = sum(1 for tc in CATCH_T if t >= tc + .85)
     money_bag(cv, t, arrived)
@@ -528,6 +539,6 @@ if __name__ == '__main__':
     run('beach_friendship', DUR, draw)
     if not os.environ.get('STILLS'):
         surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
-        draw(surf.getCanvas(), 3.75, 0)
+        draw(surf.getCanvas(), 3.75 * STRETCH, 0)
         surf.makeImageSnapshot().save(os.path.join(os.path.dirname(os.path.abspath(__file__)), out_name('beach_friendship') + '.png'),
                                       skia.kPNG)
