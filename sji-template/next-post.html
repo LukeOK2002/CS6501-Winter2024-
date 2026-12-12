@@ -414,5 +414,175 @@ window.RELAYOUT[window.RELAYOUT.length - 1]();
   <div class="photo" style="left:0; top:330px; width:1080px; height:1110px; background-color:#fff; background-image:url(assets/tshirts.jpg); background-size:1123px auto; background-position:-20px -300px;"></div>
   <div class="abs" id="price" style="right:60px; bottom:92px; padding:14px 26px; background:#fff; border:2px solid #000; font-family:var(--sans); font-size:56px; line-height:1; letter-spacing:-0.03em;">€17.99</div>
 </section>
+
+<!-- Print quality: one continuous zoom into the "ist" of "Christmas".
+     Four photos at increasing magnification, aligned with SIFT feature matches
+     (similarity transforms into photo 1's pixels) and colour-matched on paper and ink,
+     dissolve into each other on the same centred point. -->
+<section class="slide" id="printzoom">
+  <div class="abs t-head measure" id="zTitle" style="left:60px; top:118px; font-size:52px;"></div>
+  <div class="abs" id="zView" style="left:0; width:1080px; overflow:hidden; background:#fff;">
+    <img class="zimg" src="assets/print-zoom-1.jpg" alt="">
+    <img class="zimg" src="assets/print-zoom-2.jpg" alt="">
+    <img class="zimg" src="assets/print-zoom-4.jpg" alt="">
+    <img class="zimg" src="assets/print-zoom-3.jpg" alt="">
+  </div>
+  <div class="abs" id="zCaret" style="width:3px; background:var(--ink);"></div>
+</section>
+<style>
+  #printzoom .zimg { position:absolute; left:0; top:0; width:2000px; height:1333px; transform-origin:0 0; max-width:none; }
+  #printzoom .zimg + .zimg {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+</style>
+<script>
+window.SEEK = window.SEEK || {};
+window.DURATION = window.DURATION || {};
+(function () {
+  const TITLE = "High quality printing that you can be proud of.";
+  const ALIGN = {"F": [955.0, 765.0], "M": {"2": [[1.6123055363823249, -0.0033249274549950938, -635.8459007107482], [0.0033249274549950938, 1.6123055363823249, -468.25342197692635]], "4": [[2.137694346869805, 0.031337932785109705, -1250.8423527030511], [-0.031337932785109705, 2.137694346869805, -797.1121521418613]], "3": [[2.8321398080303304, -0.008450806759308167, -1884.1670934449821], [0.008450806759308167, 2.8321398080303304, -1295.2563765197026]]}};   // image k px = M_k · (photo-1 px)
+  const ORDER = [1, 2, 4, 3];                       // by magnification
+  const TITLE_START = 0.45, CPS = 55;
+  const PHOTO_FADE = [0.0, 1.0];
+  const ZOOM = [1.5, 8.5], TAIL = 2.2;
+  const FADE_U = [0.62, 0.88];                      // dissolve in while shown at 62–88% of native size
+
+  const $ = id => document.getElementById(id);
+  const slide = $("printzoom"), title = $("zTitle"), view = $("zView"), caret = $("zCaret");
+  const imgs = [...view.querySelectorAll(".zimg")];
+  let seed = 20261212;
+  const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  title.innerHTML = [...TITLE].map(c => `<span class="ch">${c}</span>`).join("");
+  const spans = [...title.querySelectorAll(".ch")];
+  const times = []; let tt = TITLE_START;
+  spans.forEach(sp => { times.push(tt); tt += (1 / CPS) * (0.65 + 0.7 * rand()); if (sp.textContent === ".") tt += 0.18; });
+  const TYPED = tt, CARET_OFF = TYPED + 1.0;
+
+  // similarity k -> photo 1, and each image's magnification relative to photo 1
+  const F = ALIGN.F;
+  const inv = M => { const [[a, b, e], [c, d, f]] = M, det = a * d - b * c;
+    const A = [[d / det, -b / det], [-c / det, a / det]];
+    return [[A[0][0], A[0][1], -(A[0][0] * e + A[0][1] * f)], [A[1][0], A[1][1], -(A[1][0] * e + A[1][1] * f)]]; };
+  const L = ORDER.map(k => {
+    const M = k === 1 ? [[1, 0, 0], [0, 1, 0]] : ALIGN.M[k];
+    const s = Math.hypot(M[0][0], M[1][0]);
+    const fk = [M[0][0] * F[0] + M[0][1] * F[1] + M[0][2], M[1][0] * F[0] + M[1][1] * F[1] + M[1][2]];
+    return { k, s, Mi: inv(M), fk };
+  });
+
+  let W = 1080, H = 1100, Z0 = 1, Z1 = 3.5;
+  function layout() {
+    const top = title.offsetTop + title.offsetHeight + 52;
+    view.style.top = top + "px"; view.style.height = (1440 - top) + "px";
+    W = 1080; H = 1440 - top;
+    // scale at which an image (focus fk, magnification s) still covers the view with the focus centred
+    const cover = l => l.s * Math.max(W / 2 / l.fk[0], W / 2 / (2000 - l.fk[0]), H / 2 / l.fk[1], H / 2 / (1333 - l.fk[1]));
+    Z0 = cover(L[0]);
+    Z1 = Math.max(cover(L[3]) * 1.08, L[3].s * 1.1);   // last photo fully covers, feathered edge outside
+  }
+  (window.RELAYOUT = window.RELAYOUT || []).push(() => { layout(); seek(0); });
+  layout();
+
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const smooth = x => x * x * (3 - 2 * x);
+
+  function seek(t) {
+    let n = 0;
+    spans.forEach((sp, i) => { const on = t >= times[i]; sp.style.visibility = on ? "visible" : "hidden"; if (on) n = i + 1; });
+    const blink = t < TYPED || Math.floor((t - TYPED) / 0.5) % 2 === 0;
+    if (t < CARET_OFF && blink) {
+      const sr = slide.getBoundingClientRect(), r = (n ? spans[n - 1] : spans[0]).getBoundingClientRect();
+      caret.style.left = ((n ? r.right : r.left) - sr.left + 1) + "px";
+      caret.style.top = (r.top - sr.top + r.height * 0.10) + "px";
+      caret.style.height = (r.height * 0.80) + "px"; caret.style.opacity = 1;
+    } else caret.style.opacity = 0;
+
+    view.style.opacity = ease(seg(t, ...PHOTO_FADE));
+    const Z = Z0 * Math.pow(Z1 / Z0, ease(seg(t, ...ZOOM)));   // constant-feel zoom on a log scale
+    const cx = W / 2, cy = H / 2;
+    L.forEach((l, i) => {
+      // screen = Z * (Mi·q − F) + C
+      const [[a, b, e], [c, d, f]] = l.Mi;
+      imgs[i].style.transform = `matrix(${Z * a}, ${Z * c}, ${Z * b}, ${Z * d}, ${Z * (e - F[0]) + cx}, ${Z * (f - F[1]) + cy})`;
+      const u = Z / l.s;
+      imgs[i].style.opacity = i === 0 ? 1 : smooth(seg(Math.log(u), Math.log(FADE_U[0]), Math.log(FADE_U[1])));
+    });
+  }
+  window.SEEK.printzoom = seek;
+  window.DURATION.printzoom = ZOOM[1] + TAIL;
+  seek(0);
+})();
+</script>
+
+<!-- The designer: same title-over-photo structure as the Dior slide; photo fills to the bottom. -->
+<section class="slide" id="designer">
+  <div class="abs t-head measure" id="dTitle" style="left:60px; top:118px; font-size:52px;">
+    The card is designed by independent tattoo artist, Billy Valentine, in Cork City.
+  </div>
+  <div class="photo" id="dPhoto" style="left:60px; width:1020px; background-image:url(assets/card-mantel.jpg); background-position:58% 62%;"></div>
+</section>
+<script>
+(window.RELAYOUT = window.RELAYOUT || []).push(function () {
+  const t = document.getElementById('dTitle'), ph = document.getElementById('dPhoto');
+  const top = t.offsetTop + t.offsetHeight + 52;
+  ph.style.top = top + 'px'; ph.style.height = (1440 - top) + 'px';
+});
+</script>
+
+<!-- Reaction: title types out over the hand-over shot, then it cuts (quick dissolve)
+     to the delighted reaction. Same typing rhythm and caret as the Carpenter slide. -->
+<section class="slide" id="loved">
+  <div class="abs t-head measure" id="lTitle" style="left:60px; top:118px; font-size:52px;"></div>
+  <div class="photo" id="lPhotoA" style="left:60px; width:1020px; background-image:url(assets/loved-1.jpg); background-position:50% 48%;"></div>
+  <div class="photo" id="lPhotoB" style="left:60px; width:1020px; background-image:url(assets/loved-2.jpg); background-position:55% 22%;"></div>
+  <div class="abs" id="lCaret" style="width:3px; background:var(--ink);"></div>
+</section>
+<script>
+window.SEEK = window.SEEK || {};
+window.DURATION = window.DURATION || {};
+(function () {
+  const TITLE = "Your loved ones will be impressed by your excellent taste!";
+  const TITLE_START = 0.45, CPS = 55, PHOTO_FADE = [0, 1.0];
+  const $ = id => document.getElementById(id);
+  const slide = $("loved"), title = $("lTitle"), A = $("lPhotoA"), B = $("lPhotoB"), caret = $("lCaret");
+  let seed = 20261213;
+  const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  title.innerHTML = [...TITLE].map(c => `<span class="ch">${c}</span>`).join("");
+  const spans = [...title.querySelectorAll(".ch")];
+  const times = []; let tt = TITLE_START;
+  spans.forEach(sp => { times.push(tt); tt += (1 / CPS) * (0.65 + 0.7 * rand()); if (sp.textContent === "!") tt += 0.18; });
+  const TYPED = tt, CARET_OFF = TYPED + 1.0;
+  const CUT = [TYPED + 1.1, TYPED + 1.45];          // hand-over -> reaction
+  const DURATION = CUT[1] + 3.5;
+
+  function layout() {
+    const top = title.offsetTop + title.offsetHeight + 52;
+    [A, B].forEach(p => { p.style.top = top + "px"; p.style.height = (1440 - top) + "px"; });
+  }
+  (window.RELAYOUT = window.RELAYOUT || []).push(() => { layout(); seek(0); });
+  layout();
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  function seek(t) {
+    let n = 0;
+    spans.forEach((sp, i) => { const on = t >= times[i]; sp.style.visibility = on ? "visible" : "hidden"; if (on) n = i + 1; });
+    const blink = t < TYPED || Math.floor((t - TYPED) / 0.5) % 2 === 0;
+    if (t < CARET_OFF && blink) {
+      const sr = slide.getBoundingClientRect(), r = (n ? spans[n - 1] : spans[0]).getBoundingClientRect();
+      caret.style.left = ((n ? r.right : r.left) - sr.left + 1) + "px";
+      caret.style.top = (r.top - sr.top + r.height * 0.10) + "px";
+      caret.style.height = (r.height * 0.80) + "px"; caret.style.opacity = 1;
+    } else caret.style.opacity = 0;
+    A.style.opacity = ease(seg(t, ...PHOTO_FADE));
+    B.style.opacity = ease(seg(t, ...CUT));
+  }
+  window.SEEK.loved = seek;
+  window.DURATION.loved = DURATION;
+  seek(0);
+})();
+</script>
 </body>
 </html>
