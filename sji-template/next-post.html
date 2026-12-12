@@ -662,5 +662,50 @@ window.DURATION = window.DURATION || {};
   seek(0);
 })();
 </script>
+
+<!-- Shipping: delivery window as a range bar on a working-day axis, price on the right.
+     Surcharge = An Post letter rate for the destination minus the Irish rate already in the €6
+     (from 3 Feb 2026: Ireland €1.85, Europe incl. UK €3.50, rest of world €3.95). -->
+<section class="slide" id="shipping">
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    Shipping is free within Ireland. Orders from abroad cost a little extra:
+  </div>
+  <div class="abs" id="ship" style="left:0; top:330px; width:1080px; height:900px;"></div>
+  <div class="abs t-source measure" style="left:60px; top:1290px; font-size:21px; line-height:1.35;">
+    Price per card, postage included. Postage at An Post standard letter rates from 3 Feb 2026: Ireland €1.85, Europe (incl. UK) €3.50, rest of world €3.95. Delivery times are typical estimates in working days and are not guaranteed.
+  </div>
+</section>
+<script>
+(function () {
+  const ROWS = [
+    { name: "Ireland",         d: [1, 2],  price: "€6.00", note: "free shipping", fill: "var(--mint)" },
+    { name: "UK",              d: [2, 4],  price: "€7.65", note: "+€1.65" },
+    { name: "Mainland Europe", d: [3, 5],  price: "€7.65", note: "+€1.65" },
+    { name: "USA",             d: [5, 7],  price: "€8.10", note: "+€2.10" },
+    { name: "Australia",       d: [7, 10], price: "€8.10", note: "+€2.10" },
+  ];
+  const X0 = 350, PX = 45, MAXD = 10, TOP = 60, PITCH = 150, BAR = 70;
+  const el = document.getElementById("ship");
+  const sans = "font-family:var(--sans); letter-spacing:-0.03em; position:absolute; white-space:nowrap;";
+  let h = `<div style="${sans} left:${X0}px; top:0; font-size:21px; letter-spacing:-0.01em;">Delivery time (working days)</div>
+           <div style="${sans} right:60px; top:0; font-size:21px; letter-spacing:-0.01em;">Price</div>`;
+  ROWS.forEach((r, i) => {
+    const y = TOP + i * PITCH;
+    h += `<div style="${sans} left:60px; top:${y + BAR / 2}px; transform:translateY(-50%); font-size:38px;">${r.name}</div>
+          <div style="position:absolute; left:${X0 + r.d[0] * PX}px; top:${y}px; width:${(r.d[1] - r.d[0]) * PX}px; height:${BAR}px;
+                      border:var(--stroke) solid var(--ink); background:${r.fill || "var(--paper)"};"></div>
+          <div style="${sans} left:${X0 + r.d[1] * PX + 14}px; top:${y + BAR / 2}px; transform:translateY(-50%); font-size:30px;">${r.d[0]}–${r.d[1]}</div>
+          <div style="${sans} right:60px; top:${y + 2}px; font-size:40px; text-align:right;">${r.price}</div>
+          <div style="${sans} right:60px; top:${y + 48}px; font-size:22px; letter-spacing:-0.01em; text-align:right;">${r.note}</div>`;
+  });
+  const yAxis = TOP + ROWS.length * PITCH - 40;
+  h += `<div style="position:absolute; left:${X0}px; top:${TOP - 22}px; width:2.5px; height:${yAxis - TOP + 22}px; background:var(--ink);"></div>
+        <div style="position:absolute; left:${X0}px; top:${yAxis}px; width:${MAXD * PX}px; height:2.5px; background:var(--ink);"></div>`;
+  for (let d = 0; d <= MAXD; d += 2)
+    h += `<div style="position:absolute; left:${X0 + d * PX - 1}px; top:${yAxis}px; width:2.5px; height:12px; background:var(--ink);"></div>
+          <div style="${sans} left:${X0 + d * PX}px; top:${yAxis + 20}px; transform:translateX(-50%); font-size:24px;">${d}</div>`;
+  el.innerHTML = h;
+})();
+</script>
 </body>
 </html>
