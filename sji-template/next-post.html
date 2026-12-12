@@ -415,6 +415,21 @@ window.RELAYOUT[window.RELAYOUT.length - 1]();
   <div class="abs" id="price" style="right:60px; bottom:92px; padding:14px 26px; background:#fff; border:2px solid #000; font-family:var(--sans); font-size:56px; line-height:1; letter-spacing:-0.03em;">€17.99</div>
 </section>
 
+<!-- Cards intro: title, centred photo of the card running to the bottom edge. -->
+<section class="slide" id="cards">
+  <div class="abs t-head measure" id="cdTitle" style="left:60px; top:118px; font-size:52px;">
+    To spread Christmas cheer, we’ve printed SJI Christmas cards!
+  </div>
+  <div class="photo" id="cdPhoto" style="left:60px; width:960px; background-image:url(assets/card-lamp.jpg); background-position:50% 45%;"></div>
+</section>
+<script>
+(window.RELAYOUT = window.RELAYOUT || []).push(function () {
+  const t = document.getElementById('cdTitle'), ph = document.getElementById('cdPhoto');
+  const top = t.offsetTop + t.offsetHeight + 52;
+  ph.style.top = top + 'px'; ph.style.height = (1440 - top) + 'px';
+});
+</script>
+
 <!-- Print quality: one continuous zoom into the "ist" of "Christmas".
      Four photos at increasing magnification, aligned with SIFT feature matches
      (similarity transforms into photo 1's pixels) and colour-matched on paper and ink,
