@@ -716,5 +716,21 @@ window.DURATION = window.DURATION || {};
   el.innerHTML = h;
 })();
 </script>
+
+<!-- Closing call to action: large type centred on the page, handle in the identity's outlined box. -->
+<section class="slide" id="order">
+  <div class="abs" id="oBlock" style="left:60px; width:960px; top:0;">
+    <div class="t-head" style="font-size:84px; line-height:1.1;">
+      To order one, DM us, and <span class="t-strong">we’ll take it from there!</span>
+    </div>
+    <div class="box mint" style="display:inline-flex; margin-top:70px; height:96px; padding:0 30px; font-size:48px;">@socialjusticeireland</div>
+  </div>
+</section>
+<script>
+(window.RELAYOUT = window.RELAYOUT || []).push(function () {
+  const b = document.getElementById('oBlock');
+  b.style.top = Math.round((1440 - b.offsetHeight) / 2 - 20) + 'px';
+});
+</script>
 </body>
 </html>
