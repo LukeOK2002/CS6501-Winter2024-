@@ -10,7 +10,7 @@
 ## Files
 
 - `style.css`: palette, font and type scale (`h1`, `h2`, `p`, `.small`)
-- `post.html`: "The Vape Economy" carousel, slides 2–6 (slide 4, `crisis`, is animated)
+- `post.html`: "The Vape Economy" carousel, slides 2–6 (every slide also renders to MP4: `real-economy`, `circular-economy`, `crisis`, `plan`, `projection`)
 - `swatch.html`: palette and font check
 - `render.js`: renders every slide to `out/<file>-NN-<id>.png`
 - `render-video.js`: renders an animated slide (registers `window.SEEK[id](t)` and `window.DURATION[id]`) to MP4, 30 fps, H.264

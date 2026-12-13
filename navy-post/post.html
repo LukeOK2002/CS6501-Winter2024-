@@ -27,21 +27,21 @@
 <!-- 2. The Real Economy -->
 <section class="slide" id="real-economy">
   <div class="hdr"><span>The Vape Economy</span><span>02 / 06</span></div>
-  <h1>The Real<br>Economy</h1>
-  <p class="kicker">Sources of Irish economic activity, 2026</p>
+  <h1 data-in="0.1">The Real<br>Economy</h1>
+  <p class="kicker" data-in="0.35">Sources of Irish economic activity, 2026</p>
   <div style="display:flex; align-items:center; gap:50px; margin-top:50px">
     <svg id="pie" width="440" height="440" viewBox="-220 -220 440 440"></svg>
     <ul class="legend" style="flex:1">
-      <li><span class="sw" style="background:#6357ff"></span>Vape shops<span class="pc">31%</span></li>
-      <li><span class="sw" style="background:rgba(99,87,255,.6)"></span>Barbers<span class="pc">24%</span></li>
-      <li><span class="sw" style="background:rgba(99,87,255,.38)"></span>Centra<span class="pc">22%</span></li>
-      <li><span class="sw" style="background:rgba(99,87,255,.18)"></span>Everything else<span class="pc">18%</span></li>
-      <li><span class="sw"></span>Pharma<span class="pc">5%</span></li>
+      <li data-in="1.0"><span class="sw" style="background:#6357ff"></span>Vape shops<span class="pc">31%</span></li>
+      <li data-in="1.45"><span class="sw" style="background:rgba(99,87,255,.6)"></span>Barbers<span class="pc">24%</span></li>
+      <li data-in="1.8"><span class="sw" style="background:rgba(99,87,255,.38)"></span>Centra<span class="pc">22%</span></li>
+      <li data-in="2.1"><span class="sw" style="background:rgba(99,87,255,.18)"></span>Everything else<span class="pc">18%</span></li>
+      <li data-in="2.4"><span class="sw"></span>Pharma<span class="pc">5%</span></li>
     </ul>
   </div>
   <div style="position:absolute; left:80px; right:80px; bottom:90px">
-    <div class="rule"></div>
-    <div style="display:flex; align-items:flex-end; gap:40px">
+    <div class="rule" data-in="3.0" data-from="x"></div>
+    <div style="display:flex; align-items:flex-end; gap:40px" data-in="3.3">
       <div class="big">1&nbsp;in&nbsp;3</div>
       <p style="font-size:44px; font-weight:500; padding-bottom:6px">euro spent nationwide ends up in a vape shop.</p>
     </div>
@@ -51,23 +51,23 @@
 <!-- 3. The Circular Economy -->
 <section class="slide" id="circular-economy">
   <div class="hdr"><span>The Vape Economy</span><span>03 / 06</span></div>
-  <h1 style="font-size:104px">The Circular<br>Economy</h1>
-  <p class="kicker">Modelled on the AI industry's financing</p>
+  <h1 data-in="0.1" style="font-size:104px">The Circular<br>Economy</h1>
+  <p class="kicker" data-in="0.35">Modelled on the AI industry's financing</p>
   <svg id="loop" width="920" height="500" viewBox="0 0 920 500" style="margin-top:30px"></svg>
-  <div class="rule" style="margin:34px 0 26px"></div>
+  <div class="rule" style="margin:34px 0 26px" data-in="3.6" data-from="x"></div>
   <div class="stats">
-    <div><div class="n">€4.4bn</div><div class="l">in sector revenue</div></div>
-    <div><div class="n">€13</div><div class="l">in actual cash</div></div>
+    <div data-in="3.8"><div class="n" id="c44">€4.4bn</div><div class="l">in sector revenue</div></div>
+    <div data-in="4.6"><div class="n" id="c13">€13</div><div class="l">in actual cash</div></div>
   </div>
-  <p style="font-size:30px; font-weight:500; margin-top:26px; opacity:.75">Average distance between vape shops in Mullingar: 200m (2019) → 3m (2026)</p>
-  <p style="font-size:38px; font-weight:700; margin-top:24px">“Circular economy? We call it the closed-loop green economy.”</p>
+  <p style="font-size:30px; font-weight:500; margin-top:26px; opacity:.75" data-in="5.6" data-op=".75">Average distance between vape shops in Mullingar: 200m (2019) → 3m (2026)</p>
+  <p style="font-size:38px; font-weight:700; margin-top:24px" data-in="6.4">“Circular economy? We call it the closed-loop green economy.”</p>
 </section>
 
 <!-- 4. The crisis -->
 <section class="slide" id="crisis">
   <div class="hdr"><span>The Vape Economy</span><span>04 / 06</span></div>
-  <h1>The Crisis</h1>
-  <p class="kicker">One closure is all it takes</p>
+  <h1 data-in="0.1">The Crisis</h1>
+  <p class="kicker" data-in="0.35">One closure is all it takes</p>
   <svg id="dominoes" width="920" height="420" viewBox="0 0 920 420" style="margin-top:30px"></svg>
   <ol class="chain" style="margin-top:34px">
     <li>A vape shop closes</li>
@@ -85,27 +85,32 @@
 <!-- 5. The plan -->
 <section class="slide" id="plan">
   <div class="hdr"><span>The Vape Economy</span><span>05 / 06</span></div>
-  <h1>The Plan</h1>
-  <p style="font-size:54px; font-weight:700; letter-spacing:-0.03em; line-height:1.08; margin:40px 0 70px">In 2008, we guaranteed the banks. In 2026, we must guarantee the vapes.</p>
-  <div class="policy"><div class="num">01</div><div><h3>Establish NAVA</h3><p>A National Asset Vape Agency to take struggling vape shops onto the State's books.</p></div></div>
-  <div class="policy"><div class="num">02</div><div><h3>10,000 a year</h3><p>A national target of 10,000 new vape shops a year, modelled on our housing targets.</p></div></div>
-  <div class="policy" style="border-bottom:3px solid var(--text)"><div class="num">03</div><div><h3>Strategic infrastructure</h3><p>Vape shops designated strategic national infrastructure and fast-tracked through planning.</p></div></div>
+  <h1 data-in="0.1">The Plan</h1>
+  <p style="font-size:54px; font-weight:700; letter-spacing:-0.03em; line-height:1.08; margin:40px 0 70px" data-in="0.7">In 2008, we guaranteed the banks. In 2026, we must guarantee the vapes.</p>
+  <div class="policy" data-in="2.2"><div class="num">01</div><div><h3>Establish NAVA</h3><p>A National Asset Vape Agency to take struggling vape shops onto the State's books.</p></div></div>
+  <div class="policy" data-in="3.0"><div class="num">02</div><div><h3>10,000 a year</h3><p>A national target of 10,000 new vape shops a year, modelled on our housing targets.</p></div></div>
+  <div class="policy" data-in="3.8" style="border-bottom:3px solid var(--text)"><div class="num">03</div><div><h3>Strategic infrastructure</h3><p>Vape shops designated strategic national infrastructure and fast-tracked through planning.</p></div></div>
 </section>
 
 <!-- 6. Projection -->
 <section class="slide" id="projection">
   <div class="hdr"><span>The Vape Economy</span><span>06 / 06</span></div>
-  <h1 style="font-size:92px">Projection: if vape shops are not protected</h1>
+  <h1 data-in="0.1" style="font-size:92px">Projection: if vape shops are not protected</h1>
   <svg id="proj" width="920" height="470" viewBox="0 0 920 470" style="margin-top:40px"></svg>
-  <p style="font-size:38px; font-weight:500; margin-top:40px">We would be reliant on pharmaceuticals and agriculture, like some kind of developing nation…</p>
-  <p style="font-size:46px; font-weight:700; margin-top:28px">This alternative is unthinkable.</p>
-  <div class="box" style="position:absolute; left:80px; right:80px; bottom:80px; text-align:center">
+  <p style="font-size:38px; font-weight:500; margin-top:40px" data-in="4.6">We would be reliant on pharmaceuticals and agriculture, like some kind of developing nation…</p>
+  <p style="font-size:46px; font-weight:700; margin-top:28px" data-in="6.0">This alternative is unthinkable.</p>
+  <div class="box" style="position:absolute; left:80px; right:80px; bottom:80px; text-align:center" data-in="7.4">
     <p style="font-size:60px; font-weight:700; letter-spacing:-0.03em">Contact your local TD.</p>
   </div>
 </section>
 
 <script>
 const V = '#6357ff', BG = '#00073d', NS = 'http://www.w3.org/2000/svg';
+const CUSTOM = {}; window.SEEK = {}; window.DURATION = {};
+const clamp = v => Math.max(0, Math.min(1, v));
+const easeOut = u => 1 - Math.pow(1-u, 3);
+const easeInOut = u => u<.5 ? 4*u*u*u : 1 - Math.pow(-2*u+2,3)/2;
+const prog = (t, s, d) => clamp((t - s) / d);
 function el(svg, tag, attrs, text) {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -118,53 +123,84 @@ function defsArrow(svg, id, color) {
   el(m, 'path', {d:'M0,0 L10,5 L0,10 z', fill:color});
 }
 
-// --- slide 2: donut ---
+// --- slide 2: donut sweeps in ---
 (() => {
   const svg = document.getElementById('pie');
   const parts = [[31,V,1],[24,V,.6],[22,V,.38],[18,V,.18],[5,'none',1]];
-  const R = 215, r = 110; let a = -Math.PI/2;
-  const p = (ang, rad) => [Math.cos(ang)*rad, Math.sin(ang)*rad];
-  for (const [pc, fill, op] of parts) {
-    const b = a + pc/100*2*Math.PI, large = pc > 50 ? 1 : 0;
-    const [x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);
-    el(svg,'path',{d:`M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${large} 0 ${x4},${y4} Z`,
-      fill: fill==='none'? BG : fill, 'fill-opacity':op, stroke: fill==='none'? V : BG, 'stroke-width': fill==='none'? 3 : 6});
-    a = b;
+  const R = 215, r = 110, p = (ang, rad) => [Math.cos(ang)*rad, Math.sin(ang)*rad];
+  function draw(frac, centre) {
+    svg.innerHTML = '';
+    let a = -Math.PI/2, acc = 0;
+    for (const [pc, fill, op] of parts) {
+      const avail = Math.min(pc, frac*100 - acc); acc += pc;
+      if (avail <= 0.05) break;
+      const b = a + avail/100*2*Math.PI, large = avail > 50 ? 1 : 0;
+      const [x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);
+      el(svg,'path',{d:`M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${large} 0 ${x4},${y4} Z`,
+        fill: fill==='none'? BG : fill, 'fill-opacity':op, stroke: fill==='none'? V : BG, 'stroke-width': fill==='none'? 3 : 6});
+      a += pc/100*2*Math.PI;
+    }
+    const g = el(svg,'g',{opacity:centre, transform:`scale(${0.6+0.4*centre})`});
+    el(g,'text',{x:0,y:-4,'text-anchor':'middle','font-size':58,'font-weight':700},'€');
+    el(g,'text',{x:0,y:36,'text-anchor':'middle','font-size':22,'font-weight':500},'IRELAND');
   }
-  el(svg,'text',{x:0,y:-4,'text-anchor':'middle','font-size':58,'font-weight':700,'letter-spacing':'-2'},'€');
-  el(svg,'text',{x:0,y:36,'text-anchor':'middle','font-size':22,'font-weight':500},'IRELAND');
+  CUSTOM['real-economy'] = t => draw(easeInOut(prog(t, 0.9, 1.9)), easeOut(prog(t, 2.6, 0.5)));
+  window.DURATION['real-economy'] = 6.5;
 })();
 
-// --- slide 3: loop ---
+// --- slide 3: the money loop ---
 (() => {
   const svg = document.getElementById('loop'); defsArrow(svg,'ah',V);
   const cx=460, cy=255, R=165, nr=86;
   const nodes = [
-    {ang:-90, name:['Coil & Co.'], sub:'wholesaler'},
-    {ang:30,  name:['Cloud Nine'], sub:'vape shop'},
-    {ang:150, name:['Puff Props'], sub:'landlord'},
+    {ang:-90, name:'Coil & Co.', sub:'wholesaler'},
+    {ang:30,  name:'Cloud Nine', sub:'vape shop'},
+    {ang:150, name:'Puff Props', sub:'landlord'},
   ];
   const pos = d => [cx+Math.cos(d*Math.PI/180)*R, cy+Math.sin(d*Math.PI/180)*R];
-  const flows = [ [0,1,'sells €1.9bn','of coils to', 1], [1,2,'sublets for €1.6bn','from', 1], [2,0,'buys €0.9bn','of stock from', 1] ];
-  const off = 38; // degrees to clear node circles
+  const flows = [ [0,1,'sells €1.9bn','of coils to'], [1,2,'sublets for €1.6bn','from'], [2,0,'buys €0.9bn','of stock from'] ];
+  const off = 38, arrows = [], labels = [], ng = [];
   for (const [i,j,l1,l2] of flows) {
     let a0 = nodes[i].ang + off, a1 = nodes[j].ang - off;
     if (a1 < a0) a1 += 360;
     const [x0,y0]=pos(a0),[x1,y1]=pos(a1);
-    el(svg,'path',{d:`M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`, fill:'none', stroke:V,'stroke-width':6,'marker-end':'url(#ah)'});
-    const mid = (a0+a1)/2*Math.PI/180, lr = R + (Math.sin((a0+a1)/2*Math.PI/180) > .5 ? 55 : 70);
+    arrows.push(el(svg,'path',{d:`M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`, pathLength:1, 'stroke-dasharray':'1 1',
+      fill:'none', stroke:V,'stroke-width':6}));
+    const midDeg = (a0+a1)/2, mid = midDeg*Math.PI/180, lr = R + (Math.sin(mid) > .5 ? 55 : 70);
     const lx = cx+Math.cos(mid)*lr, ly = cy+Math.sin(mid)*lr;
     const anchor = Math.cos(mid) > .3 ? 'start' : Math.cos(mid) < -.3 ? 'end' : 'middle';
-    el(svg,'text',{x:lx,y:ly-4,'text-anchor':anchor,'font-size':30,'font-weight':700},l1);
-    el(svg,'text',{x:lx,y:ly+30,'text-anchor':anchor,'font-size':26,'font-weight':500,'fill-opacity':.7},l2);
+    const g = el(svg,'g',{});
+    el(g,'text',{x:lx,y:ly-4,'text-anchor':anchor,'font-size':30,'font-weight':700},l1);
+    el(g,'text',{x:lx,y:ly+30,'text-anchor':anchor,'font-size':26,'font-weight':500,'fill-opacity':.7},l2);
+    labels.push(g);
   }
+  const coin = el(svg,'g',{});
+  el(coin,'circle',{r:22, fill:BG, stroke:V, 'stroke-width':4});
+  el(coin,'text',{y:9,'text-anchor':'middle','font-size':26,'font-weight':700},'€');
   for (const n of nodes) {
-    const [x,y]=pos(n.ang);
-    el(svg,'circle',{cx:x,cy:y,r:nr,fill:V});
-    el(svg,'text',{x,y:y+2,'text-anchor':'middle','font-size':28,'font-weight':700,style:`fill:${BG}`},n.name[0]);
-    el(svg,'text',{x,y:y+34,'text-anchor':'middle','font-size':22,'font-weight':500,style:`fill:${BG}`},n.sub.toUpperCase());
+    const [x,y]=pos(n.ang), g = el(svg,'g',{});
+    el(g,'circle',{cx:x,cy:y,r:nr,fill:V});
+    el(g,'text',{x,y:y+2,'text-anchor':'middle','font-size':28,'font-weight':700,style:`fill:${BG}`},n.name);
+    el(g,'text',{x,y:y+34,'text-anchor':'middle','font-size':22,'font-weight':500,style:`fill:${BG}`},n.sub.toUpperCase());
+    ng.push({g,x,y});
   }
-  el(svg,'text',{x:cx,y:cy+12,'text-anchor':'middle','font-size':34,'font-weight':700},'€€€');
+  const c44 = document.getElementById('c44'), c13 = document.getElementById('c13');
+  const back = u => { const c=1.7; return 1 + (c+1)*Math.pow(u-1,3) + c*Math.pow(u-1,2); };
+  CUSTOM['circular-economy'] = t => {
+    ng.forEach((n,k) => { const u = prog(t, 0.7 + k*0.25, 0.45), s = u ? back(u) : 0;
+      n.g.setAttribute('transform', `translate(${n.x} ${n.y}) scale(${s}) translate(${-n.x} ${-n.y})`); });
+    arrows.forEach((p,k) => { const u = easeInOut(prog(t, 1.7 + k*0.55, 0.55));
+      p.setAttribute('stroke-dashoffset', 1-u); u >= 1 ? p.setAttribute('marker-end','url(#ah)') : p.removeAttribute('marker-end'); });
+    labels.forEach((g,k) => g.setAttribute('opacity', easeOut(prog(t, 1.95 + k*0.55, 0.4))));
+    // a single euro goes round and round
+    const u = t - 3.4, show = clamp(u/0.3);
+    const ang = (-90 + 38) + Math.max(0,u) * 150;   // degrees per second
+    const [x,y] = pos(ang);
+    coin.setAttribute('transform', `translate(${x} ${y})`); coin.setAttribute('opacity', show);
+    c44.textContent = '€' + (4.4*easeOut(prog(t, 3.8, 1.1))).toFixed(1) + 'bn';
+    c13.textContent = '€' + Math.round(13*easeOut(prog(t, 4.6, 0.8)));
+  };
+  window.DURATION['circular-economy'] = 10;
 })();
 
 // --- slide 4: dominoes (animated) ---
@@ -200,9 +236,8 @@ function defsArrow(svg, id, color) {
   const clamp = v => Math.max(0, Math.min(1, v));
   const easeIn = u => u*u;
 
-  window.SEEK = window.SEEK || {}; window.DURATION = window.DURATION || {};
-  window.DURATION[ID] = endFall + 3.2;
-  window.SEEK[ID] = (tt) => {
+    window.DURATION[ID] = endFall + 3.2;
+  CUSTOM[ID] = (tt) => {
     const ang = new Array(hs.length).fill(0);
     for (let i = hs.length-1; i >= 0; i--) {
       const u = easeIn(clamp((tt - start[i]) / fallDur[i]));
@@ -225,32 +260,64 @@ function defsArrow(svg, id, color) {
     const bu = clamp((tt - endFall - 0.4) / 0.4);
     box.style.opacity = bu; box.style.transform = `translateY(${(1-bu)*40}px)`;
   };
-  window.SEEK[ID](0);
+  
 })();
 
-// --- slide 6: projection chart ---
+
+// --- slide 5: the plan (text reveals only) ---
+window.DURATION['plan'] = 7.5;
+
+// --- slide 6: projection chart draws ---
 (() => {
-  const svg = document.getElementById('proj'); defsArrow(svg,'ah2',V);
+  const svg = document.getElementById('proj');
   const L=90, T=20, W=800, H=360;
   const years = [2026,2027,2028,2029,2030,2031,2032,2033,2034,2035];
   const prot  = [100,104,109,115,121,128,136,144,153,163];
   const unprot= [100,93,82,70,58,45,33,22,13,6];
   const X = i => L + i*W/(years.length-1), Y = v => T + H - v/180*H;
+  const axes = el(svg,'g',{});
   for (const v of [0,60,120,180]) {
-    el(svg,'line',{x1:L,x2:L+W,y1:Y(v),y2:Y(v),stroke:V,'stroke-opacity':v?.25:.8,'stroke-width':v?2:3});
-    el(svg,'text',{x:L-16,y:Y(v)+9,'text-anchor':'end','font-size':24,'font-weight':500,'fill-opacity':.7},v);
+    el(axes,'line',{x1:L,x2:L+W,y1:Y(v),y2:Y(v),stroke:V,'stroke-opacity':v?.25:.8,'stroke-width':v?2:3});
+    el(axes,'text',{x:L-16,y:Y(v)+9,'text-anchor':'end','font-size':24,'font-weight':500,'fill-opacity':.7},v);
   }
-  for (const i of [0,3,6,9]) el(svg,'text',{x:X(i),y:T+H+42,'text-anchor':'middle','font-size':24,'font-weight':500,'fill-opacity':.7},years[i]);
-  el(svg,'text',{x:L,y:T-2+0,'font-size':22,'font-weight':500,'fill-opacity':.7,transform:`translate(-${L} 0)`},'');
+  for (const i of [0,3,6,9]) el(axes,'text',{x:X(i),y:T+H+42,'text-anchor':'middle','font-size':24,'font-weight':500,'fill-opacity':.7},years[i]);
+  el(axes,'text',{x:L,y:T+H+80,'font-size':22,'font-weight':500,'fill-opacity':.6},'National economic activity, index (2026 = 100)');
   const line = arr => arr.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join(' ');
-  el(svg,'path',{d:line(prot),fill:'none',stroke:V,'stroke-width':5,'stroke-dasharray':'14 10','stroke-opacity':.55});
-  el(svg,'path',{d:line(unprot),fill:'none',stroke:V,'stroke-width':8,'stroke-linejoin':'round'});
-  el(svg,'circle',{cx:X(9),cy:Y(6),r:12,fill:V});
-  el(svg,'text',{x:X(9)-10,y:Y(163)+50,'text-anchor':'end','font-size':26,'font-weight':500,'fill-opacity':.7},'Protected');
-  el(svg,'text',{x:X(9),y:Y(92),'text-anchor':'end','font-size':30,'font-weight':700},'Ireland without');
-  el(svg,'text',{x:X(9),y:Y(92)+36,'text-anchor':'end','font-size':30,'font-weight':700},'vape shops, 2035');
-  el(svg,'text',{x:L,y:T+H+80,'font-size':22,'font-weight':500,'fill-opacity':.6},'National economic activity, index (2026 = 100)');
+  const pl = el(svg,'path',{d:line(prot),fill:'none',stroke:V,'stroke-width':5,'stroke-dasharray':'14 10','stroke-opacity':.55});
+  const ul = el(svg,'path',{d:line(unprot),fill:'none',stroke:V,'stroke-width':8,'stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1'});
+  const clip = el(el(svg,'defs',{}),'clipPath',{id:'pclip'});
+  const cr = el(clip,'rect',{x:0,y:0,width:0,height:470});
+  pl.setAttribute('clip-path','url(#pclip)');
+  const dot = el(svg,'circle',{cx:X(9),cy:Y(6),r:12,fill:V});
+  const pLab = el(svg,'text',{x:X(9)-10,y:Y(163)+50,'text-anchor':'end','font-size':26,'font-weight':500,'fill-opacity':.7},'Protected');
+  const uLab = el(svg,'g',{});
+  el(uLab,'text',{x:X(9),y:Y(92),'text-anchor':'end','font-size':30,'font-weight':700},'Ireland without');
+  el(uLab,'text',{x:X(9),y:Y(92)+36,'text-anchor':'end','font-size':30,'font-weight':700},'vape shops, 2035');
+  CUSTOM['projection'] = t => {
+    axes.setAttribute('opacity', easeOut(prog(t, 0.6, 0.5)));
+    cr.setAttribute('width', 920*easeInOut(prog(t, 1.0, 1.0)));
+    pLab.setAttribute('opacity', easeOut(prog(t, 1.9, 0.4)));
+    ul.setAttribute('stroke-dashoffset', 1 - easeInOut(prog(t, 2.2, 1.6)));
+    const d = prog(t, 3.8, 0.35); dot.setAttribute('r', 12*(d ? 1 + 0.6*Math.sin(d*Math.PI) : 0));
+    uLab.setAttribute('opacity', easeOut(prog(t, 3.9, 0.4)));
+  };
+  window.DURATION['projection'] = 10.5;
 })();
+
+// --- shared: staggered reveals for [data-in] + per-slide extras ---
+document.querySelectorAll('section.slide').forEach(sec => {
+  const id = sec.id, els = [...sec.querySelectorAll('[data-in]')];
+  window.SEEK[id] = t => {
+    for (const e of els) {
+      const u = easeOut(prog(t, +e.dataset.in, 0.55)), op = +(e.dataset.op || 1);
+      e.style.opacity = u*op;
+      if (e.dataset.from === 'x') { e.style.transformOrigin = 'left'; e.style.transform = `scaleX(${u})`; }
+      else e.style.transform = `translateY(${(1-u)*36}px)`;
+    }
+    if (CUSTOM[id]) CUSTOM[id](t);
+  };
+  window.SEEK[id](0);
+});
 </script>
 </body>
 </html>
