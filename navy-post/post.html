@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+  .legend { list-style:none; font-size:34px; font-weight:500; }
+  .legend li { display:flex; align-items:center; gap:22px; padding:16px 0; border-bottom:2px solid rgba(99,87,255,.3); }
+  .legend li:last-child { border-bottom:none; }
+  .legend .sw { width:34px; height:34px; flex:none; border:3px solid var(--text); }
+  .legend .pc { margin-left:auto; font-weight:700; }
+  .stats { display:flex; gap:60px; }
+  .stats > div { flex:1; }
+  .stats .n { font-size:110px; font-weight:700; letter-spacing:-0.05em; line-height:1; }
+  .stats .l { font-size:32px; font-weight:500; margin-top:10px; }
+  .chain { list-style:none; counter-reset:c; font-size:38px; font-weight:500; }
+  .chain li { counter-increment:c; display:flex; gap:28px; padding:13px 0; border-bottom:2px solid rgba(99,87,255,.3); }
+  .chain li::before { content:"0" counter(c); font-weight:700; width:60px; flex:none; opacity:.6; }
+  .policy { display:flex; gap:36px; padding:30px 0; border-top:3px solid var(--text); }
+  .policy .num { font-size:72px; font-weight:700; letter-spacing:-0.05em; line-height:.9; width:110px; flex:none; }
+  .policy h3 { font-size:44px; font-weight:700; letter-spacing:-0.03em; margin-bottom:10px; }
+  .policy p { font-size:34px; font-weight:400; }
+</style>
+</head>
+<body>
+
+<!-- 2. The Real Economy -->
+<section class="slide" id="real-economy">
+  <div class="hdr"><span>The Vape Economy</span><span>02 / 06</span></div>
+  <h1>The Real<br>Economy</h1>
+  <p class="kicker">Sources of Irish economic activity, 2026</p>
+  <div style="display:flex; align-items:center; gap:50px; margin-top:50px">
+    <svg id="pie" width="440" height="440" viewBox="-220 -220 440 440"></svg>
+    <ul class="legend" style="flex:1">
+      <li><span class="sw" style="background:#6357ff"></span>Vape shops<span class="pc">31%</span></li>
+      <li><span class="sw" style="background:rgba(99,87,255,.6)"></span>Barbers<span class="pc">24%</span></li>
+      <li><span class="sw" style="background:rgba(99,87,255,.38)"></span>Centra<span class="pc">22%</span></li>
+      <li><span class="sw" style="background:rgba(99,87,255,.18)"></span>Everything else<span class="pc">18%</span></li>
+      <li><span class="sw"></span>Pharma<span class="pc">5%</span></li>
+    </ul>
+  </div>
+  <div style="position:absolute; left:80px; right:80px; bottom:90px">
+    <div class="rule"></div>
+    <div style="display:flex; align-items:flex-end; gap:40px">
+      <div class="big">1&nbsp;in&nbsp;3</div>
+      <p style="font-size:44px; font-weight:500; padding-bottom:6px">euro spent nationwide ends up in a vape shop.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. The Circular Economy -->
+<section class="slide" id="circular-economy">
+  <div class="hdr"><span>The Vape Economy</span><span>03 / 06</span></div>
+  <h1 style="font-size:104px">The Circular<br>Economy</h1>
+  <p class="kicker">Modelled on the AI industry's financing</p>
+  <svg id="loop" width="920" height="500" viewBox="0 0 920 500" style="margin-top:30px"></svg>
+  <div class="rule" style="margin:34px 0 26px"></div>
+  <div class="stats">
+    <div><div class="n">€4.4bn</div><div class="l">in sector revenue</div></div>
+    <div><div class="n">€13</div><div class="l">in actual cash</div></div>
+  </div>
+  <p style="font-size:30px; font-weight:500; margin-top:26px; opacity:.75">Average distance between vape shops in Mullingar: 200m (2019) → 3m (2026)</p>
+  <p style="font-size:38px; font-weight:700; margin-top:24px">“Circular economy? We call it the closed-loop green economy.”</p>
+</section>
+
+<!-- 4. The crisis -->
+<section class="slide" id="crisis">
+  <div class="hdr"><span>The Vape Economy</span><span>04 / 06</span></div>
+  <h1>The Crisis</h1>
+  <p class="kicker">One closure is all it takes</p>
+  <svg id="dominoes" width="920" height="420" viewBox="0 0 920 420" style="margin-top:30px"></svg>
+  <ol class="chain" style="margin-top:34px">
+    <li>A vape shop closes</li>
+    <li>The barber next door loses 60% of walk-ins</li>
+    <li>The chipper loses its queue</li>
+    <li><i>The landlord defaults</i></li>
+    <li style="border-bottom:none"><b>Recession</b></li>
+  </ol>
+  <div class="box" style="position:absolute; left:80px; right:80px; bottom:80px">
+    <p style="font-size:30px; font-weight:500">Modelled impact of a 3% contraction:</p>
+    <p style="font-size:56px; font-weight:700; letter-spacing:-0.03em; margin-top:8px">Athlone ceases to exist.</p>
+  </div>
+</section>
+
+<!-- 5. The plan -->
+<section class="slide" id="plan">
+  <div class="hdr"><span>The Vape Economy</span><span>05 / 06</span></div>
+  <h1>The Plan</h1>
+  <p style="font-size:54px; font-weight:700; letter-spacing:-0.03em; line-height:1.08; margin:40px 0 70px">In 2008, we guaranteed the banks. In 2026, we must guarantee the vapes.</p>
+  <div class="policy"><div class="num">01</div><div><h3>Establish NAVA</h3><p>A National Asset Vape Agency to take struggling vape shops onto the State's books.</p></div></div>
+  <div class="policy"><div class="num">02</div><div><h3>10,000 a year</h3><p>A national target of 10,000 new vape shops a year, modelled on our housing targets.</p></div></div>
+  <div class="policy" style="border-bottom:3px solid var(--text)"><div class="num">03</div><div><h3>Strategic infrastructure</h3><p>Vape shops designated strategic national infrastructure and fast-tracked through planning.</p></div></div>
+</section>
+
+<!-- 6. Projection -->
+<section class="slide" id="projection">
+  <div class="hdr"><span>The Vape Economy</span><span>06 / 06</span></div>
+  <h1 style="font-size:92px">Projection: if vape shops are not protected</h1>
+  <svg id="proj" width="920" height="470" viewBox="0 0 920 470" style="margin-top:40px"></svg>
+  <p style="font-size:38px; font-weight:500; margin-top:40px">We would be reliant on pharmaceuticals and agriculture, like some kind of developing nation…</p>
+  <p style="font-size:46px; font-weight:700; margin-top:28px">This alternative is unthinkable.</p>
+  <div class="box" style="position:absolute; left:80px; right:80px; bottom:80px; text-align:center">
+    <p style="font-size:60px; font-weight:700; letter-spacing:-0.03em">Contact your local TD.</p>
+  </div>
+</section>
+
+<script>
+const V = '#6357ff', BG = '#00073d', NS = 'http://www.w3.org/2000/svg';
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+function defsArrow(svg, id, color) {
+  const d = el(svg, 'defs', {});
+  const m = el(d, 'marker', {id, viewBox:'0 0 10 10', refX:8, refY:5, markerWidth:5, markerHeight:5, orient:'auto-start-reverse'});
+  el(m, 'path', {d:'M0,0 L10,5 L0,10 z', fill:color});
+}
+
+// --- slide 2: donut ---
+(() => {
+  const svg = document.getElementById('pie');
+  const parts = [[31,V,1],[24,V,.6],[22,V,.38],[18,V,.18],[5,'none',1]];
+  const R = 215, r = 110; let a = -Math.PI/2;
+  const p = (ang, rad) => [Math.cos(ang)*rad, Math.sin(ang)*rad];
+  for (const [pc, fill, op] of parts) {
+    const b = a + pc/100*2*Math.PI, large = pc > 50 ? 1 : 0;
+    const [x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);
+    el(svg,'path',{d:`M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${large} 0 ${x4},${y4} Z`,
+      fill: fill==='none'? BG : fill, 'fill-opacity':op, stroke: fill==='none'? V : BG, 'stroke-width': fill==='none'? 3 : 6});
+    a = b;
+  }
+  el(svg,'text',{x:0,y:-4,'text-anchor':'middle','font-size':58,'font-weight':700,'letter-spacing':'-2'},'€');
+  el(svg,'text',{x:0,y:36,'text-anchor':'middle','font-size':22,'font-weight':500},'IRELAND');
+})();
+
+// --- slide 3: loop ---
+(() => {
+  const svg = document.getElementById('loop'); defsArrow(svg,'ah',V);
+  const cx=460, cy=255, R=165, nr=86;
+  const nodes = [
+    {ang:-90, name:['Coil & Co.'], sub:'wholesaler'},
+    {ang:30,  name:['Cloud Nine'], sub:'vape shop'},
+    {ang:150, name:['Puff Props'], sub:'landlord'},
+  ];
+  const pos = d => [cx+Math.cos(d*Math.PI/180)*R, cy+Math.sin(d*Math.PI/180)*R];
+  const flows = [ [0,1,'sells €1.9bn','of coils to', 1], [1,2,'sublets for €1.6bn','from', 1], [2,0,'buys €0.9bn','of stock from', 1] ];
+  const off = 38; // degrees to clear node circles
+  for (const [i,j,l1,l2] of flows) {
+    let a0 = nodes[i].ang + off, a1 = nodes[j].ang - off;
+    if (a1 < a0) a1 += 360;
+    const [x0,y0]=pos(a0),[x1,y1]=pos(a1);
+    el(svg,'path',{d:`M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`, fill:'none', stroke:V,'stroke-width':6,'marker-end':'url(#ah)'});
+    const mid = (a0+a1)/2*Math.PI/180, lr = R + (Math.sin((a0+a1)/2*Math.PI/180) > .5 ? 55 : 70);
+    const lx = cx+Math.cos(mid)*lr, ly = cy+Math.sin(mid)*lr;
+    const anchor = Math.cos(mid) > .3 ? 'start' : Math.cos(mid) < -.3 ? 'end' : 'middle';
+    el(svg,'text',{x:lx,y:ly-4,'text-anchor':anchor,'font-size':30,'font-weight':700},l1);
+    el(svg,'text',{x:lx,y:ly+30,'text-anchor':anchor,'font-size':26,'font-weight':500,'fill-opacity':.7},l2);
+  }
+  for (const n of nodes) {
+    const [x,y]=pos(n.ang);
+    el(svg,'circle',{cx:x,cy:y,r:nr,fill:V});
+    el(svg,'text',{x,y:y+2,'text-anchor':'middle','font-size':28,'font-weight':700,style:`fill:${BG}`},n.name[0]);
+    el(svg,'text',{x,y:y+34,'text-anchor':'middle','font-size':22,'font-weight':500,style:`fill:${BG}`},n.sub.toUpperCase());
+  }
+  el(svg,'text',{x:cx,y:cy+12,'text-anchor':'middle','font-size':34,'font-weight':700},'€€€');
+})();
+
+// --- slide 4: dominoes (animated) ---
+(() => {
+  const svg = document.getElementById('dominoes');
+  const ID = 'crisis';
+  const hs = [90,130,185,250,300], gaps = [45,65,90,120], base = 395, wf = 0.3;
+  const doms = []; let x = 0;
+  hs.forEach((h,i) => {
+    const w = Math.round(h*wf), last = i === hs.length-1;
+    const g = el(svg,'g',{});
+    el(g,'rect',{x, y:base-h, width:w, height:h, rx:6, fill: last ? V : BG, stroke:V, 'stroke-width':4});
+    if (last) {
+      el(g,'text',{x:0,y:0,'text-anchor':'middle','font-size':46,'font-weight':700,style:`fill:${BG}`,
+        transform:`translate(${x+w/2+16} ${base-h/2}) rotate(-90)`},'RECESSION');
+    } else {
+      el(g,'line',{x1:x+6, x2:x+w-6, y1:base-h/2, y2:base-h/2, stroke:V, 'stroke-width':2});
+      el(g,'text',{x:x+w/2, y:base-h*0.68, 'text-anchor':'middle','font-size':Math.min(w*0.62,40),'font-weight':700},'0'+(i+1));
+    }
+    const contact = i < gaps.length ? Math.asin(Math.min(gaps[i]/h, .99))*180/Math.PI : 90;
+    doms.push({g, px:x+w, h, contact});
+    x += w + (gaps[i]||0);
+  });
+  el(svg,'line',{x1:0,x2:920,y1:base+2,y2:base+2,stroke:V,'stroke-width':3,'stroke-opacity':.4});
+
+  // timeline: domino i starts to fall at start[i], hits the next at start[i+1]
+  const T0 = 0.8, fallDur = hs.map(h => 0.28 + Math.sqrt(h)/40);
+  const start = []; let t = T0;
+  hs.forEach((h,i) => { start.push(t); t += fallDur[i]; });
+  const endFall = t;                       // last domino lands
+  const items = [...document.querySelectorAll('#crisis .chain li')];
+  const box = document.querySelector('#crisis .box');
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const easeIn = u => u*u;
+
+  window.SEEK = window.SEEK || {}; window.DURATION = window.DURATION || {};
+  window.DURATION[ID] = endFall + 3.2;
+  window.SEEK[ID] = (tt) => {
+    const ang = new Array(hs.length).fill(0);
+    for (let i = hs.length-1; i >= 0; i--) {
+      const u = easeIn(clamp((tt - start[i]) / fallDur[i]));
+      const d = doms[i];
+      if (i === hs.length-1) {
+        let a = 90*u;
+        const b = tt - (start[i]+fallDur[i]);             // small bounce on landing
+        if (b > 0 && b < 0.3) a = 90 - 6*Math.sin(b/0.3*Math.PI);
+        ang[i] = a;
+      } else {
+        const nextFrac = ang[i+1] / (i+1 === hs.length-1 ? 90 : 80);
+        ang[i] = u < 1 ? d.contact*u : d.contact + (80 - d.contact)*clamp(nextFrac);
+      }
+      d.g.setAttribute('transform', `rotate(${ang[i]} ${d.px} ${base})`);
+    }
+    items.forEach((li,i) => {
+      const a = clamp((tt - (start[i] + (i ? 0 : 0.15))) / 0.35);
+      li.style.opacity = a; li.style.transform = `translateX(${(1-a)*-30}px)`;
+    });
+    const bu = clamp((tt - endFall - 0.4) / 0.4);
+    box.style.opacity = bu; box.style.transform = `translateY(${(1-bu)*40}px)`;
+  };
+  window.SEEK[ID](0);
+})();
+
+// --- slide 6: projection chart ---
+(() => {
+  const svg = document.getElementById('proj'); defsArrow(svg,'ah2',V);
+  const L=90, T=20, W=800, H=360;
+  const years = [2026,2027,2028,2029,2030,2031,2032,2033,2034,2035];
+  const prot  = [100,104,109,115,121,128,136,144,153,163];
+  const unprot= [100,93,82,70,58,45,33,22,13,6];
+  const X = i => L + i*W/(years.length-1), Y = v => T + H - v/180*H;
+  for (const v of [0,60,120,180]) {
+    el(svg,'line',{x1:L,x2:L+W,y1:Y(v),y2:Y(v),stroke:V,'stroke-opacity':v?.25:.8,'stroke-width':v?2:3});
+    el(svg,'text',{x:L-16,y:Y(v)+9,'text-anchor':'end','font-size':24,'font-weight':500,'fill-opacity':.7},v);
+  }
+  for (const i of [0,3,6,9]) el(svg,'text',{x:X(i),y:T+H+42,'text-anchor':'middle','font-size':24,'font-weight':500,'fill-opacity':.7},years[i]);
+  el(svg,'text',{x:L,y:T-2+0,'font-size':22,'font-weight':500,'fill-opacity':.7,transform:`translate(-${L} 0)`},'');
+  const line = arr => arr.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join(' ');
+  el(svg,'path',{d:line(prot),fill:'none',stroke:V,'stroke-width':5,'stroke-dasharray':'14 10','stroke-opacity':.55});
+  el(svg,'path',{d:line(unprot),fill:'none',stroke:V,'stroke-width':8,'stroke-linejoin':'round'});
+  el(svg,'circle',{cx:X(9),cy:Y(6),r:12,fill:V});
+  el(svg,'text',{x:X(9)-10,y:Y(163)+50,'text-anchor':'end','font-size':26,'font-weight':500,'fill-opacity':.7},'Protected');
+  el(svg,'text',{x:X(9),y:Y(92),'text-anchor':'end','font-size':30,'font-weight':700},'Ireland without');
+  el(svg,'text',{x:X(9),y:Y(92)+36,'text-anchor':'end','font-size':30,'font-weight':700},'vape shops, 2035');
+  el(svg,'text',{x:L,y:T+H+80,'font-size':22,'font-weight':500,'fill-opacity':.6},'National economic activity, index (2026 = 100)');
+})();
+</script>
+</body>
+</html>

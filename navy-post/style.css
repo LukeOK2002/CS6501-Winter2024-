@@ -1,0 +1,48 @@
+/* Navy post identity: 1080 x 1440 portrait, Space Grotesk */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('fonts/SpaceGrotesk-VF.ttf') format('truetype');
+  font-weight: 300 700;
+}
+
+:root {
+  --bg:   #00073d;   /* navy background */
+  --text: #6357ff;   /* violet text */
+  --w: 1080px;
+  --h: 1440px;
+  --margin: 80px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #222; font-family: 'Space Grotesk', sans-serif; }
+
+.slide {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  padding: var(--margin);
+  margin: 0 auto 40px;
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.slide h1 { font-size: 120px; font-weight: 700; letter-spacing: -0.04em; line-height: 0.95; }
+.slide h2 { font-size: 72px;  font-weight: 600; letter-spacing: -0.03em; }
+.slide p  { font-size: 44px;  font-weight: 400; line-height: 1.2; }
+.slide .small { font-size: 28px; font-weight: 500; letter-spacing: 0; }
+
+/* ---- carousel pieces ---- */
+.hdr { position:absolute; top:56px; left:var(--margin); right:var(--margin);
+  display:flex; justify-content:space-between; font-size:24px; font-weight:500;
+  letter-spacing:0.1em; text-transform:uppercase; opacity:.7; }
+.slide h1 { margin-top:80px; }
+.slide .kicker { font-size:34px; font-weight:500; margin-top:22px; opacity:.75; }
+.slide svg { display:block; font-family:'Space Grotesk',sans-serif; overflow:visible; }
+.slide svg text { fill: var(--text); }
+.rule { height:3px; background:var(--text); margin:36px 0; }
+.big { font-size:200px; font-weight:700; letter-spacing:-0.06em; line-height:.85; }
+.box { background:var(--text); color:var(--bg); padding:36px 44px; }
