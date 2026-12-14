@@ -19,6 +19,14 @@
 
 `marathon.html` + `marathon.css`: same five slides restyled (black / bone #ebebe4 / acid #d4ff00 / magenta #ff3ea5, Helvetica via Nimbus Sans in `fonts/nimbus`, AGPL with font exception). Glitch, wipe and scramble reveals.
 
+## 80s TV version
+
+`tv.html`: same five slides as flat 80s broadcast graphics (black, primaries, lined titles, rainbow bars, teletext typing). `crt.py` adds the CRT look (aperture grille, bloom, colour fringing, wobble, tracking band, channel-change static) to a rendered MP4 or PNG:
+
+```
+node render-video.js tv.html crisis && python3 crt.py out/tv-crisis.mp4 out/tv/tv-crisis.mp4
+```
+
 ## Render
 
 ```
