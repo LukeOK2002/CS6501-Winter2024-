@@ -15,6 +15,10 @@
 - `render.js`: renders every slide to `out/<file>-NN-<id>.png`
 - `render-video.js`: renders an animated slide (registers `window.SEEK[id](t)` and `window.DURATION[id]`) to MP4, 30 fps, H.264
 
+## Marathon-style revamp
+
+`marathon.html` + `marathon.css`: same five slides restyled (black / bone #ebebe4 / acid #d4ff00 / magenta #ff3ea5, Helvetica via Nimbus Sans in `fonts/nimbus`, AGPL with font exception). Glitch, wipe and scramble reveals.
+
 ## Render
 
 ```

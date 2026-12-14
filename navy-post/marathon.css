@@ -1,0 +1,38 @@
+/* Marathon-inspired revamp: Helvetica (Nimbus Sans, a metric/visual Helvetica clone), black / bone / acid / magenta */
+@font-face { font-family:'Helv'; src:url('fonts/nimbus/NimbusSans-Regular.otf'); font-weight:400; }
+@font-face { font-family:'Helv'; src:url('fonts/nimbus/NimbusSans-Bold.otf'); font-weight:700; }
+@font-face { font-family:'Helv'; src:url('fonts/nimbus/NimbusSans-Italic.otf'); font-weight:400; font-style:italic; }
+@font-face { font-family:'Helv'; src:url('fonts/nimbus/NimbusSans-BoldItalic.otf'); font-weight:700; font-style:italic; }
+
+:root { --ink:#0b0b0c; --bone:#ebebe4; --acid:#d4ff00; --mag:#ff3ea5; --m:72px; }
+
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#222; font-family:'Helv', Helvetica, Arial, sans-serif; }
+
+.slide { position:relative; width:1080px; height:1440px; overflow:hidden; margin:0 auto 40px;
+  padding:150px var(--m) 0; background:var(--bg); color:var(--fg);
+  font-family:'Helv', Helvetica, Arial, sans-serif; letter-spacing:-0.01em; line-height:1.15; }
+.dark  { --bg:var(--ink);  --fg:var(--bone); --acc:var(--acid); --acc2:var(--mag);  --mute:#5d5d5a; --line:rgba(235,235,228,.18); }
+.light { --bg:var(--bone); --fg:var(--ink);  --acc:var(--mag);  --acc2:var(--ink);  --mute:#8d8d88; --line:rgba(11,11,12,.18); }
+.acid  { --bg:var(--acid); --fg:var(--ink);  --acc:var(--ink);  --acc2:var(--mag);  --mute:rgba(11,11,12,.5); --line:rgba(11,11,12,.25); }
+
+/* HUD */
+.hud { position:absolute; left:var(--m); right:var(--m); display:flex; justify-content:space-between; align-items:center;
+  font-size:19px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+.hud.top { top:58px; padding-bottom:14px; border-bottom:2px solid var(--fg); }
+.hud.bot { bottom:40px; color:var(--mute); }
+.hud .chip { background:var(--fg); color:var(--bg); padding:5px 10px 4px; }
+.cross { position:absolute; width:22px; height:22px; }
+.cross::before, .cross::after { content:''; position:absolute; background:var(--fg); }
+.cross::before { left:10px; top:0; width:2px; height:22px; }
+.cross::after  { top:10px; left:0; height:2px; width:22px; }
+
+/* type */
+.slide h1 { font-size:132px; font-weight:700; letter-spacing:-0.055em; line-height:.86; text-transform:uppercase; }
+.tag { font-size:21px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); margin-top:26px; }
+.tag b { color:var(--acc); }
+.slide svg { display:block; overflow:visible; font-family:'Helv', Helvetica, Arial, sans-serif; }
+.rule { height:4px; background:var(--fg); }
+.idx { display:inline-block; background:var(--fg); color:var(--bg); font-weight:700; font-size:20px; letter-spacing:.08em;
+  padding:5px 8px 4px; line-height:1; }
+.stripes { background:repeating-linear-gradient(-45deg, var(--ink) 0 14px, transparent 14px 28px); }

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="marathon.css">
+<style>
+  /* slide 2 */
+  .legend { list-style:none; }
+  .legend li { display:flex; align-items:center; gap:18px; padding:15px 0; border-bottom:2px solid var(--line);
+    font-size:31px; font-weight:700; letter-spacing:-0.02em; text-transform:uppercase; }
+  .legend .sw { width:26px; height:26px; flex:none; }
+  .legend .pc { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .punch { position:absolute; left:var(--m); right:var(--m); bottom:120px; }
+  .punch .n { font-size:250px; font-weight:700; letter-spacing:-0.07em; line-height:.8; color:var(--acc); white-space:nowrap; }
+  .punch p { font-size:40px; font-weight:700; letter-spacing:-0.03em; line-height:1.05; text-transform:uppercase; }
+  /* slide 3 */
+  .stats { display:flex; gap:0; border-top:4px solid var(--fg); }
+  .stats > div { flex:1; padding:22px 0 0; }
+  .stats > div + div { border-left:2px solid var(--line); padding-left:30px; }
+  .stats .n { font-size:112px; font-weight:700; letter-spacing:-0.06em; line-height:.9; }
+  .stats .l { font-size:21px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-top:12px; color:var(--mute); }
+  /* slide 4 */
+  .chain { list-style:none; }
+  .chain li { display:flex; align-items:center; gap:24px; padding:13px 0; border-bottom:2px solid var(--line);
+    font-size:34px; letter-spacing:-0.02em; }
+  .alert { position:absolute; left:var(--m); right:var(--m); bottom:100px; display:flex; background:var(--acid); color:var(--ink); }
+  .alert .stripes { width:90px; flex:none; }
+  .alert .body { padding:28px 34px; }
+  .alert .k { font-size:20px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .alert .v { font-size:60px; font-weight:700; letter-spacing:-0.045em; line-height:.95; text-transform:uppercase; margin-top:10px; }
+  .flash { position:absolute; inset:0; background:var(--acid); opacity:0; pointer-events:none; mix-blend-mode:difference; }
+  /* slide 5 */
+  .quote { font-size:76px; font-weight:700; letter-spacing:-0.045em; line-height:.98; margin:46px 0 60px; }
+  .policy { display:flex; gap:30px; padding:28px 0; border-top:4px solid var(--fg); }
+  .policy .num { width:96px; height:96px; flex:none; background:var(--ink); color:var(--acid); font-size:46px; font-weight:700;
+    letter-spacing:-0.05em; display:flex; align-items:flex-end; padding:0 0 10px 12px; }
+  .policy h3 { font-size:40px; font-weight:700; letter-spacing:-0.035em; text-transform:uppercase; line-height:1; margin-bottom:12px; }
+  .policy p { font-size:31px; line-height:1.2; }
+  /* slide 6 */
+  .cta { position:absolute; left:var(--m); right:var(--m); bottom:100px; background:var(--acid); color:var(--ink);
+    padding:34px 36px; display:flex; justify-content:space-between; align-items:center; }
+  .cta .v { font-size:66px; font-weight:700; letter-spacing:-0.05em; text-transform:uppercase; line-height:1; }
+  .cta .cur { width:40px; height:56px; background:var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- 2 -->
+<section class="slide dark" id="real-economy" data-n="02" data-code="SECTOR/ACTIVITY">
+  <h1 data-in="0.15" data-fx="wipe">The Real<br>Economy</h1>
+  <p class="tag" data-in="0.45" data-fx="scramble">Fig.01 / Sources of Irish economic activity, 2026</p>
+  <div style="display:flex; align-items:center; gap:48px; margin-top:64px">
+    <svg id="pie" width="430" height="430" viewBox="-215 -215 430 430"></svg>
+    <ul class="legend" style="flex:1">
+      <li data-in="0.95" data-fx="glitch"><span class="sw" style="background:var(--acid)"></span>Vape shops<span class="pc" data-in="0.95" data-fx="scramble">31%</span></li>
+      <li data-in="1.20" data-fx="glitch"><span class="sw" style="background:var(--bone)"></span>Barbers<span class="pc" data-in="1.20" data-fx="scramble">24%</span></li>
+      <li data-in="1.45" data-fx="glitch"><span class="sw" style="background:#8d8d88"></span>Centra<span class="pc" data-in="1.45" data-fx="scramble">22%</span></li>
+      <li data-in="1.70" data-fx="glitch"><span class="sw" style="background:#3c3c3a"></span>Everything else<span class="pc" data-in="1.70" data-fx="scramble">18%</span></li>
+      <li data-in="1.95" data-fx="glitch"><span class="sw" style="background:var(--mag)"></span>Pharma<span class="pc" data-in="1.95" data-fx="scramble">5%</span></li>
+    </ul>
+  </div>
+  <div class="punch">
+    <div class="rule" data-in="2.7" data-fx="wipe" style="margin-bottom:34px"></div>
+    <div style="display:flex; align-items:flex-end; gap:36px">
+      <div class="n" data-in="2.9" data-fx="wipe">1 in 3</div>
+      <p data-in="3.15" data-fx="up" style="padding-bottom:4px">Euro spent nationwide ends up in a vape shop.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide light" id="circular-economy" data-n="03" data-code="CAPITAL/FLOW">
+  <h1 data-in="0.15" data-fx="wipe">The Circular<br>Economy</h1>
+  <p class="tag" data-in="0.45" data-fx="scramble">Fig.02 / Modelled on the AI industry's financing</p>
+  <svg id="loop" width="936" height="480" viewBox="0 0 936 480" style="margin-top:14px"></svg>
+  <div class="stats" style="margin-top:38px" data-in="3.5" data-fx="wipe">
+    <div data-in="3.7" data-fx="up"><div class="n" id="c44">€4.4BN</div><div class="l">Sector revenue</div></div>
+    <div data-in="4.3" data-fx="up"><div class="n" id="c13" style="color:var(--mag)">€13</div><div class="l">Actual cash</div></div>
+  </div>
+  <p class="tag" data-in="5.3" data-fx="scramble" style="margin-top:30px; color:var(--fg)">Mullingar, avg gap between vape shops: 200m (2019) / 3m (2026)</p>
+  <p data-in="6.1" data-fx="wipe" style="font-size:38px; font-weight:700; letter-spacing:-0.035em; line-height:1.05; margin-top:22px; background:var(--ink); color:var(--bone); padding:22px 26px">“Circular economy? We call it the closed-loop green economy.”</p>
+</section>
+
+<!-- 4 -->
+<section class="slide dark" id="crisis" data-n="04" data-code="SYSTEMIC/RISK">
+  <h1 data-in="0.15" data-fx="wipe">The Crisis</h1>
+  <p class="tag" data-in="0.45" data-fx="scramble">Fig.03 / One closure is all it takes</p>
+  <svg id="dominoes" width="936" height="400" viewBox="0 0 936 400" style="margin-top:40px"></svg>
+  <ol class="chain" style="margin-top:30px">
+    <li><span class="idx">01</span>A vape shop closes</li>
+    <li><span class="idx">02</span>The barber next door loses 60% of walk-ins</li>
+    <li><span class="idx">03</span>The chipper loses its queue</li>
+    <li><span class="idx">04</span><i>The landlord defaults</i></li>
+    <li style="border-bottom:none"><span class="idx" style="background:var(--acid)">05</span><b style="text-transform:uppercase">Recession</b></li>
+  </ol>
+  <div class="alert"><div class="stripes"></div><div class="body">
+    <p class="k">Modelled impact of a 3% contraction</p>
+    <p class="v">Athlone ceases<br>to exist.</p>
+  </div></div>
+  <div class="flash"></div>
+</section>
+
+<!-- 5 -->
+<section class="slide acid" id="plan" data-n="05" data-code="POLICY/DRAFT">
+  <h1 data-in="0.15" data-fx="wipe">The Plan</h1>
+  <p class="quote" data-in="0.6" data-fx="up">In 2008, we guaranteed the banks. In 2026, we must guarantee the vapes.</p>
+  <div class="policy" data-in="1.9" data-fx="glitch"><div class="num">01</div><div><h3>Establish NAVA</h3><p>A National Asset Vape Agency to take struggling vape shops onto the State's books.</p></div></div>
+  <div class="policy" data-in="2.6" data-fx="glitch"><div class="num">02</div><div><h3>10,000 a year</h3><p>A national target of 10,000 new vape shops a year, modelled on our housing targets.</p></div></div>
+  <div class="policy" data-in="3.3" data-fx="glitch" style="border-bottom:4px solid var(--fg)"><div class="num">03</div><div><h3>Strategic infrastructure</h3><p>Vape shops designated strategic national infrastructure and fast-tracked through planning.</p></div></div>
+</section>
+
+<!-- 6 -->
+<section class="slide dark" id="projection" data-n="06" data-code="FORECAST/2035">
+  <h1 data-in="0.15" data-fx="wipe" style="font-size:104px">Projection: if vape shops are not protected</h1>
+  <svg id="proj" width="936" height="440" viewBox="0 0 936 440" style="margin-top:46px"></svg>
+  <p data-in="4.4" data-fx="up" style="font-size:34px; margin-top:42px; max-width:880px">We would be reliant on pharmaceuticals and agriculture, like some kind of developing nation…</p>
+  <p data-in="5.6" data-fx="glitch" style="font-size:46px; font-weight:700; letter-spacing:-0.04em; text-transform:uppercase; margin-top:22px; color:var(--mag)">This alternative is unthinkable.</p>
+  <div class="cta" data-in="6.8" data-fx="wipe"><span class="v">Contact your local TD.</span><span class="cur"></span></div>
+</section>
+
+<script>
+const INK='#0b0b0c', BONE='#ebebe4', ACID='#d4ff00', MAG='#ff3ea5', NS='http://www.w3.org/2000/svg';
+const CUSTOM = {}; window.SEEK = {}; window.DURATION = {};
+const clamp = v => Math.max(0, Math.min(1, v));
+const expo = u => u >= 1 ? 1 : 1 - Math.pow(2, -10*u);
+const expoIn = u => u <= 0 ? 0 : Math.pow(2, 10*u - 10);
+const prog = (t, s, d) => clamp((t - s) / d);
+const hash = (a, b=0) => { const x = Math.sin(a*127.1 + b*311.7) * 43758.5453; return x - Math.floor(x); };
+const GLYPHS = '0123456789ABCDEFX#/<>_+=%';
+function el(p, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  p.appendChild(e); return e;
+}
+function arrowDef(svg, id, color) {
+  const m = el(el(svg,'defs',{}), 'marker', {id, viewBox:'0 0 10 10', refX:7, refY:5, markerWidth:4.2, markerHeight:4.2, orient:'auto'});
+  el(m, 'path', {d:'M0,0 L10,5 L0,10 z', fill:color});
+}
+function scramble(str, u, t, seed) {
+  const n = str.length, done = Math.floor(expo(u) * n), tick = Math.floor(t * 24);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const c = str[i];
+    out += (i < done || c === ' ') ? c : GLYPHS[Math.floor(hash(tick + i, seed) * GLYPHS.length)];
+  }
+  return out;
+}
+
+// --- 2: segmented donut ---
+(() => {
+  const svg = document.getElementById('pie');
+  const parts = [[31,ACID],[24,BONE],[22,'#8d8d88'],[18,'#3c3c3a'],[5,MAG]];
+  const R = 212, r = 118, gap = 0.025, P = (a, rad) => [Math.cos(a)*rad, Math.sin(a)*rad];
+  const ticks = el(svg,'g',{});
+  for (let k = 0; k < 60; k++) { const a = k/60*2*Math.PI, [x1,y1]=P(a,R+8), [x2,y2]=P(a,R+(k%5?14:22));
+    el(ticks,'line',{x1,y1,x2,y2,stroke:BONE,'stroke-width':2,'stroke-opacity':.5}); }
+  const segs = parts.map(() => el(svg,'path',{}));
+  const centre = el(svg,'g',{});
+  el(centre,'text',{x:0,y:12,'text-anchor':'middle','font-size':64,'font-weight':700,fill:BONE,'letter-spacing':'-3'},'€');
+  el(centre,'text',{x:0,y:48,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#8d8d88','letter-spacing':'3'},'IE/2026');
+  CUSTOM['real-economy'] = t => {
+    ticks.setAttribute('opacity', expo(prog(t, 0.6, 0.5)));
+    ticks.setAttribute('transform', `rotate(${-40*(1-expo(prog(t,0.6,1.2)))})`);
+    let a0 = -Math.PI/2;
+    parts.forEach(([pc, col], k) => {
+      const u = expo(prog(t, 0.95 + k*0.25, 0.45));
+      const a1 = a0 + gap, sweep = (pc/100*2*Math.PI - 2*gap) * u, a2 = a1 + sweep, L = sweep > Math.PI ? 1 : 0;
+      const [x1,y1]=P(a1,R),[x2,y2]=P(a2,R),[x3,y3]=P(a2,r),[x4,y4]=P(a1,r);
+      segs[k].setAttribute('d', u > 0.001 ? `M${x1},${y1} A${R},${R} 0 ${L} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${L} 0 ${x4},${y4}Z` : '');
+      segs[k].setAttribute('fill', col);
+      a0 += pc/100*2*Math.PI;
+    });
+    centre.setAttribute('opacity', hash(Math.floor(t*30), 9) < prog(t, 2.2, 0.35)*1.4 ? 1 : 0);
+  };
+  window.DURATION['real-economy'] = 6.5;
+})();
+
+// --- 3: money loop ---
+(() => {
+  const svg = document.getElementById('loop'); arrowDef(svg, 'ah', INK);
+  const cx = 468, cy = 245, R = 170, S = 168;
+  const nodes = [{ang:-90, name:'COIL & CO.', sub:'WHOLESALER'}, {ang:30, name:'CLOUD NINE', sub:'VAPE SHOP'}, {ang:150, name:'PUFF PROPS', sub:'LANDLORD'}];
+  const pos = d => [cx + Math.cos(d*Math.PI/180)*R, cy + Math.sin(d*Math.PI/180)*R];
+  const flows = [[0,1,'€1.9BN','sells coils to'], [1,2,'€1.6BN','sublets from'], [2,0,'€0.9BN','buys stock from']];
+  const ring = el(svg,'circle',{cx,cy,r:R,fill:'none',stroke:INK,'stroke-width':2,'stroke-dasharray':'3 9','stroke-opacity':.45});
+  const arrows = [], labels = [], ng = [];
+  for (const [i,j,l1,l2] of flows) {
+    let a0 = nodes[i].ang + 32, a1 = nodes[j].ang - 34; if (a1 < a0) a1 += 360;
+    const [x0,y0] = pos(a0), [x1,y1] = pos(a1);
+    arrows.push(el(svg,'path',{d:`M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`, pathLength:1, 'stroke-dasharray':'1 1',
+      fill:'none', stroke:INK, 'stroke-width':7}));
+    const mid = (a0+a1)/2*Math.PI/180, lr = R + (Math.sin(mid) > .5 ? 54 : 74);
+    const lx = cx + Math.cos(mid)*lr, ly = cy + Math.sin(mid)*lr;
+    const anchor = Math.cos(mid) > .3 ? 'start' : Math.cos(mid) < -.3 ? 'end' : 'middle';
+    const g = el(svg,'g',{});
+    el(g,'text',{x:lx,y:ly,'text-anchor':anchor,'font-size':40,'font-weight':700,'letter-spacing':'-1.5',fill:MAG},l1);
+    el(g,'text',{x:lx,y:ly+30,'text-anchor':anchor,'font-size':19,'font-weight':700,'letter-spacing':'2.5',fill:INK},l2.toUpperCase());
+    labels.push(g);
+  }
+  const coin = el(svg,'g',{});
+  el(coin,'rect',{x:-24,y:-24,width:48,height:48,fill:MAG});
+  el(coin,'text',{y:11,'text-anchor':'middle','font-size':32,'font-weight':700,fill:INK},'€');
+  for (const n of nodes) {
+    const [x,y] = pos(n.ang), g = el(svg,'g',{});
+    el(g,'rect',{x:x-S/2, y:y-S/2, width:S, height:S, fill:INK});
+    el(g,'rect',{x:x-S/2+10, y:y-S/2+10, width:16, height:4, fill:ACID});
+    el(g,'text',{x:x-S/2+12, y:y+S/2-40,'font-size':24,'font-weight':700,'letter-spacing':'-1',fill:BONE},n.name);
+    el(g,'text',{x:x-S/2+12, y:y+S/2-16,'font-size':15,'font-weight':700,'letter-spacing':'2.5',fill:'#8d8d88'},n.sub);
+    ng.push({g,x,y});
+  }
+  const c44 = document.getElementById('c44'), c13 = document.getElementById('c13');
+  CUSTOM['circular-economy'] = t => {
+    ring.setAttribute('opacity', expo(prog(t, 0.6, 0.4)));
+    ng.forEach((n,k) => {
+      const u = prog(t, 0.75 + k*0.18, 0.35), on = u >= 1 || hash(Math.floor(t*30), k) < u*1.3;
+      n.g.setAttribute('opacity', on && u > 0 ? 1 : 0);
+      const s = 0.85 + 0.15*expo(u);
+      n.g.setAttribute('transform', `translate(${n.x} ${n.y}) scale(${s}) translate(${-n.x} ${-n.y})`);
+    });
+    arrows.forEach((p,k) => { const u = expo(prog(t, 1.6 + k*0.45, 0.5));
+      p.setAttribute('stroke-dashoffset', 1-u); u > .97 ? p.setAttribute('marker-end','url(#ah)') : p.removeAttribute('marker-end'); });
+    labels.forEach((g,k) => {
+      const u = prog(t, 1.8 + k*0.45, 0.3);
+      g.setAttribute('opacity', u >= 1 || hash(Math.floor(t*30), 20+k) < u ? (u>0?1:0) : 0);
+    });
+    // the same euro goes round, faster and faster
+    const u = Math.max(0, t - 3.2), ang = -58 + 120*u + 18*u*u;
+    const [x,y] = pos(ang);
+    coin.setAttribute('transform', `translate(${x} ${y}) rotate(${ang*2})`);
+    coin.setAttribute('opacity', t > 3.2 ? 1 : 0);
+    const a = prog(t, 3.75, 0.9), b = prog(t, 4.35, 0.8);
+    c44.textContent = a >= 1 ? '€4.4BN' : scramble('€4.4BN', a, t, 3);
+    c13.textContent = b >= 1 ? '€13' : scramble('€13', b, t, 4);
+  };
+  window.DURATION['circular-economy'] = 9.5;
+})();
+
+// --- 4: dominoes ---
+(() => {
+  const svg = document.getElementById('dominoes'), ID = 'crisis';
+  const hs = [90,130,185,250,300], gaps = [45,65,90,120], base = 380, wf = 0.3;
+  const doms = []; let x = 0;
+  hs.forEach((h,i) => {
+    const w = Math.round(h*wf), last = i === hs.length-1, g = el(svg,'g',{});
+    el(g,'rect',{x, y:base-h, width:w, height:h, fill: last ? ACID : INK, stroke: last ? ACID : BONE, 'stroke-width':4});
+    if (last) {
+      el(g,'text',{x:0,y:0,'text-anchor':'middle','font-size':46,'font-weight':700,'letter-spacing':'-2',fill:INK,
+        transform:`translate(${x+w/2+16} ${base-h/2}) rotate(-90)`},'RECESSION');
+    } else {
+      el(g,'rect',{x:x+6, y:base-h+6, width:w-12, height:Math.min(14,h*.1), fill:BONE});
+      el(g,'text',{x:x+w/2, y:base-10, 'text-anchor':'middle','font-size':Math.min(w*0.55,36),'font-weight':700,fill:BONE,'letter-spacing':'-1'},'0'+(i+1));
+    }
+    const contact = i < gaps.length ? Math.asin(Math.min(gaps[i]/h, .99))*180/Math.PI : 90;
+    doms.push({g, px:x+w, h, contact});
+    x += w + (gaps[i] || 0);
+  });
+  const floor = el(svg,'line',{x1:0,x2:936,y1:base+2,y2:base+2,stroke:BONE,'stroke-width':3});
+  // faster, snappier fall than v1
+  const T0 = 0.9, fallDur = hs.map(h => 0.2 + Math.sqrt(h)/55);
+  const start = []; let tt0 = T0;
+  hs.forEach((h,i) => { start.push(tt0); tt0 += fallDur[i]; });
+  const endFall = tt0;
+  const items = [...document.querySelectorAll('#crisis .chain li')];
+  const alert = document.querySelector('#crisis .alert'), flash = document.querySelector('#crisis .flash');
+  const sec = document.getElementById('crisis');
+  window.DURATION[ID] = endFall + 3.2;
+  CUSTOM[ID] = t => {
+    floor.setAttribute('transform', `scale(${expo(prog(t,0.5,0.5))} 1)`);
+    const ang = new Array(hs.length).fill(0);
+    for (let i = hs.length-1; i >= 0; i--) {
+      const u = expoIn(prog(t, start[i], fallDur[i])) , d = doms[i];
+      if (i === hs.length-1) {
+        let a = 90*u; const b = t - (start[i] + fallDur[i]);
+        if (b > 0 && b < 0.22) a = 90 - 5*Math.sin(b/0.22*Math.PI);
+        ang[i] = a;
+      } else {
+        const nextFrac = ang[i+1] / (i+1 === hs.length-1 ? 90 : 80);
+        ang[i] = u < 1 ? d.contact*u : d.contact + (80 - d.contact)*clamp(nextFrac);
+      }
+      d.g.setAttribute('transform', `rotate(${ang[i]} ${d.px} ${base})`);
+    }
+    items.forEach((li,i) => {
+      const s = start[i] + (i ? 0 : 0.1), u = prog(t, s, 0.3);
+      li.style.opacity = u >= 1 ? 1 : (u > 0 && hash(Math.floor(t*30), i) < 0.3 + u ? 1 : 0);
+      li.style.transform = `translateX(${(1-expo(u))*-24}px)`;
+    });
+    // impact: flash + shake when RECESSION lands
+    const hit = t - endFall;
+    flash.style.opacity = hit > 0 && hit < 0.12 ? 0.9 : 0;
+    const sh = hit > 0 && hit < 0.3 ? (1 - hit/0.3) : 0;
+    sec.style.transform = `translate(${(hash(Math.floor(t*30),1)-.5)*30*sh}px, ${(hash(Math.floor(t*30),2)-.5)*20*sh}px)`;
+    const au = prog(t, endFall + 0.35, 0.5);
+    alert.style.clipPath = `inset(0 ${100 - 100*expo(au)}% 0 0)`;
+  };
+})();
+
+// --- 5: plan ---
+window.DURATION['plan'] = 7;
+
+// --- 6: projection chart ---
+(() => {
+  const svg = document.getElementById('proj');
+  const L = 70, T = 10, W = 860, H = 350;
+  const years = [2026,2027,2028,2029,2030,2031,2032,2033,2034,2035];
+  const prot = [100,104,109,115,121,128,136,144,153,163], unprot = [100,93,82,70,58,45,33,22,13,6];
+  const X = i => L + i*W/(years.length-1), Y = v => T + H - v/180*H;
+  const axes = el(svg,'g',{});
+  for (const v of [0,60,120,180]) {
+    el(axes,'line',{x1:L,x2:L+W,y1:Y(v),y2:Y(v),stroke:BONE,'stroke-opacity':v ? .16 : 1,'stroke-width':v ? 2 : 3});
+    el(axes,'text',{x:L-14,y:Y(v)+7,'text-anchor':'end','font-size':19,'font-weight':700,fill:'#8d8d88','letter-spacing':'1'},v);
+  }
+  for (const i of [0,3,6,9]) el(axes,'text',{x:X(i),y:T+H+38,'text-anchor':'middle','font-size':19,'font-weight':700,fill:'#8d8d88','letter-spacing':'2'},years[i]);
+  el(axes,'text',{x:L,y:T+H+76,'font-size':18,'font-weight':700,fill:'#8d8d88','letter-spacing':'2.5'},'FIG.04 / NATIONAL ECONOMIC ACTIVITY, INDEX 2026 = 100');
+  const line = arr => arr.map((v,i) => `${i ? 'L' : 'M'}${X(i)},${Y(v)}`).join(' ');
+  const pl = el(svg,'path',{d:line(prot),fill:'none',stroke:BONE,'stroke-width':4,'stroke-dasharray':'2 10','stroke-linecap':'square'});
+  const clip = el(el(svg,'defs',{}),'clipPath',{id:'pclip'}), cr = el(clip,'rect',{x:0,y:-20,width:0,height:480});
+  pl.setAttribute('clip-path','url(#pclip)');
+  const ul = el(svg,'path',{d:line(unprot),fill:'none',stroke:ACID,'stroke-width':9,pathLength:1,'stroke-dasharray':'1 1'});
+  const head = el(svg,'rect',{x:-12,y:-12,width:24,height:24,fill:ACID});
+  const pLab = el(svg,'text',{x:X(9),y:Y(163)+44,'text-anchor':'end','font-size':19,'font-weight':700,fill:BONE,'letter-spacing':'2.5'},'PROTECTED');
+  const uLab = el(svg,'g',{});
+  el(uLab,'rect',{x:X(9)-300,y:Y(92)-38,width:300,height:84,fill:ACID});
+  el(uLab,'text',{x:X(9)-16,y:Y(92)-6,'text-anchor':'end','font-size':26,'font-weight':700,fill:INK,'letter-spacing':'-0.5'},'IRELAND WITHOUT');
+  el(uLab,'text',{x:X(9)-16,y:Y(92)+28,'text-anchor':'end','font-size':26,'font-weight':700,fill:INK,'letter-spacing':'-0.5'},'VAPE SHOPS, 2035');
+  const cur = document.querySelector('#projection .cur');
+  CUSTOM['projection'] = t => {
+    axes.setAttribute('opacity', expo(prog(t, 0.6, 0.4)));
+    cr.setAttribute('width', 940*expo(prog(t, 1.0, 0.9)));
+    pLab.setAttribute('opacity', prog(t, 1.7, 0.2) >= 1 ? 1 : 0);
+    const u = clamp(Math.pow(prog(t, 2.0, 1.5), 1.6));      // accelerating plunge
+    ul.setAttribute('stroke-dashoffset', 1 - u);
+    const p = ul.getPointAtLength(ul.getTotalLength()*u);
+    head.setAttribute('transform', `translate(${p.x} ${p.y})`); head.setAttribute('opacity', u > 0 ? 1 : 0);
+    const lu = prog(t, 3.6, 0.3);
+    uLab.setAttribute('opacity', lu >= 1 || (lu > 0 && hash(Math.floor(t*30), 5) < lu) ? 1 : 0);
+    cur.style.opacity = t < 6.8 ? 0 : (Math.floor((t - 6.8) * 2.4) % 2 ? 0 : 1);
+  };
+  window.DURATION['projection'] = 10;
+})();
+
+// --- shared HUD + reveal engine ---
+const TOTAL = '06';
+document.querySelectorAll('section.slide').forEach((sec, si) => {
+  const id = sec.id, n = sec.dataset.n;
+  sec.insertAdjacentHTML('afterbegin', `
+    <div class="hud top"><span>Vape Economy <span style="opacity:.45">// Report</span></span>
+      <span style="opacity:.6">${sec.dataset.code}</span><span class="chip">${n}/${TOTAL}</span></div>
+    <span class="cross" style="left:24px; top:24px"></span><span class="cross" style="right:24px; top:24px"></span>
+    <span class="cross" style="left:24px; bottom:24px"></span><span class="cross" style="right:24px; bottom:24px"></span>
+    <div class="hud bot"><span class="tc">T+00:00.00</span><svg class="bar" width="220" height="18"></svg><span>IE-${n}.2026</span></div>`);
+  const bar = sec.querySelector('.bar');
+  for (let x = 0, k = 0; x < 220; k++) { const w = 1 + Math.floor(hash(k, si)*5); if (hash(k, si+9) > .35) el(bar,'rect',{x,y:0,width:w,height:18,style:'fill:var(--mute)'}); x += w + 2; }
+  const tc = sec.querySelector('.tc'), hudTop = sec.querySelector('.hud.top');
+  const els = [...sec.querySelectorAll('[data-in]')];
+  els.forEach(e => { if (e.dataset.fx === 'scramble') e.dataset.text = e.textContent; });
+  window.SEEK[id] = t => {
+    const hu = expo(prog(t, 0, 0.5));
+    hudTop.style.clipPath = `inset(0 ${100 - 100*hu}% 0 0)`;
+    tc.textContent = 'T+00:' + String(Math.floor(t)).padStart(2,'0') + '.' + String(Math.floor((t%1)*100)).padStart(2,'0');
+    els.forEach((e, k) => {
+      const s = +e.dataset.in, fx = e.dataset.fx || 'up';
+      if (fx === 'wipe') {
+        const u = expo(prog(t, s, 0.6));
+        e.style.clipPath = `inset(-20% ${100 - 100*u}% -20% 0)`;
+      } else if (fx === 'up') {
+        const u = prog(t, s, 0.5), v = expo(u);
+        e.style.opacity = u > 0 ? Math.min(1, v*1.5) : 0; e.style.transform = `translateY(${(1-v)*28}px)`;
+      } else if (fx === 'glitch') {
+        const u = prog(t, s, 0.32), on = u >= 1 || (u > 0 && hash(Math.floor(t*30), k+si*50) < 0.25 + u);
+        e.style.opacity = on ? 1 : 0;
+        e.style.transform = u > 0 && u < 1 ? `translateX(${(hash(Math.floor(t*30), k+7)-.5)*26*(1-u)}px)` : 'none';
+      } else if (fx === 'scramble') {
+        const u = prog(t, s, 0.7);
+        e.style.opacity = u > 0 ? 1 : 0;
+        e.textContent = u >= 1 ? e.dataset.text : scramble(e.dataset.text, u, t, k);
+      }
+    });
+    if (CUSTOM[id]) CUSTOM[id](t);
+  };
+  window.SEEK[id](0);
+});
+</script>
+</body>
+</html>
