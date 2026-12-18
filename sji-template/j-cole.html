@@ -4,55 +4,94 @@
 <meta charset="utf-8">
 <title>SJI: J. Cole slides, 1080 × 1440</title>
 <link rel="stylesheet" href="style.css">
-<style>
-  /* the photo bleeds off the right edge, so the placeholder has no right border */
-  .photo.placeholder { border-right-width: 0; }
-</style>
 </head>
 <body>
 
 <!-- Photos: put the files in assets/ and name them here, then re-render with
-     `node render.js j-cole.html`. Leave one empty to show the placeholder. -->
+       node render.js j-cole.html               (PNG of every slide)
+       node render-video.js j-cole.html emerged (MP4 of slide 3)
+     Leave one empty to show the placeholder. -->
 <script>
 const PHOTOS = {
-  struggling: "",   // e.g. "assets/j-cole-2008.jpg"
-  greystones: "",   // e.g. "assets/greystones.jpg"
+  struggling: "",   // slide 1, e.g. "assets/j-cole-2008.jpg"
+  greystones: "",   // slide 2
+  emerged1:   "",   // slide 3, first photo in the cycle
+  emerged2:   "",   // slide 3, second
+  emerged3:   "",   // slide 3, third
 };
 </script>
 
-<!-- Same structure as the Dior slide: 52px title on the 60px margin,
-     photo filling the space beneath it and bleeding off the right edge. -->
+<!-- Every slide: 52px title on the 60px margin, photo beneath it centred
+     with 60px either side (960px wide), down to the same bottom edge. -->
 <section class="slide" id="struggling">
   <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
     In 2008, J. Cole was struggling. He had yet to sign a deal with a major record label, and food shortages triggered by the global financial crisis were making life hard in America.
   </div>
-  <div class="photo" data-photo="struggling" style="left:60px; width:1020px;"></div>
+  <div class="photo" data-photo="struggling"></div>
 </section>
 
 <section class="slide" id="greystones">
   <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
     As a result, J. Cole moved to Greystones, County Wicklow, where the cost of living was lower.
   </div>
-  <div class="photo" data-photo="greystones" style="left:60px; width:1020px;"></div>
+  <div class="photo" data-photo="greystones"></div>
+</section>
+
+<!-- Animated (render with render-video.js): the three photos share one frame and
+     cycle with the same quick dissolve as the "loved" slide. The last dissolves
+     back into the first, so the video loops seamlessly. -->
+<section class="slide" id="emerged">
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    Not much is known about this period in the artist’s life, as he kept a relatively low profile. However, in recent years, photos have emerged from this time.
+  </div>
+  <div class="photo" data-photo="emerged1" data-label="Photo 1 of 3"></div>
+  <div class="photo" data-photo="emerged2" data-label="Photo 2 of 3"></div>
+  <div class="photo" data-photo="emerged3" data-label="Photo 3 of 3"></div>
 </section>
 
 <script>
 (window.RELAYOUT = window.RELAYOUT || []).push(function () {
-  const GAP = 52, BOTTOM = 1334;   // same gap and bottom edge as the Dior and venue slides
+  const GAP = 52, BOTTOM = 1334, SIDE = 60;   // same gap and bottom edge as the Dior and venue slides
   document.querySelectorAll('section.slide').forEach(function (s) {
-    const t = s.querySelector('.t-head'), ph = s.querySelector('.photo');
+    const t = s.querySelector('.t-head');
     const top = t.offsetTop + t.offsetHeight + GAP;
-    ph.style.top = top + 'px';
-    ph.style.height = (BOTTOM - top) + 'px';
-    const src = PHOTOS[ph.dataset.photo];
-    if (src) {
-      ph.style.backgroundImage = 'url(' + src + ')';
-    } else {
-      ph.classList.add('placeholder');
-      ph.textContent = 'Photo to come';
-    }
+    s.querySelectorAll('.photo').forEach(function (ph) {
+      Object.assign(ph.style, { left: SIDE + 'px', width: (1080 - 2 * SIDE) + 'px', top: top + 'px', height: (BOTTOM - top) + 'px' });
+      const src = PHOTOS[ph.dataset.photo];
+      if (src) {
+        ph.style.backgroundImage = 'url(' + src + ')';
+      } else {
+        ph.classList.add('placeholder');
+        ph.textContent = ph.dataset.label || 'Photo to come';
+      }
+    });
   });
 });
+</script>
+
+<script>
+window.SEEK = window.SEEK || {};
+window.DURATION = window.DURATION || {};
+(function () {
+  const HOLD = 2.5, DISSOLVE = 0.35;           // seconds per photo, cross-fade at the end of each
+  const photos = [...document.querySelectorAll('#emerged .photo')];
+  const N = photos.length, DURATION = N * HOLD;
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  function seek(t) {
+    t = ((t % DURATION) + DURATION) % DURATION;
+    const i = Math.floor(t / HOLD), next = (i + 1) % N;
+    const p = ease(Math.max(0, Math.min(1, (t - (i + 1) * HOLD + DISSOLVE) / DISSOLVE)));
+    // the incoming photo fades in over the outgoing one, which stays opaque underneath
+    photos.forEach((ph, k) => {
+      ph.style.zIndex = k === next ? 2 : k === i ? 1 : 0;
+      ph.style.opacity = k === i ? 1 : k === next ? p : 0;
+    });
+  }
+  window.SEEK.emerged = seek;
+  window.DURATION.emerged = DURATION;
+  seek(0);
+})();
 </script>
 
 </body>
