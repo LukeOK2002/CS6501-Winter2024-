@@ -1,0 +1,528 @@
+sample	patient	subtype	histology	in_mc3	group	group_anyfilter	ctnnb1_calls
+TCGA-2E-A9G8-01	TCGA-2E-A9G8	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-4E-A92E-01	TCGA-4E-A92E	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-5B-A90C-01	TCGA-5B-A90C	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-5S-A9Q8-01	TCGA-5S-A9Q8	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32Y[PASS]
+TCGA-A5-A0G1-01	TCGA-A5-A0G1	UCEC_POLE	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0G2-01	TCGA-A5-A0G2	UCEC_POLE	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.V166M[wga];p.R225C[wga]
+TCGA-A5-A0G3-01	TCGA-A5-A0G3		Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0G5-01	TCGA-A5-A0G5	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0G9-01	TCGA-A5-A0G9	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GA-01	TCGA-A5-A0GA	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GB-01	TCGA-A5-A0GB	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GD-01	TCGA-A5-A0GD		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-A5-A0GE-01	TCGA-A5-A0GE	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GG-01	TCGA-A5-A0GG		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-A5-A0GH-01	TCGA-A5-A0GH	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GI-01	TCGA-A5-A0GI	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.T41I[wga]
+TCGA-A5-A0GJ-01	TCGA-A5-A0GJ	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GM-01	TCGA-A5-A0GM	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33P[wga];p.S37F[wga]
+TCGA-A5-A0GN-01	TCGA-A5-A0GN	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.G34R[wga]
+TCGA-A5-A0GP-01	TCGA-A5-A0GP	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GQ-01	TCGA-A5-A0GQ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0GR-01	TCGA-A5-A0GR		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-A5-A0GU-01	TCGA-A5-A0GU	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33F[wga]
+TCGA-A5-A0GV-01	TCGA-A5-A0GV	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.D32N[wga]
+TCGA-A5-A0GW-01	TCGA-A5-A0GW	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33F[wga]
+TCGA-A5-A0GX-01	TCGA-A5-A0GX	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.D32Y[wga]
+TCGA-A5-A0R6-01	TCGA-A5-A0R6	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0R7-01	TCGA-A5-A0R7	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0R8-01	TCGA-A5-A0R8	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0R9-01	TCGA-A5-A0R9	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33C[PASS]
+TCGA-A5-A0RA-01	TCGA-A5-A0RA	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A0VO-01	TCGA-A5-A0VO		Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S45F[PASS]
+TCGA-A5-A0VP-01	TCGA-A5-A0VP	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	p.L344L[PASS]
+TCGA-A5-A0VQ-01	TCGA-A5-A0VQ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34E[PASS]
+TCGA-A5-A1OF-01	TCGA-A5-A1OF	UCEC_POLE	Uterine Mixed Endometrial Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.H578R[PASS];p.E664D[PASS];.[PASS]
+TCGA-A5-A1OG-01	TCGA-A5-A1OG	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A1OH-01	TCGA-A5-A1OH	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A1OJ-01	TCGA-A5-A1OJ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A1OK-01	TCGA-A5-A1OK	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A2K2-01	TCGA-A5-A2K2	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A2K3-01	TCGA-A5-A2K3	UCEC_MSI	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A2K4-01	TCGA-A5-A2K4	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A2K5-01	TCGA-A5-A2K5	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S45Y[PASS];p.V613L[PASS]
+TCGA-A5-A2K7-01	TCGA-A5-A2K7	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A3LO-01	TCGA-A5-A3LO	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A3LP-01	TCGA-A5-A3LP	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-A7WJ-01	TCGA-A5-A7WJ		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-A5-A7WK-01	TCGA-A5-A7WK	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-A5-AB3J-01	TCGA-A5-AB3J	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33C[PASS]
+TCGA-AJ-A23M-01	TCGA-AJ-A23M	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A23N-01	TCGA-AJ-A23N	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A23O-01	TCGA-AJ-A23O	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	p.A360A[PASS]
+TCGA-AJ-A2QK-01	TCGA-AJ-A2QK	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A2QL-01	TCGA-AJ-A2QL	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A2QM-01	TCGA-AJ-A2QM	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A2QN-01	TCGA-AJ-A2QN	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A2QO-01	TCGA-AJ-A2QO	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3BD-01	TCGA-AJ-A3BD	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3BF-01	TCGA-AJ-A3BF	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3BG-01	TCGA-AJ-A3BG	UCEC_MSI	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3BH-01	TCGA-AJ-A3BH	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	.[PASS]
+TCGA-AJ-A3BI-01	TCGA-AJ-A3BI	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3BK-01	TCGA-AJ-A3BK	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-AJ-A3EJ-01	TCGA-AJ-A3EJ	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3EK-01	TCGA-AJ-A3EK	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3EL-01	TCGA-AJ-A3EL	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.D6A[PASS]
+TCGA-AJ-A3EM-01	TCGA-AJ-A3EM	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3I9-01	TCGA-AJ-A3I9	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3IA-01	TCGA-AJ-A3IA	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3NC-01	TCGA-AJ-A3NC		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-AJ-A3NE-01	TCGA-AJ-A3NE		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-AJ-A3NF-01	TCGA-AJ-A3NF	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3NG-01	TCGA-AJ-A3NG	UCEC_CN_LOW	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3NH-01	TCGA-AJ-A3NH		Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-AJ-A3OJ-01	TCGA-AJ-A3OJ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3OK-01	TCGA-AJ-A3OK	UCEC_CN_LOW	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	.[PASS]
+TCGA-AJ-A3OL-01	TCGA-AJ-A3OL	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3QS-01	TCGA-AJ-A3QS	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A3TW-01	TCGA-AJ-A3TW	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A5DV-01	TCGA-AJ-A5DV	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34R[PASS]
+TCGA-AJ-A5DW-01	TCGA-AJ-A5DW	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A6NU-01	TCGA-AJ-A6NU	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A8CT-01	TCGA-AJ-A8CT	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A8CV-01	TCGA-AJ-A8CV	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AJ-A8CW-01	TCGA-AJ-A8CW	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A051-01	TCGA-AP-A051	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A052-01	TCGA-AP-A052	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A054-01	TCGA-AP-A054	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.M688T[wga]
+TCGA-AP-A056-01	TCGA-AP-A056	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.R587Q[wga];p.D712N[wga]
+TCGA-AP-A059-01	TCGA-AP-A059	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.V199I[PASS];p.E226D[PASS];p.L259L[PASS]
+TCGA-AP-A05A-01	TCGA-AP-A05A	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A05D-01	TCGA-AP-A05D	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A05H-01	TCGA-AP-A05H	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A05J-01	TCGA-AP-A05J	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A05N-01	TCGA-AP-A05N	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33F[wga]
+TCGA-AP-A05O-01	TCGA-AP-A05O		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-AP-A05P-01	TCGA-AP-A05P	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0L8-01	TCGA-AP-A0L8	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0L9-01	TCGA-AP-A0L9	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LD-01	TCGA-AP-A0LD	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LE-01	TCGA-AP-A0LE	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37P[PASS]
+TCGA-AP-A0LF-01	TCGA-AP-A0LF	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LG-01	TCGA-AP-A0LG	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S37A[wga]
+TCGA-AP-A0LH-01	TCGA-AP-A0LH	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LI-01	TCGA-AP-A0LI	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LJ-01	TCGA-AP-A0LJ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S37C[wga]
+TCGA-AP-A0LL-01	TCGA-AP-A0LL	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34R[PASS]
+TCGA-AP-A0LM-01	TCGA-AP-A0LM	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.Q108Q[PASS];p.R535Q[PASS]
+TCGA-AP-A0LN-01	TCGA-AP-A0LN	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33Y[wga]
+TCGA-AP-A0LO-01	TCGA-AP-A0LO	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LP-01	TCGA-AP-A0LP	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LS-01	TCGA-AP-A0LS	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LT-01	TCGA-AP-A0LT	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A0LV-01	TCGA-AP-A0LV	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.D32G[wga]
+TCGA-AP-A1DH-01	TCGA-AP-A1DH	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A1DK-01	TCGA-AP-A1DK	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A1DM-01	TCGA-AP-A1DM	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A1DO-01	TCGA-AP-A1DO	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A1DP-01	TCGA-AP-A1DP	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.V94E[PASS]
+TCGA-AP-A1DQ-01	TCGA-AP-A1DQ	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A1DR-01	TCGA-AP-A1DR	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	.[PASS]
+TCGA-AP-A1DV-01	TCGA-AP-A1DV	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.E101D[PASS];p.E334K[PASS];p.R587Q[PASS]
+TCGA-AP-A1E0-01	TCGA-AP-A1E0	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.T510P[PASS]
+TCGA-AP-A1E1-01	TCGA-AP-A1E1	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33Y[PASS]
+TCGA-AP-A1E3-01	TCGA-AP-A1E3	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A1E4-01	TCGA-AP-A1E4	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AP-A3K1-01	TCGA-AP-A3K1		Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-AP-A5FX-01	TCGA-AP-A5FX	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AW-A1PO-01	TCGA-AW-A1PO	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A05S-01	TCGA-AX-A05S	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A05T-01	TCGA-AX-A05T	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33F[wga]
+TCGA-AX-A05U-01	TCGA-AX-A05U	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.D32N[wga]
+TCGA-AX-A05W-01	TCGA-AX-A05W	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.G34E[wga]
+TCGA-AX-A05Y-01	TCGA-AX-A05Y	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A05Z-01	TCGA-AX-A05Z	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A060-01	TCGA-AX-A060	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A062-01	TCGA-AX-A062	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33C[wga]
+TCGA-AX-A063-01	TCGA-AX-A063	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.I588F[wga]
+TCGA-AX-A064-01	TCGA-AX-A064	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A06B-01	TCGA-AX-A06B	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A06F-01	TCGA-AX-A06F	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A06H-01	TCGA-AX-A06H	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A06J-01	TCGA-AX-A06J	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A06L-01	TCGA-AX-A06L	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A0IS-01	TCGA-AX-A0IS	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37C[PASS]
+TCGA-AX-A0IU-01	TCGA-AX-A0IU	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A0IW-01	TCGA-AX-A0IW	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A0IZ-01	TCGA-AX-A0IZ		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-AX-A0J0-01	TCGA-AX-A0J0	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS];p.M553V[PASS];p.S37F[nonpreferredpair];p.M553V[nonpreferredpair]
+TCGA-AX-A0J1-01	TCGA-AX-A0J1	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.V448V[wga];p.R710H[wga]
+TCGA-AX-A1C4-01	TCGA-AX-A1C4	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A1C5-01	TCGA-AX-A1C5	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.R386G[PASS]
+TCGA-AX-A1C7-01	TCGA-AX-A1C7	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A1C8-01	TCGA-AX-A1C8	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A1C9-01	TCGA-AX-A1C9	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41A[PASS]
+TCGA-AX-A1CA-01	TCGA-AX-A1CA	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A1CC-01	TCGA-AX-A1CC	UCEC_CN_LOW	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A1CE-01	TCGA-AX-A1CE	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.R124C[PASS]
+TCGA-AX-A1CF-01	TCGA-AX-A1CF	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A1CI-01	TCGA-AX-A1CI	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33F[PASS]
+TCGA-AX-A1CJ-01	TCGA-AX-A1CJ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A1CK-01	TCGA-AX-A1CK	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33C[PASS]
+TCGA-AX-A1CN-01	TCGA-AX-A1CN	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33F[PASS]
+TCGA-AX-A2H2-01	TCGA-AX-A2H2	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2H4-01	TCGA-AX-A2H4	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2H5-01	TCGA-AX-A2H5	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2H7-01	TCGA-AX-A2H7	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2HA-01	TCGA-AX-A2HA	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2HC-01	TCGA-AX-A2HC	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	.[PASS]
+TCGA-AX-A2HD-01	TCGA-AX-A2HD	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.W383C[PASS];p.R469H[PASS];.[PASS]
+TCGA-AX-A2HG-01	TCGA-AX-A2HG	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2HH-01	TCGA-AX-A2HH	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32A[PASS]
+TCGA-AX-A2HJ-01	TCGA-AX-A2HJ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2HK-01	TCGA-AX-A2HK	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2IN-01	TCGA-AX-A2IN	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A2IO-01	TCGA-AX-A2IO	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3FS-01	TCGA-AX-A3FS	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3FT-01	TCGA-AX-A3FT	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3FV-01	TCGA-AX-A3FV	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3FW-01	TCGA-AX-A3FW	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3FX-01	TCGA-AX-A3FX	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3FZ-01	TCGA-AX-A3FZ	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-AX-A3G1-01	TCGA-AX-A3G1	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3G4-01	TCGA-AX-A3G4	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3G6-01	TCGA-AX-A3G6	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3G7-01	TCGA-AX-A3G7	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3G8-01	TCGA-AX-A3G8	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3G9-01	TCGA-AX-A3G9	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-AX-A3GB-01	TCGA-AX-A3GB	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32V[PASS]
+TCGA-AX-A3GI-01	TCGA-AX-A3GI	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0JN-01	TCGA-B5-A0JN	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0JR-01	TCGA-B5-A0JR	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0JS-01	TCGA-B5-A0JS	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0JT-01	TCGA-B5-A0JT	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33Y[PASS]
+TCGA-B5-A0JU-01	TCGA-B5-A0JU	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0JV-01	TCGA-B5-A0JV	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0JX-01	TCGA-B5-A0JX	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37C[PASS]
+TCGA-B5-A0JY-01	TCGA-B5-A0JY	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32N[PASS];p.R453Q[PASS]
+TCGA-B5-A0JZ-01	TCGA-B5-A0JZ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0K0-01	TCGA-B5-A0K0	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S37C[wga]
+TCGA-B5-A0K1-01	TCGA-B5-A0K1	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0K2-01	TCGA-B5-A0K2	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0K3-01	TCGA-B5-A0K3	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0K4-01	TCGA-B5-A0K4	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0K6-01	TCGA-B5-A0K6	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.D32Y[wga]
+TCGA-B5-A0K7-01	TCGA-B5-A0K7	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33Y[native_wga_mix]
+TCGA-B5-A0K8-01	TCGA-B5-A0K8	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A0K9-01	TCGA-B5-A0K9	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11E-01	TCGA-B5-A11E	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.K354T[PASS];p.C439C[PASS]
+TCGA-B5-A11F-01	TCGA-B5-A11F	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34R[PASS]
+TCGA-B5-A11G-01	TCGA-B5-A11G	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11H-01	TCGA-B5-A11H	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11I-01	TCGA-B5-A11I	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11J-01	TCGA-B5-A11J	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11L-01	TCGA-B5-A11L	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11M-01	TCGA-B5-A11M		Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11N-01	TCGA-B5-A11N	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11O-01	TCGA-B5-A11O	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11P-01	TCGA-B5-A11P	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34E[PASS]
+TCGA-B5-A11Q-01	TCGA-B5-A11Q	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11R-01	TCGA-B5-A11R	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11S-01	TCGA-B5-A11S	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11U-01	TCGA-B5-A11U	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41I[PASS]
+TCGA-B5-A11V-01	TCGA-B5-A11V	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37A[PASS]
+TCGA-B5-A11W-01	TCGA-B5-A11W	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11X-01	TCGA-B5-A11X		Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33P[PASS]
+TCGA-B5-A11Y-01	TCGA-B5-A11Y	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A11Z-01	TCGA-B5-A11Z	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41A[PASS]
+TCGA-B5-A121-01	TCGA-B5-A121	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S45C[PASS]
+TCGA-B5-A1MR-01	TCGA-B5-A1MR	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.K158E[PASS];p.V541A[PASS]
+TCGA-B5-A1MS-01	TCGA-B5-A1MS	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A1MU-01	TCGA-B5-A1MU	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A1MV-01	TCGA-B5-A1MV	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A1MW-01	TCGA-B5-A1MW	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41A[PASS]
+TCGA-B5-A1MX-01	TCGA-B5-A1MX	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A1MY-01	TCGA-B5-A1MY	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A1MZ-01	TCGA-B5-A1MZ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32A[PASS]
+TCGA-B5-A1N2-01	TCGA-B5-A1N2	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A3F9-01	TCGA-B5-A3F9	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A3FA-01	TCGA-B5-A3FA	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	.[PASS];p.V248V[PASS];p.Q773H[PASS]
+TCGA-B5-A3FB-01	TCGA-B5-A3FB	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A3FC-01	TCGA-B5-A3FC	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	p.P355P[PASS];.[PASS]
+TCGA-B5-A3FD-01	TCGA-B5-A3FD	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A3FH-01	TCGA-B5-A3FH	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A3S1-01	TCGA-B5-A3S1	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A5OC-01	TCGA-B5-A5OC	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41A[PASS]
+TCGA-B5-A5OD-01	TCGA-B5-A5OD	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-B5-A5OE-01	TCGA-B5-A5OE	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0LW-01	TCGA-BG-A0LW	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S37C[wga]
+TCGA-BG-A0LX-01	TCGA-BG-A0LX	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0M0-01	TCGA-BG-A0M0	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0M2-01	TCGA-BG-A0M2	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0M3-01	TCGA-BG-A0M3	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S37C[native_wga_mix];p.S646F[native_wga_mix]
+TCGA-BG-A0M4-01	TCGA-BG-A0M4	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0M6-01	TCGA-BG-A0M6	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0M7-01	TCGA-BG-A0M7	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0M9-01	TCGA-BG-A0M9	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0MA-01	TCGA-BG-A0MA	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33Y[PASS]
+TCGA-BG-A0MC-01	TCGA-BG-A0MC	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0MG-01	TCGA-BG-A0MG	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-BG-A0MI-01	TCGA-BG-A0MI	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S37P[wga]
+TCGA-BG-A0MK-01	TCGA-BG-A0MK	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0MO-01	TCGA-BG-A0MO	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S33C[wga]
+TCGA-BG-A0MQ-01	TCGA-BG-A0MQ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0MT-01	TCGA-BG-A0MT	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0MU-01	TCGA-BG-A0MU	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34R[PASS]
+TCGA-BG-A0RY-01	TCGA-BG-A0RY	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0VT-01	TCGA-BG-A0VT	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	excluded_hotspot_failed_filter	hotspot	p.S37F[native_wga_mix]
+TCGA-BG-A0VV-01	TCGA-BG-A0VV	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0VW-01	TCGA-BG-A0VW	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0VX-01	TCGA-BG-A0VX	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32N[PASS]
+TCGA-BG-A0VZ-01	TCGA-BG-A0VZ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0W1-01	TCGA-BG-A0W1	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0W2-01	TCGA-BG-A0W2	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32Y[PASS]
+TCGA-BG-A0YU-01	TCGA-BG-A0YU	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A0YV-01	TCGA-BG-A0YV	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A186-01	TCGA-BG-A186	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A187-01	TCGA-BG-A187	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41I[PASS]
+TCGA-BG-A18A-01	TCGA-BG-A18A	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A18B-01	TCGA-BG-A18B	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A18C-01	TCGA-BG-A18C	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A222-01	TCGA-BG-A222	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A2AD-01	TCGA-BG-A2AD		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-BG-A2AE-01	TCGA-BG-A2AE	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BG-A2L7-01	TCGA-BG-A2L7	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	.[PASS];.[nonpreferredpair]
+TCGA-BG-A3EW-01	TCGA-BG-A3EW	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	p.H118H[PASS]
+TCGA-BG-A3PP-01	TCGA-BG-A3PP	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A0C9-01	TCGA-BK-A0C9	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A0CA-01	TCGA-BK-A0CA	UCEC_CN_LOW	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A0CB-01	TCGA-BK-A0CB	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32G[PASS]
+TCGA-BK-A0CC-01	TCGA-BK-A0CC	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A139-01	TCGA-BK-A139	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A13B-01	TCGA-BK-A13B	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S45del[PASS]
+TCGA-BK-A13C-01	TCGA-BK-A13C	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A26L-01	TCGA-BK-A26L	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A4ZD-01	TCGA-BK-A4ZD	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BK-A56F-01	TCGA-BK-A56F	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33C[PASS]
+TCGA-BK-A6W3-01	TCGA-BK-A6W3	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.R93R[PASS];p.R587Q[PASS]
+TCGA-BK-A6W4-01	TCGA-BK-A6W4	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0T9-01	TCGA-BS-A0T9	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32N[PASS]
+TCGA-BS-A0TA-01	TCGA-BS-A0TA	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0TC-01	TCGA-BS-A0TC	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0TD-01	TCGA-BS-A0TD	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0TE-01	TCGA-BS-A0TE	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0TG-01	TCGA-BS-A0TG	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S45F[PASS]
+TCGA-BS-A0TI-01	TCGA-BS-A0TI	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0TJ-01	TCGA-BS-A0TJ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0U5-01	TCGA-BS-A0U5	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0U7-01	TCGA-BS-A0U7	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0U8-01	TCGA-BS-A0U8	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0U9-01	TCGA-BS-A0U9	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0UA-01	TCGA-BS-A0UA	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0UF-01	TCGA-BS-A0UF	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0UJ-01	TCGA-BS-A0UJ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41I[PASS]
+TCGA-BS-A0UL-01	TCGA-BS-A0UL	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0UM-01	TCGA-BS-A0UM		Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0UT-01	TCGA-BS-A0UT	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33C[PASS]
+TCGA-BS-A0UV-01	TCGA-BS-A0UV	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.E310K[PASS];p.I579I[PASS]
+TCGA-BS-A0V4-01	TCGA-BS-A0V4	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0V6-01	TCGA-BS-A0V6	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-BS-A0V7-01	TCGA-BS-A0V7	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37A[PASS]
+TCGA-BS-A0V8-01	TCGA-BS-A0V8	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.K170M[PASS]
+TCGA-BS-A0VI-01	TCGA-BS-A0VI	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41I[PASS]
+TCGA-BS-A0WQ-01	TCGA-BS-A0WQ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34V[PASS]
+TCGA-D1-A0ZN-01	TCGA-D1-A0ZN	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33C[PASS]
+TCGA-D1-A0ZO-01	TCGA-D1-A0ZO	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A0ZP-01	TCGA-D1-A0ZP	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A0ZQ-01	TCGA-D1-A0ZQ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-D1-A0ZR-01	TCGA-D1-A0ZR	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A0ZS-01	TCGA-D1-A0ZS	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A0ZU-01	TCGA-D1-A0ZU	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33F[PASS]
+TCGA-D1-A0ZV-01	TCGA-D1-A0ZV	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A0ZZ-01	TCGA-D1-A0ZZ	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A101-01	TCGA-D1-A101	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A102-01	TCGA-D1-A102	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34R[PASS]
+TCGA-D1-A103-01	TCGA-D1-A103	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	.[PASS];p.A215T[PASS];p.E736E[PASS]
+TCGA-D1-A15V-01	TCGA-D1-A15V	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A15W-01	TCGA-D1-A15W	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A15X-01	TCGA-D1-A15X	UCEC_CN_LOW	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A15Z-01	TCGA-D1-A15Z	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37C[PASS]
+TCGA-D1-A160-01	TCGA-D1-A160	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A161-01	TCGA-D1-A161	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A163-01	TCGA-D1-A163	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A165-01	TCGA-D1-A165	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33P[PASS];p.S33Y[PASS]
+TCGA-D1-A167-01	TCGA-D1-A167	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A168-01	TCGA-D1-A168	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A169-01	TCGA-D1-A169	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16B-01	TCGA-D1-A16B	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-D1-A16D-01	TCGA-D1-A16D	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16E-01	TCGA-D1-A16E	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16F-01	TCGA-D1-A16F		Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16G-01	TCGA-D1-A16G	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16I-01	TCGA-D1-A16I	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16J-01	TCGA-D1-A16J	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16N-01	TCGA-D1-A16N	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16O-01	TCGA-D1-A16O	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16Q-01	TCGA-D1-A16Q	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-D1-A16R-01	TCGA-D1-A16R	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.I35S[PASS];p.Q623E[PASS]
+TCGA-D1-A16S-01	TCGA-D1-A16S	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16V-01	TCGA-D1-A16V	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16X-01	TCGA-D1-A16X	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A16Y-01	TCGA-D1-A16Y	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.E334K[PASS]
+TCGA-D1-A174-01	TCGA-D1-A174	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A175-01	TCGA-D1-A175		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-D1-A176-01	TCGA-D1-A176	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A177-01	TCGA-D1-A177	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A179-01	TCGA-D1-A179		Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-D1-A17A-01	TCGA-D1-A17A	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17B-01	TCGA-D1-A17B	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17C-01	TCGA-D1-A17C	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33F[PASS]
+TCGA-D1-A17D-01	TCGA-D1-A17D	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17F-01	TCGA-D1-A17F	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17H-01	TCGA-D1-A17H	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17K-01	TCGA-D1-A17K	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17L-01	TCGA-D1-A17L	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17M-01	TCGA-D1-A17M	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32N[PASS];p.G34V[PASS]
+TCGA-D1-A17N-01	TCGA-D1-A17N	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34R[PASS]
+TCGA-D1-A17Q-01	TCGA-D1-A17Q	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A17R-01	TCGA-D1-A17R	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37F[PASS]
+TCGA-D1-A17S-01	TCGA-D1-A17S	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32Y[PASS]
+TCGA-D1-A17T-01	TCGA-D1-A17T	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37C[PASS]
+TCGA-D1-A17U-01	TCGA-D1-A17U	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1NS-01	TCGA-D1-A1NS	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1NU-01	TCGA-D1-A1NU	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1NW-01	TCGA-D1-A1NW	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1NX-01	TCGA-D1-A1NX	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1NY-01	TCGA-D1-A1NY	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1NZ-01	TCGA-D1-A1NZ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1O0-01	TCGA-D1-A1O0	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1O5-01	TCGA-D1-A1O5	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A1O7-01	TCGA-D1-A1O7	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.V511I[PASS]
+TCGA-D1-A1O8-01	TCGA-D1-A1O8	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34V[PASS]
+TCGA-D1-A2G0-01	TCGA-D1-A2G0	UCEC_MSI	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A2G5-01	TCGA-D1-A2G5	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A2G6-01	TCGA-D1-A2G6	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A2G7-01	TCGA-D1-A2G7	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A3DA-01	TCGA-D1-A3DA	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A3DG-01	TCGA-D1-A3DG	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A3DH-01	TCGA-D1-A3DH	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-D1-A3JQ-01	TCGA-D1-A3JQ	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DF-A2KN-01	TCGA-DF-A2KN	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.L762P[PASS]
+TCGA-DF-A2KR-01	TCGA-DF-A2KR	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DF-A2KS-01	TCGA-DF-A2KS	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DF-A2KU-01	TCGA-DF-A2KU	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DF-A2KV-01	TCGA-DF-A2KV	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DF-A2KY-01	TCGA-DF-A2KY		Uterine Endometrioid Carcinoma	FALSE	excluded_no_mc3	excluded_no_mc3	
+TCGA-DF-A2KZ-01	TCGA-DF-A2KZ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DF-A2L0-01	TCGA-DF-A2L0	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DI-A0WH-01	TCGA-DI-A0WH	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DI-A1BU-01	TCGA-DI-A1BU	UCEC_MSI	Uterine Mixed Endometrial Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.L336P[PASS];p.I533I[PASS];.[PASS]
+TCGA-DI-A1BY-01	TCGA-DI-A1BY	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41I[PASS]
+TCGA-DI-A1C3-01	TCGA-DI-A1C3	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34E[PASS];p.S37C[PASS]
+TCGA-DI-A1NN-01	TCGA-DI-A1NN	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DI-A1NO-01	TCGA-DI-A1NO	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DI-A2QT-01	TCGA-DI-A2QT	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DI-A2QU-01	TCGA-DI-A2QU	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-DI-A2QY-01	TCGA-DI-A2QY	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-E6-A1LX-01	TCGA-E6-A1LX	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.K394E[PASS];.[PASS]
+TCGA-E6-A1LZ-01	TCGA-E6-A1LZ	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-E6-A1M0-01	TCGA-E6-A1M0	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.R515Q[PASS];p.R515Q[nonpreferredpair]
+TCGA-E6-A2P8-01	TCGA-E6-A2P8	UCEC_MSI	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-E6-A2P9-01	TCGA-E6-A2P9	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-E6-A8L9-01	TCGA-E6-A8L9	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EC-A1NJ-01	TCGA-EC-A1NJ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EC-A1QX-01	TCGA-EC-A1QX	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EC-A24G-01	TCGA-EC-A24G	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A1Y5-01	TCGA-EO-A1Y5	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A1Y7-01	TCGA-EO-A1Y7	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A1Y8-01	TCGA-EO-A1Y8	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A22R-01	TCGA-EO-A22R	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.Q203H[PASS];p.Q302H[PASS];.[PASS]
+TCGA-EO-A22S-01	TCGA-EO-A22S	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A22T-01	TCGA-EO-A22T	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A22U-01	TCGA-EO-A22U	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.A80T[PASS];p.R376H[PASS];p.R535Q[PASS];.[PASS]
+TCGA-EO-A22X-01	TCGA-EO-A22X	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	.[PASS]
+TCGA-EO-A22Y-01	TCGA-EO-A22Y	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A2CG-01	TCGA-EO-A2CG	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A2CH-01	TCGA-EO-A2CH	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3AS-01	TCGA-EO-A3AS	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3AU-01	TCGA-EO-A3AU	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3AV-01	TCGA-EO-A3AV	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	p.R185R[PASS]
+TCGA-EO-A3AY-01	TCGA-EO-A3AY	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3AZ-01	TCGA-EO-A3AZ	UCEC_MSI	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3B0-01	TCGA-EO-A3B0	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32N[PASS]
+TCGA-EO-A3B1-01	TCGA-EO-A3B1	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3KU-01	TCGA-EO-A3KU	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3KW-01	TCGA-EO-A3KW	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3KX-01	TCGA-EO-A3KX	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EO-A3L0-01	TCGA-EO-A3L0	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GC-01	TCGA-EY-A1GC	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GD-01	TCGA-EY-A1GD	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41A[PASS]
+TCGA-EY-A1GE-01	TCGA-EY-A1GE	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GF-01	TCGA-EY-A1GF	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GH-01	TCGA-EY-A1GH	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GI-01	TCGA-EY-A1GI	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GK-01	TCGA-EY-A1GK	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GL-01	TCGA-EY-A1GL	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33C[PASS]
+TCGA-EY-A1GM-01	TCGA-EY-A1GM	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GO-01	TCGA-EY-A1GO	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GP-01	TCGA-EY-A1GP	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34V[PASS]
+TCGA-EY-A1GQ-01	TCGA-EY-A1GQ	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GR-01	TCGA-EY-A1GR	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GS-01	TCGA-EY-A1GS	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GT-01	TCGA-EY-A1GT	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GU-01	TCGA-EY-A1GU	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GV-01	TCGA-EY-A1GV	UCEC_CN_LOW	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GW-01	TCGA-EY-A1GW	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1GX-01	TCGA-EY-A1GX	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A1H0-01	TCGA-EY-A1H0	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A210-01	TCGA-EY-A210	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A212-01	TCGA-EY-A212	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A214-01	TCGA-EY-A214	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A215-01	TCGA-EY-A215	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A2OM-01	TCGA-EY-A2OM	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A2ON-01	TCGA-EY-A2ON	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A2OO-01	TCGA-EY-A2OO	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A2OP-01	TCGA-EY-A2OP	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.T41I[PASS]
+TCGA-EY-A2OQ-01	TCGA-EY-A2OQ	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A3L3-01	TCGA-EY-A3L3	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A3QX-01	TCGA-EY-A3QX	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A4KR-01	TCGA-EY-A4KR	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A547-01	TCGA-EY-A547	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A548-01	TCGA-EY-A548	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A549-01	TCGA-EY-A549	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A54A-01	TCGA-EY-A54A	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A5W2-01	TCGA-EY-A5W2	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-EY-A72D-01	TCGA-EY-A72D	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2CX-01	TCGA-FI-A2CX	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2CY-01	TCGA-FI-A2CY	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2D0-01	TCGA-FI-A2D0	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2D2-01	TCGA-FI-A2D2	UCEC_CN_HIGH	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2D4-01	TCGA-FI-A2D4	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S37C[PASS]
+TCGA-FI-A2D5-01	TCGA-FI-A2D5	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	excluded_other_ctnnb1	excluded_other_ctnnb1	p.K335T[PASS];.[PASS]
+TCGA-FI-A2D6-01	TCGA-FI-A2D6	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2EU-01	TCGA-FI-A2EU	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2EW-01	TCGA-FI-A2EW	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2EX-01	TCGA-FI-A2EX	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2EY-01	TCGA-FI-A2EY	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2F4-01	TCGA-FI-A2F4	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2F8-01	TCGA-FI-A2F8	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A2F9-01	TCGA-FI-A2F9	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A3PV-01	TCGA-FI-A3PV	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-FI-A3PX-01	TCGA-FI-A3PX	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-H5-A2HR-01	TCGA-H5-A2HR	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-JU-AAVI-01	TCGA-JU-AAVI	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-K6-A3WQ-01	TCGA-K6-A3WQ	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-KP-A3VZ-01	TCGA-KP-A3VZ	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-KP-A3W0-01	TCGA-KP-A3W0	UCEC_CN_LOW	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-KP-A3W1-01	TCGA-KP-A3W1	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-KP-A3W3-01	TCGA-KP-A3W3	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-KP-A3W4-01	TCGA-KP-A3W4	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-PG-A5BC-01	TCGA-PG-A5BC	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-PG-A6IB-01	TCGA-PG-A6IB	UCEC_MSI	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-PG-A7D5-01	TCGA-PG-A7D5	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-PG-A914-01	TCGA-PG-A914	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-PG-A915-01	TCGA-PG-A915	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-PG-A916-01	TCGA-PG-A916	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-PG-A917-01	TCGA-PG-A917	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-QF-A5YS-01	TCGA-QF-A5YS	UCEC_POLE	Uterine Mixed Endometrial Carcinoma	TRUE	wildtype	wildtype	
+TCGA-QF-A5YT-01	TCGA-QF-A5YT	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-QS-A5YQ-01	TCGA-QS-A5YQ	UCEC_POLE	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.G34E[PASS]
+TCGA-QS-A5YR-01	TCGA-QS-A5YR	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-QS-A744-01	TCGA-QS-A744	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.S33F[PASS]
+TCGA-QS-A8F1-01	TCGA-QS-A8F1	UCEC_CN_HIGH	Uterine Serous Carcinoma/Uterine Papillary Serous Carcinoma	TRUE	wildtype	wildtype	
+TCGA-SJ-A6ZI-01	TCGA-SJ-A6ZI	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	p.A633A[PASS]
+TCGA-SJ-A6ZJ-01	TCGA-SJ-A6ZJ	UCEC_CN_LOW	Uterine Endometrioid Carcinoma	TRUE	hotspot	hotspot	p.D32H[PASS]
+TCGA-SL-A6J9-01	TCGA-SL-A6J9	UCEC_CN_HIGH	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	
+TCGA-SL-A6JA-01	TCGA-SL-A6JA	UCEC_MSI	Uterine Endometrioid Carcinoma	TRUE	wildtype	wildtype	

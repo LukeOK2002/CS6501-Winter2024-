@@ -1,0 +1,158 @@
+# wnt-signature-robustness: Snakemake workflow
+# Run from the project folder:  snakemake --cores 4
+# Downloads are bash (workflow/scripts/*.sh); analysis is R (workflow/scripts/*.R).
+import os
+
+configfile: "config/config.yaml"
+
+RAW, DER, RES, LOG = "data/raw", "data/derived", "results", "logs"
+DH, MC3, MSIG = config["datahub"], config["mc3"], config["msigdb"]
+MAXC = min(workflow.cores, config["cores"])        # never more than 4 cores
+
+wildcard_constraints:
+    key = "[a-z0-9_]+",
+    fname = "[^/]+",
+    kind = "symbols|entrez",
+    cohort = "[a-z0-9_]+"
+
+def dh(key):
+    """Local path of a datahub file (each file in its own directory)."""
+    return f"{RAW}/datahub/{key}/{os.path.basename(DH['files'][key]['path'])}"
+
+GMT = {k: f"{RAW}/msigdb/{k}/{os.path.basename(MSIG['files'][k]['url'])}" for k in ("symbols", "entrez")}
+MC3_MAF = f"{RAW}/mc3/{MC3['filename']}"
+
+STAGE1_DOWNLOADS = [dh(k) for k in ("ucec_rna", "ucec_clin_patient", "ucec_clin_sample")] + \
+                   list(GMT.values()) + [MC3_MAF]
+
+STAGE1 = expand(f"{RES}/stage1/{{f}}", f=[
+    "sample_groups.tsv", "ctnnb1_calls.tsv", "prepare_qc.tsv",
+    "primary_tests.tsv", "random_null.tsv", "decision.tsv", "descriptive.tsv",
+    "gene_level.tsv", "leave_one_out.tsv",
+    "fig_scores.png", "fig_scores_by_subtype.png", "fig_random_null.png", "fig_gene_level.png"])
+
+rule all:
+    input:
+        f"{RES}/download_manifest.tsv",
+        STAGE1
+
+# ---------------------------------------------------------------- downloads (bash)
+rule download_datahub:
+    output: f"{RAW}/datahub/{{key}}/{{fname}}"
+    params:
+        commit = DH["commit"],
+        path = lambda w: DH["files"][w.key]["path"],
+        sha = lambda w: DH["files"][w.key]["sha256"],
+        bytes = lambda w: DH["files"][w.key]["bytes"],
+        manifest = lambda w, output: output[0] + ".manifest.tsv"
+    log: f"{LOG}/download/datahub_{{key}}__{{fname}}.log"
+    retries: 2
+    shell:
+        "bash workflow/scripts/download_datahub.sh {params.commit} {params.path} {params.sha} "
+        "{params.bytes} {output} {params.manifest} {wildcards.key} > {log} 2>&1"
+
+rule download_msigdb:
+    output: f"{RAW}/msigdb/{{kind}}/h.all.v{MSIG['release']}.{{kind}}.gmt"
+    params:
+        url = lambda w: MSIG["files"][w.kind]["url"],
+        sha = lambda w: MSIG["files"][w.kind]["sha256"],
+        bytes = lambda w: MSIG["files"][w.kind]["bytes"],
+        manifest = lambda w, output: output[0] + ".manifest.tsv"
+    log: f"{LOG}/download/msigdb_{{kind}}.log"
+    retries: 2
+    shell:
+        "bash workflow/scripts/download_url.sh {params.url} {output} sha256 {params.sha} {params.bytes} "
+        "{params.manifest} msigdb_hallmark_{wildcards.kind} {MSIG[release]} > {log} 2>&1"
+
+rule download_mc3:
+    output: MC3_MAF
+    params: manifest = MC3_MAF + ".manifest.tsv"
+    log: f"{LOG}/download/mc3.log"
+    retries: 2
+    shell:
+        "bash workflow/scripts/download_url.sh {MC3[url]} {output} md5 {MC3[md5]} {MC3[bytes]} "
+        "{params.manifest} mc3_public_maf {MC3[uuid]} > {log} 2>&1"
+
+rule download_manifest:
+    input: STAGE1_DOWNLOADS
+    output: f"{RES}/download_manifest.tsv"
+    params: manifests = [f + ".manifest.tsv" for f in STAGE1_DOWNLOADS]
+    shell: "bash workflow/scripts/collect_manifest.sh {output} {params.manifests}"
+
+rule extract_mc3_ctnnb1:
+    input: MC3_MAF
+    output:
+        calls = f"{DER}/mc3/ctnnb1_calls_all_cancers.tsv",
+        samples = f"{DER}/mc3/tumour_samples.txt"
+    log: f"{LOG}/extract_mc3_ctnnb1.log"
+    shell: "bash workflow/scripts/extract_mc3_ctnnb1.sh {input} {output.calls} {output.samples} > {log} 2>&1"
+
+# ---------------------------------------------------------------- analysis (R)
+rule gene_sets:
+    input:
+        gmt_symbols = GMT["symbols"],
+        gmt_entrez = GMT["entrez"],
+        direct = config["direct_targets"]
+    output: f"{RES}/gene_sets.tsv"
+    log: f"{LOG}/gene_sets.log"
+    script: "scripts/gene_sets.R"
+
+rule ucec_prepare:
+    input:
+        rna = dh("ucec_rna"),
+        clin_patient = dh("ucec_clin_patient"),
+        clin_sample = dh("ucec_clin_sample"),
+        mc3_ctnnb1 = rules.extract_mc3_ctnnb1.output.calls,
+        mc3_samples = rules.extract_mc3_ctnnb1.output.samples,
+        gene_sets = f"{RES}/gene_sets.tsv"
+    output:
+        expr = f"{DER}/ucec/expr.rds",
+        groups = f"{RES}/stage1/sample_groups.tsv",
+        calls = f"{RES}/stage1/ctnnb1_calls.tsv",
+        qc = f"{RES}/stage1/prepare_qc.tsv"
+    log: f"{LOG}/ucec_prepare.log"
+    script: "scripts/ucec_prepare.R"
+
+rule score:
+    input:
+        expr = f"{DER}/{{cohort}}/expr.rds",
+        gene_sets = f"{RES}/gene_sets.tsv"
+    output:
+        scores = f"{RES}/scores/{{cohort}}_scores.tsv",
+        coverage = f"{RES}/scores/{{cohort}}_coverage.tsv"
+    threads: MAXC
+    log: f"{LOG}/score_{{cohort}}.log"
+    script: "scripts/score.R"
+
+rule stage1_stats:
+    input:
+        scores = f"{RES}/scores/ucec_scores.tsv",
+        coverage = f"{RES}/scores/ucec_coverage.tsv",
+        groups = f"{RES}/stage1/sample_groups.tsv",
+        gene_sets = f"{RES}/gene_sets.tsv",
+        expr = f"{DER}/ucec/expr.rds"
+    output:
+        primary = f"{RES}/stage1/primary_tests.tsv",
+        null = f"{RES}/stage1/random_null.tsv",
+        decision = f"{RES}/stage1/decision.tsv",
+        descriptive = f"{RES}/stage1/descriptive.tsv",
+        genes = f"{RES}/stage1/gene_level.tsv",
+        loo = f"{RES}/stage1/leave_one_out.tsv"
+    threads: MAXC
+    log: f"{LOG}/stage1_stats.log"
+    script: "scripts/stage1_stats.R"
+
+rule stage1_figures:
+    input:
+        scores = f"{RES}/scores/ucec_scores.tsv",
+        groups = f"{RES}/stage1/sample_groups.tsv",
+        decision = f"{RES}/stage1/decision.tsv",
+        null = f"{RES}/stage1/random_null.tsv",
+        genes = f"{RES}/stage1/gene_level.tsv"
+    output:
+        scores = f"{RES}/stage1/fig_scores.png",
+        subtype = f"{RES}/stage1/fig_scores_by_subtype.png",
+        null = f"{RES}/stage1/fig_random_null.png",
+        genes = f"{RES}/stage1/fig_gene_level.png"
+    log: f"{LOG}/stage1_figures.log"
+    script: "scripts/stage1_figures.R"

@@ -1,0 +1,52 @@
+set	symbol	entrez	partition
+hallmark	ADAM17	6868	H-Notch
+hallmark	AXIN1	8312	H-other
+hallmark	AXIN2	8313	H-target
+hallmark	CCND2	894	H-other
+hallmark	CSNK1E	1454	H-other
+hallmark	CTNNB1	1499	H-other
+hallmark	CUL1	8454	H-other
+hallmark	DKK1	22943	H-other
+hallmark	DKK4	27121	H-other
+hallmark	DLL1	28514	H-Notch
+hallmark	DVL2	1856	H-other
+hallmark	FRAT1	10023	H-other
+hallmark	FZD1	8321	H-other
+hallmark	FZD8	8325	H-other
+hallmark	GNAI1	2770	H-other
+hallmark	HDAC11	79885	H-other
+hallmark	HDAC2	3066	H-other
+hallmark	HDAC5	10014	H-other
+hallmark	HEY1	23462	H-Notch
+hallmark	HEY2	23493	H-Notch
+hallmark	JAG1	182	H-Notch
+hallmark	JAG2	3714	H-Notch
+hallmark	KAT2A	2648	H-other
+hallmark	LEF1	51176	H-target
+hallmark	MAML1	9794	H-Notch
+hallmark	MYC	4609	H-other
+hallmark	NCOR2	9612	H-other
+hallmark	NCSTN	23385	H-Notch
+hallmark	NKD1	85407	H-target
+hallmark	NOTCH1	4851	H-Notch
+hallmark	NOTCH4	4855	H-Notch
+hallmark	NUMB	8650	H-Notch
+hallmark	PPARD	5467	H-other
+hallmark	PSEN2	5664	H-Notch
+hallmark	PTCH1	5727	H-other
+hallmark	RBPJ	3516	H-Notch
+hallmark	SKP2	6502	H-other
+hallmark	TCF7	6932	H-target
+hallmark	TP53	7157	H-other
+hallmark	WNT1	7471	H-other
+hallmark	WNT5B	81029	H-other
+hallmark	WNT6	7475	H-other
+direct	AXIN2	8313	
+direct	LGR5	8549	
+direct	NKD1	85407	
+direct	RNF43	54894	
+direct	ZNRF3	84133	
+direct	NOTUM	147111	
+direct	SP5	389058	
+direct	TCF7	6932	
+direct	LEF1	51176	

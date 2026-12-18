@@ -1,0 +1,15 @@
+metric	value
+rna_samples_in_file	527
+rna_samples_not_primary	0
+signature_genes_missing_from_rna	""
+expr_rows_in	20531
+expr_rows_no_id	0
+expr_genes_dropped_missing	3024
+expr_values_imputed	0
+expr_negative_values_set_to_0	175544
+expr_duplicate_rows_dropped	20
+expr_genes_out	17487
+expr_samples_out	527
+hotspot_calls_not_exon3	0
+n_hotspot	77
+n_wildtype	381

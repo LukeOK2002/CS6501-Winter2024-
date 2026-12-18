@@ -11,7 +11,7 @@ The full pre-registered design (gene sets, comparisons, statistics, failure crit
 | Stage | What | State |
 |---|---|---|
 | 0 | Environment, verified data sources, analysis plan | done |
-| 1 | Positive control: CTNNB1 exon 3 hotspot vs wild-type in TCGA-UCEC | not started |
+| 1 | Positive control: CTNNB1 exon 3 hotspot vs wild-type in TCGA-UCEC | done: both signatures PASS ([summary](results/stage1/SUMMARY.md)) |
 | 2 | Breast subtype pattern: TCGA-BRCA → METABRIC, SCAN-B | not started |
 | 3 | Robustness | not started |
 | 4 | Write-up | not started |
@@ -38,6 +38,9 @@ micromamba activate wnt-sig
 # 2. run (from this folder; never more than 4 cores)
 snakemake --cores 4
 ```
+
+Besides the conda environment, the bash steps use standard tools present on any Linux/macOS
+system (`awk`, `gzip`, `sort`, `md5sum`, `sha256sum`).
 
 Downloads are verified against published checksums (GDC md5, cBioPortal datahub Git-LFS sha256)
 or checksums recorded on first download (MSigDB, GEO). The date and checksum of every download

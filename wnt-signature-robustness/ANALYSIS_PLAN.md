@@ -258,7 +258,7 @@ both the original and the changed rule where possible.
 ## 9. Deviations log
 | Date | Change | Reason |
 |---|---|---|
-| none yet | | |
+| 2026-12-18 | **Clarification (Stage 1, 6.1 step 3).** The plan did not say how tumours without a `SUBTYPE` call are handled in the adjusted model. They are excluded from that model only (complete-case; n = 452 of 458). | A reading bug first kept the 6 unlabelled tumours as an extra "subtype" level (n = 458). Found after results were seen, so it is recorded here. Hotspot coefficient 0.0664 → 0.0681 (Hallmark), 0.2798 → 0.2819 (direct); P2 and both verdicts unchanged under either handling. |
 
 ---
 
