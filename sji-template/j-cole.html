@@ -8,8 +8,10 @@
 <body>
 
 <!-- Photos: put the files in assets/ and name them here, then re-render with
-       node render.js j-cole.html               (PNG of every slide)
-       node render-video.js j-cole.html emerged (MP4 of slide 3)
+       node render.js j-cole.html                (PNG of every slide)
+       node render-video.js j-cole.html emerged  (MP4 of slide 3)
+       node render-video.js j-cole.html supermax (MP4 of slide 4)
+       node render-clip.js j-cole.html tribute   (MP4 of slide 5: your clip in the frame, with its sound)
      Leave one empty to show the placeholder. -->
 <script>
 const PHOTOS = {
@@ -18,7 +20,15 @@ const PHOTOS = {
   emerged1:   "",   // slide 3, first photo in the cycle
   emerged2:   "",   // slide 3, second
   emerged3:   "",   // slide 3, third
+  supermax:   "",   // slide 4, zoomed in on the logo
+  meal:       "",   // slide 4, second photo
 };
+// Where the Supermax logo sits in the slide 4 photo, as fractions of the photo:
+// centre x, centre y and width. The zoom ends with the logo filling LOGO_FILL of the frame width.
+const SUPERMAX_LOGO = { x: 0.50, y: 0.30, w: 0.30 };
+const LOGO_FILL = 0.75;
+// Slide 5: the video clip (any format ffmpeg reads), e.g. "assets/pinot-g.mp4".
+const CLIPS = { tribute: "" };
 </script>
 
 <!-- Every slide: 52px title on the 60px margin, photo beneath it centred
@@ -49,10 +59,59 @@ const PHOTOS = {
   <div class="photo" data-photo="emerged3" data-label="Photo 3 of 3"></div>
 </section>
 
+<!-- Animated (render with render-video.js), typed like the Carpenter slide:
+     title A types out over the Supermax photo, the photo zooms in on the logo inside
+     a fixed frame (60px either side throughout), then the second photo dissolves in,
+     title A fades and title B types out with "J. Cole meal" underlined.
+     The frame sits below the taller of the two titles, so it never moves. -->
+<section class="slide" id="supermax" data-custom>
+  <div class="abs t-head measure" id="sTitleA" style="left:60px; top:118px; font-size:52px;"></div>
+  <div class="abs t-head measure" id="sTitleB" style="left:60px; top:118px; font-size:52px;"></div>
+  <div class="abs" id="sFrame" style="overflow:hidden;">
+    <div class="abs" id="sLayer" style="left:0; top:0; transform-origin:0 0;"></div>
+  </div>
+  <div class="photo" id="sPhotoB" data-photo="meal" data-label="Photo to come (second photo)"></div>
+  <div class="abs" id="sCaret" style="width:3px; background:var(--ink);"></div>
+</section>
+<style>
+  #sFrame.placeholder { background:#eee; border:var(--stroke) dashed #999; }
+  #sLayer img { display:block; width:100%; height:100%; }
+  #sLayer .label { position:absolute; left:0; right:0; text-align:center; font-family:var(--sans); font-size:28px; color:#888; }
+  #sLayer .logo { position:absolute; border:3px dashed #999; display:flex; align-items:center; justify-content:center;
+                  font-family:var(--sans); font-size:22px; color:#888; }
+</style>
+
+<!-- Video slide (render with render-clip.js): the clip plays in the same centred frame,
+     960px wide with 60px either side, and a white progress bar runs along its bottom
+     edge from left to right over the length of the clip. The frame is as tall as the
+     clip at 960px wide, up to the usual bottom edge (taller clips are cropped to fit). -->
+<section class="slide" id="tribute" data-custom>
+  <div class="abs t-head measure" id="tTitle" style="left:60px; top:118px; font-size:52px;">
+    J. Cole’s Irish legacy inspired Limerick DJ Pinot&nbsp;G to record this inspiring tribute to J. Cole’s “No&nbsp;Role&nbsp;Models”.
+  </div>
+  <div class="abs" id="tFrame"></div>
+</section>
+<style>
+  #tFrame.placeholder { background:#2b2b2b; display:flex; align-items:center; justify-content:center;
+                        font-family:var(--sans); font-size:28px; color:#999; }
+</style>
+<script>
+(window.RELAYOUT = window.RELAYOUT || []).push(function () {
+  const GAP = 52, BOTTOM = 1334, SIDE = 60, W = 1080 - 2 * SIDE;
+  const t = document.getElementById("tTitle"), f = document.getElementById("tFrame");
+  const top = t.offsetTop + t.offsetHeight + GAP, avail = BOTTOM - top;
+  const aspect = (window.CLIP_ASPECT || {}).tribute;          // set by render-clip.js from the clip
+  const H = aspect ? Math.min(avail, Math.round(W / aspect / 2) * 2) : avail;
+  Object.assign(f.style, { left: SIDE + "px", top: top + "px", width: W + "px", height: H + "px" });
+  if (window.CLIP_MODE) { f.classList.remove("placeholder"); f.textContent = ""; }   // the clip goes here
+  else { f.classList.add("placeholder"); f.textContent = "Video to come"; }
+});
+</script>
+
 <script>
 (window.RELAYOUT = window.RELAYOUT || []).push(function () {
   const GAP = 52, BOTTOM = 1334, SIDE = 60;   // same gap and bottom edge as the Dior and venue slides
-  document.querySelectorAll('section.slide').forEach(function (s) {
+  document.querySelectorAll('section.slide:not([data-custom])').forEach(function (s) {
     const t = s.querySelector('.t-head');
     const top = t.offsetTop + t.offsetHeight + GAP;
     s.querySelectorAll('.photo').forEach(function (ph) {
@@ -92,6 +151,143 @@ window.DURATION = window.DURATION || {};
   window.DURATION.emerged = DURATION;
   seek(0);
 })();
+</script>
+
+<script>
+window.SEEK = window.SEEK || {};
+window.DURATION = window.DURATION || {};
+(function () {
+  // ---- copy (one array per line; [text, "u"] marks an underlined run) ----
+  const TITLE_A = [["J. Cole worked in Supermax to make ends meet."]];
+  const TITLE_B = [["Some have said that this time of intense humility inspired the signature ", ["J. Cole meal", "u"], "."]];
+
+  // ---- timing (seconds), typing as on the Carpenter slide ----
+  const PHOTO_FADE = [0.0, 1.0];
+  const A_START = 0.45, TITLE_CPS = 55;
+  const ZOOM_WAIT = 0.7, ZOOM_LEN = 3.2;   // after title A is typed: pause, then zoom to the logo
+  const HOLD_ON_LOGO = 0.9;                // look at the logo before the second photo comes in
+  const DISSOLVE = 0.5, TAIL = 3.5;
+
+  const $ = id => document.getElementById(id);
+  const slide = $("supermax"), A = $("sTitleA"), B = $("sTitleB"), frame = $("sFrame"),
+        layer = $("sLayer"), photoB = $("sPhotoB"), caret = $("sCaret");
+
+  // deterministic jitter so the typing rhythm is human but identical on every render
+  let seed = 20261218;
+  const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+  function build(el, lines) {
+    const esc = c => c === "&" ? "&amp;" : c === "<" ? "&lt;" : c;
+    const chars = s => [...s].map(c => `<span class="ch">${esc(c)}</span>`).join("");
+    el.innerHTML = lines.map(line => line.map(seg =>
+      typeof seg === "string" ? chars(seg) : seg[1] === "u" ? `<u>${chars(seg[0])}</u>` : `<span class="${seg[1]}">${chars(seg[0])}</span>`
+    ).join("")).join("<br>");
+    return [...el.querySelectorAll(".ch")];
+  }
+  function typer(el, lines, start, cps) {
+    const spans = build(el, lines);
+    const times = []; let t = start;
+    spans.forEach(s => {
+      times.push(t);
+      const c = s.textContent;
+      t += (1 / cps) * (0.65 + 0.7 * rand());
+      if (c === ",") t += 0.10;
+      if (c === ".") t += 0.18;
+    });
+    return { spans, times, start, end: times[times.length - 1] + 1 / cps };
+  }
+
+  const TA = typer(A, TITLE_A, A_START, TITLE_CPS);
+  const ZOOM = [TA.end + ZOOM_WAIT, TA.end + ZOOM_WAIT + ZOOM_LEN];
+  const T2 = ZOOM[1] + HOLD_ON_LOGO;                   // second photo + title change
+  const TB = typer(B, TITLE_B, T2 + DISSOLVE, TITLE_CPS);
+  const CARET_OFF = TB.end + 1.0;
+  const DURATION = TB.end + 1.15 + TAIL;
+
+  // ---- frame: below the taller title, 60px either side, same bottom edge as the other slides ----
+  let img = null;
+  (window.RELAYOUT = window.RELAYOUT || []).push(function () {
+    const GAP = 52, BOTTOM = 1334, SIDE = 60;
+    const top = Math.max(A.offsetTop + A.offsetHeight, B.offsetTop + B.offsetHeight) + GAP;
+    [frame, photoB].forEach(el => Object.assign(el.style,
+      { left: SIDE + "px", width: (1080 - 2 * SIDE) + "px", top: top + "px", height: (BOTTOM - top) + "px" }));
+
+    if (PHOTOS.supermax) {
+      layer.innerHTML = `<img src="${PHOTOS.supermax}" alt="">`;
+      img = layer.querySelector("img");
+      frame.classList.remove("placeholder");
+    } else {
+      // stand-in "photo" the size of the frame, with the logo box marked, so the zoom can be previewed
+      const W = frame.clientWidth, H = frame.clientHeight, L = SUPERMAX_LOGO;
+      frame.classList.add("placeholder");
+      layer.innerHTML = `<div class="label" style="top:${H * 0.62}px">Photo to come (Supermax)</div>
+        <div class="logo" style="left:${(L.x - L.w / 2) * W}px; top:${L.y * H - L.w * W * 0.14}px; width:${L.w * W}px; height:${L.w * W * 0.28}px">Supermax logo</div>`;
+      img = null;
+    }
+    const srcB = PHOTOS[photoB.dataset.photo];
+    if (srcB) photoB.style.backgroundImage = "url(" + srcB + ")";
+    else { photoB.classList.add("placeholder"); photoB.textContent = photoB.dataset.label; }
+    seek(0);
+  });
+
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const lerp = (a, b, m) => a + (b - a) * m;
+
+  // zoom m (0 → 1): log-scale from "photo covers the frame" to "logo fills LOGO_FILL of the frame width",
+  // the logo gliding from where it sits to the centre; the photo always covers the frame
+  function zoom(m) {
+    const W = frame.clientWidth, H = frame.clientHeight;
+    const iw = (img && img.naturalWidth) || W, ih = (img && img.naturalHeight) || H;
+    const s0 = Math.max(W / iw, H / ih), L = SUPERMAX_LOGO;
+    const F = [L.x * iw, L.y * ih];
+    const zmax = Math.max(1, LOGO_FILL * W / (L.w * iw * s0));
+    const s = s0 * Math.pow(zmax, m);
+    const p0 = [W / 2 + s0 * (F[0] - iw / 2), H / 2 + s0 * (F[1] - ih / 2)];
+    let tx = lerp(p0[0], W / 2, m) - s * F[0], ty = lerp(p0[1], H / 2, m) - s * F[1];
+    tx = Math.min(0, Math.max(W - s * iw, tx));
+    ty = Math.min(0, Math.max(H - s * ih, ty));
+    layer.style.width = iw + "px"; layer.style.height = ih + "px";
+    layer.style.transform = `matrix(${s}, 0, 0, ${s}, ${tx}, ${ty})`;
+  }
+
+  function reveal(T, t) {
+    let n = 0;
+    T.spans.forEach((s, i) => { const on = t >= T.times[i]; s.style.visibility = on ? "visible" : "hidden"; if (on) n = i + 1; });
+    return n;
+  }
+  function placeCaret(T, n, t) {
+    const typing = t >= T.start && t < T.end;
+    if (!typing && Math.floor((t - (t < T.start ? 0 : T.end)) / 0.5) % 2 !== 0) { caret.style.opacity = 0; return; }
+    const sr = slide.getBoundingClientRect();
+    const r = (n ? T.spans[n - 1] : T.spans[0]).getBoundingClientRect();
+    caret.style.left = ((n ? r.right : r.left) - sr.left + 1) + "px";
+    caret.style.top = (r.top - sr.top + r.height * 0.10) + "px";
+    caret.style.height = (r.height * 0.80) + "px";
+    caret.style.opacity = 1;
+  }
+
+  function seek(t) {
+    frame.style.opacity = ease(seg(t, ...PHOTO_FADE));
+    zoom(ease(seg(t, ...ZOOM)));
+    photoB.style.opacity = ease(seg(t, T2, T2 + DISSOLVE));
+
+    const nA = reveal(TA, t), nB = reveal(TB, t);
+    A.style.opacity = 1 - ease(seg(t, T2, T2 + 0.3));
+
+    if (t < T2)              placeCaret(TA, nA, t);
+    else if (t < TB.start)   caret.style.opacity = 0;
+    else if (t < CARET_OFF)  placeCaret(TB, nB, t);
+    else                     caret.style.opacity = 0;
+  }
+  window.SEEK.supermax = seek;
+  window.DURATION.supermax = DURATION;
+})();
+</script>
+
+<!-- lay the slides out when the file is opened in a browser too (render.js calls RELAYOUT itself) -->
+<script>
+window.addEventListener("load", () => (window.RELAYOUT || []).forEach(f => f()));
 </script>
 
 </body>
