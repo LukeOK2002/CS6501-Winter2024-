@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SJI: J. Cole slides, 1080 × 1440</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* the photo bleeds off the right edge, so the placeholder has no right border */
+  .photo.placeholder { border-right-width: 0; }
+</style>
+</head>
+<body>
+
+<!-- Photos: put the files in assets/ and name them here, then re-render with
+     `node render.js j-cole.html`. Leave one empty to show the placeholder. -->
+<script>
+const PHOTOS = {
+  struggling: "",   // e.g. "assets/j-cole-2008.jpg"
+  greystones: "",   // e.g. "assets/greystones.jpg"
+};
+</script>
+
+<!-- Same structure as the Dior slide: 52px title on the 60px margin,
+     photo filling the space beneath it and bleeding off the right edge. -->
+<section class="slide" id="struggling">
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    In 2008, J. Cole was struggling. He had yet to sign a deal with a major record label, and food shortages triggered by the global financial crisis were making life hard in America.
+  </div>
+  <div class="photo" data-photo="struggling" style="left:60px; width:1020px;"></div>
+</section>
+
+<section class="slide" id="greystones">
+  <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
+    As a result, J. Cole moved to Greystones, County Wicklow, where the cost of living was lower.
+  </div>
+  <div class="photo" data-photo="greystones" style="left:60px; width:1020px;"></div>
+</section>
+
+<script>
+(window.RELAYOUT = window.RELAYOUT || []).push(function () {
+  const GAP = 52, BOTTOM = 1334;   // same gap and bottom edge as the Dior and venue slides
+  document.querySelectorAll('section.slide').forEach(function (s) {
+    const t = s.querySelector('.t-head'), ph = s.querySelector('.photo');
+    const top = t.offsetTop + t.offsetHeight + GAP;
+    ph.style.top = top + 'px';
+    ph.style.height = (BOTTOM - top) + 'px';
+    const src = PHOTOS[ph.dataset.photo];
+    if (src) {
+      ph.style.backgroundImage = 'url(' + src + ')';
+    } else {
+      ph.classList.add('placeholder');
+      ph.textContent = 'Photo to come';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
