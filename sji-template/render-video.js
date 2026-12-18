@@ -1,6 +1,7 @@
 // Render an animated slide to MP4 (H.264, 30 fps, silent AAC track for upload compatibility).
 // The slide registers window.SEEK[id](t) and window.DURATION[id] (seconds).
-// If the page defines AUDIO[id] = { src, start, end }, that excerpt is the sound instead of silence.
+// If the page defines AUDIO[id] = { src, start, end, fadeIn, fadeOut }, that excerpt is the sound instead of
+// silence (faded, and padded with silence if the slide runs longer).
 // Usage: node render-video.js next-post.html carpenter [fps]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -33,6 +34,11 @@ const fs = require('fs');
       ? ['-ss', String(audio.start || 0), '-to', String(audio.end), '-i', path.resolve(path.dirname(file), audio.src)]
       : ['-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100']),
     '-map', '0:v', '-map', '1:a', '-t', String(duration),
+    // fade the excerpt in and out, then pad it with silence for any hold after it
+    ...(audio ? ['-af', [
+      audio.fadeIn ? `afade=t=in:d=${audio.fadeIn}` : null,
+      audio.fadeOut ? `afade=t=out:st=${audio.end - (audio.start || 0) - audio.fadeOut}:d=${audio.fadeOut}` : null,
+      'apad'].filter(Boolean).join(',')] : []),
     '-shortest', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16',
     '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p', '-r', String(fps),
     '-c:a', 'aac', '-b:a', audio ? '192k' : '128k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });

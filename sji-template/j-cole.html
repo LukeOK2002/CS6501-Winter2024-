@@ -18,9 +18,9 @@
 const PHOTOS = {
   struggling: "assets/j-cole-2008.jpg",            // slide 1
   greystones: "assets/greystones-supervalu.jpg",   // slide 2
-  emerged1:   "",   // slide 3, first photo in the cycle
-  emerged2:   "",   // slide 3, second
-  emerged3:   "",   // slide 3, third
+  emerged1:   "assets/emerged-1-beach.jpg",       // slide 3, first photo in the cycle
+  emerged2:   "assets/emerged-2-dublin.jpg",      // slide 3, second
+  emerged3:   "assets/emerged-3-greystones.jpg",  // slide 3, third
   supermacs:  "assets/supermacs-jermaine.jpg",     // slide 4, zoomed in on the shirt label
   meal:       "assets/j-cole-meal.jpg",            // slide 4, second photo (j-cole-meal-post.jpg cropped to the photo, below the watermark)
 };
@@ -38,9 +38,10 @@ const LOGO_FILL = 0.6;
 const CLIPS = {
   tribute: { src: "assets/pinot-g-tiktok.mp4", crop: [0, 396, 504, 364], start: 0, end: 45.0 },
 };
-// Slide 6: the song excerpt the karaoke plays over, e.g. { src: "assets/no-role-modelz.mp3", start: 61.2, end: 66.0 }
-// (start/end in seconds within the file). The lyric's word timings are counted from `start`.
-const AUDIO = { lyric: null };
+// Slide 6: the song excerpt the karaoke plays over: start/end in seconds within the file, fades in seconds.
+// The lyric's word timings are counted from `start`. The clip is the sound of a Spotify screen recording
+// (0–9.8 s): the end of the Aaliyah line, then "Now all I'm left with is hoes up in Greystone" at 3.2–5.7 s.
+const AUDIO = { lyric: { src: "assets/no-role-modelz-clip.m4a", start: 0, end: 6.3, fadeIn: 0.3, fadeOut: 0.6 } };
 
 // load every photo now, as hidden <img>s: the page's load event (which the renderers wait for)
 // then waits for them, and the slides can read their natural sizes
@@ -150,15 +151,20 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
 window.SEEK = window.SEEK || {};
 window.DURATION = window.DURATION || {};
 (function () {
-  // ---- the lyric: one array per line; [word, "key"] gets the mint highlight ----
-  // Stand-in words until the real line is in: replace them, keeping "Greystones" as the key word.
+  // ---- the lyric: one array per line (one line here, wrapping naturally); [word, "key"] gets the mint highlight.
+  // "Greystone" in the song, made plural.
   const LYRIC = [
-    ["Lyric", "line", "to", "come"],
-    ["in", ["Greystones", "key"]],
+    ["Now", "all", "I’m", "left", "with", "is", "hoes", "up", "in", ["Greystones", "key"]],
   ];
-  // [start, end] of each word in seconds from AUDIO.lyric.start, in reading order.
+  // [start, end] of each word in seconds from AUDIO.lyric.start, in reading order. Read off the recording:
+  // the vocal comes in at 3.20 s (Spotify lights the line at 3.37 s); the beat lands every 0.6 s at
+  // 3.6 / 4.2 / 4.8 / 5.4 s, on "left", "hoes" and "Grey"; the "s" of "-stone" is the dip at 5.0–5.15 s.
   // Leave empty for evenly spaced stand-in timing.
-  const TIMES = [];
+  const TIMES = [
+    [3.20, 3.40], [3.40, 3.50], [3.50, 3.60], [3.60, 3.85], [3.88, 4.02],
+    [4.02, 4.18], [4.20, 4.47], [4.47, 4.62], [4.62, 4.80], [4.81, 5.65],
+  ];
+  const HOLD = 0.8;                                      // on the finished line once the sound has faded
 
   const LEAD = 0.8, STEP = 0.36, TAIL = 2.5;            // stand-in timing only
 
@@ -178,7 +184,7 @@ window.DURATION = window.DURATION || {};
   const times = TIMES.length === words.length ? TIMES
     : words.map((_, i) => [LEAD + i * STEP, LEAD + (i + 1) * STEP]);
   const audio = typeof AUDIO !== "undefined" && AUDIO.lyric;
-  const DURATION = audio ? audio.end - audio.start : times[times.length - 1][1] + TAIL;
+  const DURATION = audio ? audio.end - audio.start + HOLD : times[times.length - 1][1] + TAIL;
 
   // lyric block centred in the space under the title
   (window.RELAYOUT = window.RELAYOUT || []).push(function () {
@@ -203,9 +209,14 @@ window.DURATION = window.DURATION || {};
   const GAP = 52, BOTTOM = 1334, SIDE = 60;   // same gap and bottom edge as the Dior and venue slides
   document.querySelectorAll('section.slide:not([data-custom])').forEach(function (s) {
     const t = s.querySelector('.t-head');
-    const top = t.offsetTop + t.offsetHeight + GAP;
+    const top = t.offsetTop + t.offsetHeight + GAP, W = 1080 - 2 * SIDE;
+    // the frame fills down to the bottom edge, unless the photos are wider than that: then it takes the
+    // shape of the tallest of them, so landscape photos are shown (nearly) whole instead of cut at the sides
+    const shapes = [...s.querySelectorAll('.photo')].map(ph => PRELOADED[PHOTOS[ph.dataset.photo]])
+      .filter(im => im && im.naturalWidth).map(im => W * im.naturalHeight / im.naturalWidth);
+    const H = Math.round(Math.min(BOTTOM - top, shapes.length ? Math.max(...shapes) : Infinity));
     s.querySelectorAll('.photo').forEach(function (ph) {
-      Object.assign(ph.style, { left: SIDE + 'px', width: (1080 - 2 * SIDE) + 'px', top: top + 'px', height: (BOTTOM - top) + 'px' });
+      Object.assign(ph.style, { left: SIDE + 'px', width: W + 'px', top: top + 'px', height: H + 'px' });
       const src = PHOTOS[ph.dataset.photo];
       if (src) {
         ph.style.backgroundImage = 'url(' + src + ')';
