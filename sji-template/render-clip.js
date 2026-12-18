@@ -1,14 +1,13 @@
 // Render a video slide: the page (title etc.) from the HTML, the clip composited into the
 // slide's frame by ffmpeg (Chromium can't decode most camera/phone video), a white progress
-// bar near the frame's bottom edge growing left to right over the clip, and the clip's audio.
-// The bar sits INSET px up inside the footage: on the bottom edge itself it would merge with the
-// white page and read as the video shrinking.
+// bar along the frame's bottom edge growing left to right over the clip, and the clip's audio.
+// The bar sits flush on the bottom edge by default; --inset lifts it that many px into the footage.
 // The HTML names the clip in CLIPS[id], either a path or { src, crop: [x, y, w, h], start, end }
 // (crop in the clip's own pixels, e.g. to cut a screen recording down to the footage; start/end in
 // seconds), and lays out a frame with id "<x>Frame" inside the slide;
 // it reads window.CLIP_ASPECT[id] (set here) to size the frame and window.CLIP_MODE to leave it empty.
 // With no clip named, renders a 10 s preview over the placeholder so the bar can be checked.
-// Usage: node render-clip.js j-cole.html tribute [clip] [--bar 10] [--inset 16]
+// Usage: node render-clip.js j-cole.html tribute [clip] [--bar 16] [--inset 0]
 const { chromium } = require('playwright');
 const { execFileSync, spawnSync } = require('child_process');
 const path = require('path');
@@ -17,11 +16,11 @@ const os = require('os');
 
 const args = process.argv.slice(2);
 const barIdx = args.indexOf('--bar');
-const BAR = barIdx >= 0 ? Number(args.splice(barIdx, 2)[1]) : 10;   // bar height, px
+const BAR = barIdx >= 0 ? Number(args.splice(barIdx, 2)[1]) : 16;   // bar height, px
 const insetIdx = args.indexOf('--inset');
-const INSET = insetIdx >= 0 ? Number(args.splice(insetIdx, 2)[1]) : 16;   // gap under the bar, px
+const INSET = insetIdx >= 0 ? Number(args.splice(insetIdx, 2)[1]) : 0;    // gap under the bar, px
 const [file, id, clipArg] = args;
-if (!file || !id) { console.error('usage: node render-clip.js <file.html> <slide-id> [clip] [--bar px]'); process.exit(1); }
+if (!file || !id) { console.error('usage: node render-clip.js <file.html> <slide-id> [clip] [--bar px] [--inset px]'); process.exit(1); }
 const FPS = 30, PREVIEW_SECONDS = 10;
 
 function probe(clip) {
