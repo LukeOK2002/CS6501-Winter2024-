@@ -1,10 +1,14 @@
 // Render a video slide: the page (title etc.) from the HTML, the clip composited into the
 // slide's frame by ffmpeg (Chromium can't decode most camera/phone video), a white progress
-// bar along the frame's bottom edge growing left to right over the clip, and the clip's audio.
-// The HTML names the clip in CLIPS[id] and lays out a frame with id "<x>Frame" inside the slide;
+// bar near the frame's bottom edge growing left to right over the clip, and the clip's audio.
+// The bar sits INSET px up inside the footage: on the bottom edge itself it would merge with the
+// white page and read as the video shrinking.
+// The HTML names the clip in CLIPS[id], either a path or { src, crop: [x, y, w, h], start, end }
+// (crop in the clip's own pixels, e.g. to cut a screen recording down to the footage; start/end in
+// seconds), and lays out a frame with id "<x>Frame" inside the slide;
 // it reads window.CLIP_ASPECT[id] (set here) to size the frame and window.CLIP_MODE to leave it empty.
 // With no clip named, renders a 10 s preview over the placeholder so the bar can be checked.
-// Usage: node render-clip.js j-cole.html tribute [clip] [--bar 10]
+// Usage: node render-clip.js j-cole.html tribute [clip] [--bar 10] [--inset 16]
 const { chromium } = require('playwright');
 const { execFileSync, spawnSync } = require('child_process');
 const path = require('path');
@@ -14,6 +18,8 @@ const os = require('os');
 const args = process.argv.slice(2);
 const barIdx = args.indexOf('--bar');
 const BAR = barIdx >= 0 ? Number(args.splice(barIdx, 2)[1]) : 10;   // bar height, px
+const insetIdx = args.indexOf('--inset');
+const INSET = insetIdx >= 0 ? Number(args.splice(insetIdx, 2)[1]) : 16;   // gap under the bar, px
 const [file, id, clipArg] = args;
 if (!file || !id) { console.error('usage: node render-clip.js <file.html> <slide-id> [clip] [--bar px]'); process.exit(1); }
 const FPS = 30, PREVIEW_SECONDS = 10;
@@ -46,9 +52,14 @@ function probe(clip) {
   await page.goto('file://' + path.resolve(file));
   await page.evaluate(() => document.fonts.ready);
 
-  const named = await page.evaluate(i => (window.CLIPS || {})[i] || '', id);
-  const clip = clipArg || (named && path.resolve(path.dirname(file), named));
+  let spec = await page.evaluate(i => (typeof CLIPS !== 'undefined' && CLIPS[i]) || '', id);
+  if (typeof spec === 'string') spec = { src: spec };
+  if (clipArg) spec = { src: clipArg };                 // a clip on the command line is used whole
+  const clip = spec.src && path.resolve(path.dirname(file), spec.src);
   const info = clip ? probe(clip) : null;
+  const crop = info && spec.crop;
+  const start = (info && spec.start) || 0, end = info ? Math.min(spec.end || info.duration, info.duration) : 0;
+  if (crop) info.aspect = crop[2] / crop[3];
 
   await page.evaluate(([i, aspect, real]) => {
     window.CLIP_ASPECT = { [i]: aspect };
@@ -69,15 +80,16 @@ function probe(clip) {
   await slide.screenshot({ path: bg });
   await browser.close();
 
-  const D = info ? info.duration : PREVIEW_SECONDS;
+  const D = info ? end - start : PREVIEW_SECONDS;
   const { x, y, w, h } = box;
   const out = path.join(outDir, base + '.mp4');
   const inputs = ['-loop', '1', '-framerate', String(FPS), '-i', bg];
   // the picture inside the frame: the clip (scaled to cover the frame, centred) or, as a preview, the placeholder itself
   let picture;
   if (info) {
-    inputs.push('-i', clip);
-    picture = `[1:v]setpts=PTS-STARTPTS,fps=${FPS},scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1[pic]`;
+    inputs.push('-ss', String(start), '-to', String(end), '-i', clip);
+    const cut = crop ? `crop=${crop[2]}:${crop[3]}:${crop[0]}:${crop[1]},` : '';
+    picture = `[1:v]setpts=PTS-STARTPTS,fps=${FPS},${cut}scale=${w}:${h}:force_original_aspect_ratio=increase:flags=lanczos,crop=${w}:${h},setsar=1[pic]`;
   } else {
     picture = `[0:v]crop=${w}:${h}:${x}:${y},setsar=1[pic]`;
   }
@@ -85,7 +97,7 @@ function probe(clip) {
     picture,
     // the bar starts fully off the frame's left edge and slides in; the frame clips it
     `color=c=white:s=${w}x${BAR}:r=${FPS}[bar]`,
-    `[pic][bar]overlay=x='-${w}+${w}*t/${D}':y=${h - BAR}:eval=frame:shortest=1[picbar]`,
+    `[pic][bar]overlay=x='-${w}+${w}*t/${D}':y=${h - BAR - INSET}:eval=frame:shortest=1[picbar]`,
     `[0:v][picbar]overlay=${x}:${y}:shortest=1,format=yuv420p[v]`,
   ].join(';');
   const audio = info && info.audio
@@ -100,5 +112,7 @@ function probe(clip) {
   const r = spawnSync('ffmpeg', ffArgs, { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true, force: true });
   if (r.status) process.exit(r.status);
-  console.log(`wrote out/${base}.mp4 (${D.toFixed(2)} s, frame ${w}×${h} at ${x},${y}${info ? '' : ', placeholder preview'})`);
+  // still of the opening frame, like render-video.js
+  spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-frames:v', '1', path.join(outDir, base + '-start.png')], { stdio: 'inherit' });
+  console.log(`wrote out/${base}.mp4 (${D.toFixed(2)} s, frame ${w}×${h} at ${x},${y}${info ? '' : ', placeholder preview'}) + start still`);
 })();

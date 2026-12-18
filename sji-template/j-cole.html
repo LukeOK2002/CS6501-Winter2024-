@@ -12,6 +12,7 @@
        node render-video.js j-cole.html emerged  (MP4 of slide 3)
        node render-video.js j-cole.html supermax (MP4 of slide 4)
        node render-clip.js j-cole.html tribute   (MP4 of slide 5: your clip in the frame, with its sound)
+       node render-video.js j-cole.html lyric    (MP4 of slide 6, with AUDIO.lyric as its sound)
      Leave one empty to show the placeholder. -->
 <script>
 const PHOTOS = {
@@ -27,8 +28,15 @@ const PHOTOS = {
 // centre x, centre y and width. The zoom ends with the logo filling LOGO_FILL of the frame width.
 const SUPERMAX_LOGO = { x: 0.50, y: 0.30, w: 0.30 };
 const LOGO_FILL = 0.75;
-// Slide 5: the video clip (any format ffmpeg reads), e.g. "assets/pinot-g.mp4".
-const CLIPS = { tribute: "" };
+// Slide 5: the video clip (any format ffmpeg reads). A TikTok screen recording, so it is cropped to
+// the footage (dropping the app's caption, menus and the like/avatar icons on the right) and ends
+// at 45.0 s, before Control Center slides in to stop the recording.
+const CLIPS = {
+  tribute: { src: "assets/pinot-g-tiktok.mp4", crop: [0, 396, 504, 364], start: 0, end: 45.0 },
+};
+// Slide 6: the song excerpt the karaoke plays over, e.g. { src: "assets/no-role-modelz.mp3", start: 61.2, end: 66.0 }
+// (start/end in seconds within the file). The lyric's word timings are counted from `start`.
+const AUDIO = { lyric: null };
 </script>
 
 <!-- Every slide: 52px title on the 60px margin, photo beneath it centred
@@ -87,7 +95,7 @@ const CLIPS = { tribute: "" };
      clip at 960px wide, up to the usual bottom edge (taller clips are cropped to fit). -->
 <section class="slide" id="tribute" data-custom>
   <div class="abs t-head measure" id="tTitle" style="left:60px; top:118px; font-size:52px;">
-    J. Cole’s Irish legacy inspired Limerick DJ Pinot&nbsp;G to record this inspiring tribute to J. Cole’s “No&nbsp;Role&nbsp;Models”.
+    J. Cole’s Irish legacy inspired Limerick DJ Pinot&nbsp;G to record this inspiring tribute to J. Cole’s “No&nbsp;Role&nbsp;Modelz”.
   </div>
   <div class="abs" id="tFrame"></div>
 </section>
@@ -106,6 +114,72 @@ const CLIPS = { tribute: "" };
   if (window.CLIP_MODE) { f.classList.remove("placeholder"); f.textContent = ""; }   // the clip goes here
   else { f.classList.add("placeholder"); f.textContent = "Video to come"; }
 });
+</script>
+
+<!-- Karaoke (render with render-video.js): the lyric in big serif, in curly quotes as on the
+     Carpenter slide; each word fills from grey to black as it is sung, and the mint highlight
+     is laid down under "Greystones" as it is sung. -->
+<section class="slide" id="lyric" data-custom>
+  <div class="abs t-head measure" id="kTitle" style="left:60px; top:118px; font-size:52px;">
+    While J. Cole is often quiet about this era of his life, he publicly acknowledged it in “No&nbsp;Role&nbsp;Modelz”, in which he talked about being “in&nbsp;Greystones”.
+  </div>
+  <div class="abs t-body measure" id="kLyric" style="left:60px; font-size:80px; line-height:1.2;"></div>
+</section>
+<style>
+  #kLyric .w { color: transparent; -webkit-background-clip: text; background-clip: text;
+               background-image: linear-gradient(to right, var(--ink) var(--f, 0%), #C4C4C4 var(--f, 0%)); }
+  #kLyric .hl { padding: 0 10px; margin: 0 -10px; }
+</style>
+<script>
+window.SEEK = window.SEEK || {};
+window.DURATION = window.DURATION || {};
+(function () {
+  // ---- the lyric: one array per line; [word, "key"] gets the mint highlight ----
+  // Stand-in words until the real line is in: replace them, keeping "Greystones" as the key word.
+  const LYRIC = [
+    ["Lyric", "line", "to", "come"],
+    ["in", ["Greystones", "key"]],
+  ];
+  // [start, end] of each word in seconds from AUDIO.lyric.start, in reading order.
+  // Leave empty for evenly spaced stand-in timing.
+  const TIMES = [];
+
+  const LEAD = 0.8, STEP = 0.36, TAIL = 2.5;            // stand-in timing only
+
+  const $ = id => document.getElementById(id);
+  const title = $("kTitle"), box = $("kLyric");
+  const words = [];
+  box.innerHTML = LYRIC.map((line, li) => line.map((w, wi) => {
+    const [text, key] = typeof w === "string" ? [w] : w;
+    const open = li === 0 && wi === 0 ? "“" : "";
+    const close = li === LYRIC.length - 1 && wi === line.length - 1 ? "”" : "";
+    const span = `<span class="w">${open}${text}${close}</span>`;
+    return key ? `<span class="hl">${span}</span>` : span;
+  }).join(" ")).join("<br>");
+  box.querySelectorAll(".w").forEach(el => words.push(el));
+  const hl = box.querySelector(".hl"), hlWord = hl && hl.querySelector(".w");
+
+  const times = TIMES.length === words.length ? TIMES
+    : words.map((_, i) => [LEAD + i * STEP, LEAD + (i + 1) * STEP]);
+  const audio = typeof AUDIO !== "undefined" && AUDIO.lyric;
+  const DURATION = audio ? audio.end - audio.start : times[times.length - 1][1] + TAIL;
+
+  // lyric block centred in the space under the title
+  (window.RELAYOUT = window.RELAYOUT || []).push(function () {
+    const top = title.offsetTop + title.offsetHeight + 52, BOTTOM = 1334;
+    box.style.top = (top + (BOTTOM - top - box.offsetHeight) / 2) + "px";
+    seek(0);
+  });
+
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  function seek(t) {
+    words.forEach((w, i) => w.style.setProperty("--f", (seg(t, ...times[i]) * 100).toFixed(2) + "%"));
+    if (hl) hl.style.setProperty("--p", seg(t, ...times[words.indexOf(hlWord)]));
+  }
+  window.SEEK.lyric = seek;
+  window.DURATION.lyric = DURATION;
+  seek(0);
+})();
 </script>
 
 <script>

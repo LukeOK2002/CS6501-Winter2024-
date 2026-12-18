@@ -1,5 +1,6 @@
 // Render an animated slide to MP4 (H.264, 30 fps, silent AAC track for upload compatibility).
 // The slide registers window.SEEK[id](t) and window.DURATION[id] (seconds).
+// If the page defines AUDIO[id] = { src, start, end }, that excerpt is the sound instead of silence.
 // Usage: node render-video.js next-post.html carpenter [fps]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -21,16 +22,20 @@ const fs = require('fs');
   await page.evaluate(() => (window.RELAYOUT || []).forEach(f => f()));
   await page.waitForLoadState('networkidle');
   const duration = await page.evaluate(i => window.DURATION[i], id);
+  const audio = await page.evaluate(i => (typeof AUDIO !== 'undefined' && AUDIO[i]) || null, id);
   const el = page.locator('#' + id);
   await el.scrollIntoViewIfNeeded();
 
   const out = path.join(outDir, base + '.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-    '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100',
+    ...(audio
+      ? ['-ss', String(audio.start || 0), '-to', String(audio.end), '-i', path.resolve(path.dirname(file), audio.src)]
+      : ['-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100']),
+    '-map', '0:v', '-map', '1:a', '-t', String(duration),
     '-shortest', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16',
     '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p', '-r', String(fps),
-    '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:a', 'aac', '-b:a', audio ? '192k' : '128k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => ff.on('close', c => c ? rej(new Error('ffmpeg ' + c)) : res()));
 
   const frames = Math.round(duration * fps);
