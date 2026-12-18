@@ -22,7 +22,7 @@ const PHOTOS = {
   emerged2:   "",   // slide 3, second
   emerged3:   "",   // slide 3, third
   supermacs:  "assets/supermacs-jermaine.jpg",     // slide 4, zoomed in on the shirt label
-  meal:       "assets/j-cole-meal.jpg",            // slide 4, second photo (cropped from j-cole-meal-post.jpg)
+  meal:       "assets/j-cole-meal.jpg",            // slide 4, second photo (j-cole-meal-post.jpg cropped to the photo, below the watermark)
 };
 // Where the zoom lands in the slide 4 photo, as fractions of the photo: centre x, centre y and width.
 // Here: the Supermac's logo on the shirt with the "Jermaine" badge under it (x 563–682, y 560–660 of 915 × 1023).
@@ -80,7 +80,8 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
 <!-- Animated (render with render-video.js), typed like the Carpenter slide:
      title A types out over the Supermac’s photo, the photo zooms in on the shirt label inside
      a fixed frame (60px either side throughout), then the second photo dissolves in,
-     title A fades and title B types out with "J. Cole meal" underlined.
+     title A fades and title B types out with "J. Cole meal" underlined, then the caption
+     types out under the meal photo. The switch to the meal photo is at 4 s.
      The frame sits below the taller of the two titles, so it never moves. The meal photo is
      landscape, so it is shown whole at the frame's width, from the frame's top edge. -->
 <section class="slide" id="supermacs" data-custom>
@@ -90,6 +91,7 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
     <div class="abs" id="sLayer" style="left:0; top:0; transform-origin:0 0;"></div>
   </div>
   <div class="photo" id="sPhotoB" data-photo="meal" data-label="Photo to come (second photo)"></div>
+  <div class="abs t-body measure" id="sCaption" style="left:60px; font-size:50px;"></div>
   <div class="abs" id="sCaret" style="width:3px; background:var(--ink);"></div>
 </section>
 <style>
@@ -245,17 +247,20 @@ window.DURATION = window.DURATION || {};
   // ---- copy (one array per line; [text, "u"] marks an underlined run) ----
   const TITLE_A = [["J. Cole worked in Supermac’s to make ends meet."]];
   const TITLE_B = [["Some have said that this time of intense humility inspired the signature ", ["J. Cole meal", "u"], "."]];
+  const CAPTION = [["The J. Cole meal, a limited-time promotion at McDonald’s, consisted of a plain hamburger and a cup of water."]];
 
   // ---- timing (seconds), typing as on the Carpenter slide ----
   const PHOTO_FADE = [0.0, 1.0];
   const A_START = 0.45, TITLE_CPS = 55;
-  const ZOOM_WAIT = 0.7, ZOOM_LEN = 3.2;   // after title A is typed: pause, then zoom to the logo
-  const HOLD_ON_LOGO = 0.9;                // look at the logo before the second photo comes in
-  const DISSOLVE = 0.5, TAIL = 3.5;
+  const T2 = 4.0;                          // the meal photo comes in and the title changes
+  const ZOOM_WAIT = 0.15;                  // zoom starts just after title A is typed ...
+  const HOLD_ON_LOGO = 0.6;                // ... and ends with a short look at the label before T2
+  const DISSOLVE = 0.35, TAIL = 3.5;
+  const CAPTION_WAIT = 0.5;                // after title B is typed
 
   const $ = id => document.getElementById(id);
   const slide = $("supermacs"), A = $("sTitleA"), B = $("sTitleB"), frame = $("sFrame"),
-        layer = $("sLayer"), photoB = $("sPhotoB"), caret = $("sCaret");
+        layer = $("sLayer"), photoB = $("sPhotoB"), C = $("sCaption"), caret = $("sCaret");
 
   // deterministic jitter so the typing rhythm is human but identical on every render
   let seed = 20261218;
@@ -283,11 +288,11 @@ window.DURATION = window.DURATION || {};
   }
 
   const TA = typer(A, TITLE_A, A_START, TITLE_CPS);
-  const ZOOM = [TA.end + ZOOM_WAIT, TA.end + ZOOM_WAIT + ZOOM_LEN];
-  const T2 = ZOOM[1] + HOLD_ON_LOGO;                   // second photo + title change
+  const ZOOM = [TA.end + ZOOM_WAIT, T2 - HOLD_ON_LOGO];
   const TB = typer(B, TITLE_B, T2 + DISSOLVE, TITLE_CPS);
-  const CARET_OFF = TB.end + 1.0;
-  const DURATION = TB.end + 1.15 + TAIL;
+  const TC = typer(C, CAPTION, TB.end + CAPTION_WAIT, TITLE_CPS);
+  const CARET_OFF = TC.end + 1.0;
+  const DURATION = TC.end + 1.15 + TAIL;
 
   // ---- frame: below the taller title, 60px either side, same bottom edge as the other slides ----
   let img = null;
@@ -316,6 +321,7 @@ window.DURATION = window.DURATION || {};
       if (im && im.naturalWidth) photoB.style.height = Math.min(BOTTOM - top, Math.round(w * im.naturalHeight / im.naturalWidth)) + "px";
     }
     else { photoB.classList.add("placeholder"); photoB.textContent = photoB.dataset.label; }
+    C.style.top = (top + photoB.offsetHeight + GAP) + "px";   // caption under the meal photo
     seek(0);
   });
 
@@ -358,16 +364,17 @@ window.DURATION = window.DURATION || {};
 
   function seek(t) {
     // the Supermac's photo fades in, then fades out under the incoming meal photo, which is shorter than the frame
-    frame.style.opacity = ease(seg(t, ...PHOTO_FADE)) * (1 - ease(seg(t, T2 + 0.2, T2 + DISSOLVE + 0.3)));
+    frame.style.opacity = ease(seg(t, ...PHOTO_FADE)) * (1 - ease(seg(t, T2 + 0.15, T2 + DISSOLVE + 0.3)));
     zoom(ease(seg(t, ...ZOOM)));
     photoB.style.opacity = ease(seg(t, T2, T2 + DISSOLVE));
 
-    const nA = reveal(TA, t), nB = reveal(TB, t);
+    const nA = reveal(TA, t), nB = reveal(TB, t), nC = reveal(TC, t);
     A.style.opacity = 1 - ease(seg(t, T2, T2 + 0.3));
 
     if (t < T2)              placeCaret(TA, nA, t);
     else if (t < TB.start)   caret.style.opacity = 0;
-    else if (t < CARET_OFF)  placeCaret(TB, nB, t);
+    else if (t < TC.start)   placeCaret(TB, nB, t);
+    else if (t < CARET_OFF)  placeCaret(TC, nC, t);
     else                     caret.style.opacity = 0;
   }
   window.SEEK.supermacs = seek;
