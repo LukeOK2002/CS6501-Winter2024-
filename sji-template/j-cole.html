@@ -40,6 +40,8 @@ const LOGO_FILL = 0.6;
 const CLIPS = {
   tribute: { src: "assets/pinot-g-tiktok.mp4", crop: [0, 396, 504, 364], start: 0, end: 45.0 },
 };
+// Slide 1's captions, shown under the video: { start, end, text }, seconds into the clip.
+const CAPTIONS = { tribute: [] };
 // Slide 6: the song excerpt the karaoke plays over: start/end in seconds within the file, fades in seconds.
 // The lyric's word timings are counted from `start`. The clip is the sound of a Spotify screen recording
 // (0–9.8 s): the end of the Aaliyah line, then "Now all I'm left with is hoes up in Greystone" at 3.2–5.7 s.
@@ -64,6 +66,7 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
     A recent tribute by Limerick DJ Pinot&nbsp;G to the rapper J.&nbsp;Cole has highlighted the rapper’s ties to the Emerald Isle.
   </div>
   <div class="abs" id="tFrame"></div>
+  <div class="abs t-body" id="tCaption" style="left:60px; width:960px; font-size:44px; line-height:1.17; text-align:center; text-wrap:balance;"></div>
 </section>
 <style>
   #tFrame.placeholder { background:#2b2b2b; display:flex; align-items:center; justify-content:center;
@@ -73,10 +76,20 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
 (window.RELAYOUT = window.RELAYOUT || []).push(function () {
   const GAP = 52, BOTTOM = 1334, SIDE = 60, W = 1080 - 2 * SIDE;
   const t = document.getElementById("tTitle"), f = document.getElementById("tFrame");
-  const top = t.offsetTop + t.offsetHeight + GAP, avail = BOTTOM - top;
+  const cap = document.getElementById("tCaption"), cues = CAPTIONS.tribute, CAP_GAP = 36;
+  const top0 = t.offsetTop + t.offsetHeight + GAP, avail = BOTTOM - top0;
   const aspect = (window.CLIP_ASPECT || {}).tribute;          // set by render-clip.js from the clip
-  const H = aspect ? Math.min(avail, Math.round(W / aspect / 2) * 2) : avail;
+  // the caption area is as tall as the longest cue, so the layout never moves while they change
+  let capH = 0;
+  cues.forEach(c => { cap.textContent = c.text; capH = Math.max(capH, cap.offsetHeight); });
+  cap.textContent = "";
+  const capSpace = cues.length ? CAP_GAP + capH : 0;
+  const H = aspect ? Math.min(avail - capSpace, Math.round(W / aspect / 2) * 2) : avail - capSpace;
+  // video (and captions) centred in the space under the title
+  const top = Math.round(top0 + (avail - H - capSpace) / 2);
   Object.assign(f.style, { left: SIDE + "px", top: top + "px", width: W + "px", height: H + "px" });
+  Object.assign(cap.style, { top: (top + H + CAP_GAP) + "px", height: capH + "px" });
+  (window.SET_CAPTION = window.SET_CAPTION || {}).tribute = k => { cap.textContent = k >= 0 ? cues[k].text : ""; };
   if (window.CLIP_MODE) { f.classList.remove("placeholder"); f.textContent = ""; }   // the clip goes here
   else {   // render.js can't play the clip: this PNG is only a layout preview
     f.classList.add("placeholder");
