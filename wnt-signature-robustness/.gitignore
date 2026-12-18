@@ -1,0 +1,6 @@
+# Raw and intermediate data are never committed (re-downloaded and checksum-verified by Snakemake)
+data/
+logs/
+.snakemake/
+*.Rhistory
+.RData

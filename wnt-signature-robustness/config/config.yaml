@@ -1,0 +1,125 @@
+# wnt-signature-robustness: configuration
+# Every source below was checked by a real HTTP request on 2026-12-18
+# (status 200, size matched). Expected checksums are either published by the
+# provider (GDC md5, cBioPortal datahub Git-LFS sha256) or were recorded by us
+# from the file fetched on 2026-12-18 (marked "recorded").
+# The actual download date of each file is written to results/download_manifest.tsv.
+
+cores: 4                # hard upper limit agreed with the user
+seed: 20261218          # used for every random step (bootstrap, random gene sets)
+
+paths:
+  data: data            # git-ignored
+  results: results
+  logs: logs
+
+# ---------------------------------------------------------------------------
+# Gene sets
+# ---------------------------------------------------------------------------
+msigdb:
+  release: "2026.2.Hs"
+  gene_set: HALLMARK_WNT_BETA_CATENIN_SIGNALING
+  licence: "CC BY 4.0 (MSigDB Hallmark collection)"
+  files:
+    symbols:
+      url: https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt
+      sha256: 56bba1300555fb6302844fc8cdca63406eb50fa1a2472ec86468747efb3fb89b   # recorded
+      bytes: 48694
+    entrez:
+      url: https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.entrez.gmt
+      sha256: a26578a72aed3171fffce4d2cda8672c41783f4deb7a3743f16b3f5af82b355e   # recorded
+      bytes: 43213
+
+direct_targets: config/direct_targets.tsv   # 9 genes, each with PubMed citation
+
+# ---------------------------------------------------------------------------
+# cBioPortal datahub (processed, open access), pinned to one commit.
+# Files are stored in Git LFS; the sha256 is the LFS object id from the
+# pointer file at this commit, so a changed file fails verification.
+# ---------------------------------------------------------------------------
+datahub:
+  commit: d5f07cdbc33a25089222f91c6ec07a972da783a4    # refs/heads/master on 2026-12-18
+  pointer_url: https://raw.githubusercontent.com/cBioPortal/datahub/{commit}/public/{path}
+  media_url:   https://media.githubusercontent.com/media/cBioPortal/datahub/{commit}/public/{path}
+  files:
+    ucec_rna:
+      path: ucec_tcga_pan_can_atlas_2018/data_mrna_seq_v2_rsem.txt
+      sha256: ed412e660e32b203464c5ee98a243f73efb209cd77037fc9559ff68f5bec6b41
+      bytes: 133298422
+    ucec_clin_patient:
+      path: ucec_tcga_pan_can_atlas_2018/data_clinical_patient.txt
+      sha256: 7a3f868cdd4fbce611087c86b6f9a657e600e2a630c576ccd1041cb5b8b89bb3
+      bytes: 162724
+    ucec_clin_sample:
+      path: ucec_tcga_pan_can_atlas_2018/data_clinical_sample.txt
+      sha256: 205a1081c4d51441b4ee6d4302d9c42dac1320b9f51c87137090d41a6b00cf0d
+      bytes: 112480
+    brca_rna:
+      path: brca_tcga_pan_can_atlas_2018/data_mrna_seq_v2_rsem.txt
+      sha256: aba030e1f04a196ee6c2118ed37e777b533f7fd24ffd1bcbde908dcee33b2eb5
+      bytes: 154654165
+    brca_clin_patient:
+      path: brca_tcga_pan_can_atlas_2018/data_clinical_patient.txt
+      sha256: 13c939025794ce21905ccb3409865fa08506b2283b432f8e3a3022f60a4c7682
+      bytes: 341851
+    brca_clin_sample:
+      path: brca_tcga_pan_can_atlas_2018/data_clinical_sample.txt
+      sha256: e96e6e4895a6ddcdb31d508a9e8f5676ca78ce396d2f82cd111a286a17e75ca6
+      bytes: 204137
+    metabric_rna:
+      path: brca_metabric/data_mrna_illumina_microarray.txt
+      sha256: 4470069455a4ed38ffed5d12513e468bbf5b9a57d66fa1162e7bd9a64889ab7a
+      bytes: 689254846
+    metabric_clin_patient:
+      path: brca_metabric/data_clinical_patient.txt
+      sha256: 2a6bbadc6e4b2b07c0505559d438da959fc5c9aba55c7194abc394e2d6454995
+      bytes: 408387
+    metabric_clin_sample:
+      path: brca_metabric/data_clinical_sample.txt
+      sha256: 9a2291e065e2a0a5337b4eaeb09836e70b1bc3e1ed17714a013b53515697e6dc
+      bytes: 299020
+
+# ---------------------------------------------------------------------------
+# TCGA MC3 somatic mutations (PanCanAtlas, open-access public MAF) from GDC.
+# md5 and size are published in the GDC PanCan open-access manifest:
+# https://gdc.cancer.gov/system/files/public/file/PanCan-General_Open_GDC-Manifest_2.txt
+# ---------------------------------------------------------------------------
+mc3:
+  uuid: 1c8cfe5f-e52d-41ba-94da-f15ea1337efc
+  filename: mc3.v0.2.8.PUBLIC.maf.gz
+  url: https://api.gdc.cancer.gov/data/1c8cfe5f-e52d-41ba-94da-f15ea1337efc
+  md5: 639ad8f8386e98dacc22e439188aa8fa   # published by GDC
+  bytes: 753339089
+
+# ---------------------------------------------------------------------------
+# SCAN-B, GEO GSE96058 (open access). GEO publishes no checksums; sha256 of
+# the large matrix is recorded at download time in results/download_manifest.tsv.
+# ---------------------------------------------------------------------------
+scanb:
+  accession: GSE96058
+  expression:
+    url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96058/suppl/GSE96058_gene_expression_3273_samples_and_136_replicates_transformed.csv.gz
+    bytes: 591676211
+    last_modified: "2017-09-14"
+  series_matrix:
+    GPL11154:
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96058/matrix/GSE96058-GPL11154_series_matrix.txt.gz
+      sha256: 47e4e488911f688a9c9ac7a0bb1223a22259ca1dcae2a1a7501ae5b5e55794ce   # recorded
+      bytes: 218719
+    GPL18573:
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96058/matrix/GSE96058-GPL18573_series_matrix.txt.gz
+      sha256: 89e8bd7305d2700b64ed202c6beae628cad51459b79d57e374226913b0a1d711   # recorded
+      bytes: 42307
+
+# ---------------------------------------------------------------------------
+# Column names verified on 2026-12-18 (header only; no values inspected)
+# ---------------------------------------------------------------------------
+columns:
+  expression_id_cols: [Hugo_Symbol, Entrez_Gene_Id]         # TCGA RSEM and METABRIC files
+  tcga_subtype: SUBTYPE                                       # data_clinical_patient.txt (UCEC_*, BRCA_*)
+  tcga_histology: CANCER_TYPE_DETAILED                        # data_clinical_sample.txt
+  metabric_subtype: CLAUDIN_SUBTYPE                           # data_clinical_patient.txt
+  scanb_subtype_field: "pam50 subtype"                        # !Sample_characteristics_ch1
+  scanb_replicate_pattern: "repl$"                            # sample titles e.g. F8repl
+  mc3: [Hugo_Symbol, Variant_Classification, Variant_Type, Tumor_Sample_Barcode,
+        HGVSp_Short, Transcript_ID, Protein_position, EXON, FILTER]

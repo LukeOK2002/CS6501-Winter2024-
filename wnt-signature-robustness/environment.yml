@@ -1,0 +1,21 @@
+# Conda environment for wnt-signature-robustness.
+# Versions are pinned so the analysis can be rebuilt exactly.
+# Create with:  micromamba create -f environment.yml   (or: conda env create -f environment.yml)
+# For a byte-identical rebuild on linux-64 use environment.lock.txt (explicit URLs + checksums).
+name: wnt-sig
+channels:
+  - conda-forge
+  - bioconda
+channel_priority: strict
+dependencies:
+  - python=3.12.16
+  - snakemake-minimal=9.27.2
+  - curl=8.24.0
+  - r-base=4.5.3
+  - r-data.table=1.18.6.1
+  - r-ggplot2=4.0.5
+  - r-patchwork=1.3.2
+  - r-yaml=2.3.12
+  - bioconductor-gseabase=1.72.0
+  - bioconductor-gsva=2.4.9
+  - bioconductor-singscore=1.30.0
