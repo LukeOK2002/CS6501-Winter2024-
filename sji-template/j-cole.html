@@ -81,7 +81,7 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
      title A types out over the Supermac’s photo, the photo zooms in on the shirt label inside
      a fixed frame (60px either side throughout), then the second photo dissolves in,
      title A fades and title B types out with "J. Cole meal" underlined, then the caption
-     types out under the meal photo. The switch to the meal photo is at 4 s.
+     types out under the meal photo. The zoom runs 3–4.5 s; the switch to the meal photo is at 5 s.
      The frame sits below the taller of the two titles, so it never moves. The meal photo is
      landscape, so it is shown whole at the frame's width, from the frame's top edge. -->
 <section class="slide" id="supermacs" data-custom>
@@ -252,9 +252,9 @@ window.DURATION = window.DURATION || {};
   // ---- timing (seconds), typing as on the Carpenter slide ----
   const PHOTO_FADE = [0.0, 1.0];
   const A_START = 0.45, TITLE_CPS = 55;
-  const T2 = 4.0;                          // the meal photo comes in and the title changes
-  const ZOOM_WAIT = 0.15;                  // zoom starts just after title A is typed ...
-  const HOLD_ON_LOGO = 0.6;                // ... and ends with a short look at the label before T2
+  const ZOOM_START = 3.0;                  // zoom in on the shirt label from 3 s ...
+  const T2 = 5.0;                          // ... the meal photo comes in and the title changes at 5 s
+  const HOLD_ON_LOGO = 0.5;                // the zoom ends this long before T2, a short look at the label
   const DISSOLVE = 0.35, TAIL = 3.5;
   const CAPTION_WAIT = 0.5;                // after title B is typed
 
@@ -288,7 +288,7 @@ window.DURATION = window.DURATION || {};
   }
 
   const TA = typer(A, TITLE_A, A_START, TITLE_CPS);
-  const ZOOM = [TA.end + ZOOM_WAIT, T2 - HOLD_ON_LOGO];
+  const ZOOM = [ZOOM_START, T2 - HOLD_ON_LOGO];
   const TB = typer(B, TITLE_B, T2 + DISSOLVE, TITLE_CPS);
   const TC = typer(C, CAPTION, TB.end + CAPTION_WAIT, TITLE_CPS);
   const CARET_OFF = TC.end + 1.0;
