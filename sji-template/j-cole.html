@@ -16,7 +16,7 @@
      Leave one empty to show the placeholder. -->
 <script>
 const PHOTOS = {
-  struggling: "",   // slide 1, e.g. "assets/j-cole-2008.jpg"
+  struggling: "assets/j-cole-2008.jpg",            // slide 1
   greystones: "assets/greystones-supervalu.jpg",   // slide 2
   emerged1:   "",   // slide 3, first photo in the cycle
   emerged2:   "",   // slide 3, second
@@ -27,6 +27,9 @@ const PHOTOS = {
 // Where the zoom lands in the slide 4 photo, as fractions of the photo: centre x, centre y and width.
 // Here: the Supermac's logo on the shirt with the "Jermaine" badge under it (x 563–682, y 560–660 of 915 × 1023).
 // The zoom ends with it filling LOGO_FILL of the frame width (0.6 ≈ 4.8× the photo's own pixels; it is soft).
+// Where a photo is anchored when the frame crops it (CSS background-position); centred if not listed.
+// Slide 1's portrait photo loses about a quarter of its height: keep the hood in, take more off the bottom.
+const PHOTO_POS = { struggling: "50% 30%" };
 const SUPERMACS_LOGO = { x: 0.680, y: 0.596, w: 0.130 };
 const LOGO_FILL = 0.6;
 // Slide 5: the video clip (any format ffmpeg reads). A TikTok screen recording, so it is cropped to
@@ -206,6 +209,7 @@ window.DURATION = window.DURATION || {};
       const src = PHOTOS[ph.dataset.photo];
       if (src) {
         ph.style.backgroundImage = 'url(' + src + ')';
+        if (PHOTO_POS[ph.dataset.photo]) ph.style.backgroundPosition = PHOTO_POS[ph.dataset.photo];
       } else {
         ph.classList.add('placeholder');
         ph.textContent = ph.dataset.label || 'Photo to come';
