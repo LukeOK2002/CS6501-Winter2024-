@@ -55,6 +55,36 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
 });
 </script>
 
+<!-- Slide 1, the opener. Video slide (render with render-clip.js): the clip plays in the same centred frame,
+     960px wide with 60px either side, and a white progress bar runs along its bottom
+     edge from left to right over the length of the clip. The frame is as tall as the
+     clip at 960px wide, up to the usual bottom edge (taller clips are cropped to fit). -->
+<section class="slide" id="tribute" data-custom>
+  <div class="abs t-head measure" id="tTitle" style="left:60px; top:118px; font-size:52px;">
+    A recent tribute by Limerick DJ Pinot&nbsp;G to the rapper J.&nbsp;Cole has highlighted the rapper’s ties to the Emerald Isle.
+  </div>
+  <div class="abs" id="tFrame"></div>
+</section>
+<style>
+  #tFrame.placeholder { background:#2b2b2b; display:flex; align-items:center; justify-content:center;
+                        font-family:var(--sans); font-size:28px; color:#999; }
+</style>
+<script>
+(window.RELAYOUT = window.RELAYOUT || []).push(function () {
+  const GAP = 52, BOTTOM = 1334, SIDE = 60, W = 1080 - 2 * SIDE;
+  const t = document.getElementById("tTitle"), f = document.getElementById("tFrame");
+  const top = t.offsetTop + t.offsetHeight + GAP, avail = BOTTOM - top;
+  const aspect = (window.CLIP_ASPECT || {}).tribute;          // set by render-clip.js from the clip
+  const H = aspect ? Math.min(avail, Math.round(W / aspect / 2) * 2) : avail;
+  Object.assign(f.style, { left: SIDE + "px", top: top + "px", width: W + "px", height: H + "px" });
+  if (window.CLIP_MODE) { f.classList.remove("placeholder"); f.textContent = ""; }   // the clip goes here
+  else {   // render.js can't play the clip: this PNG is only a layout preview
+    f.classList.add("placeholder");
+    f.textContent = CLIPS.tribute ? "Video: out/j-cole-tribute.mp4" : "Video to come";
+  }
+});
+</script>
+
 <!-- Every slide: 52px title on the 60px margin, photo beneath it centred
      with 60px either side (960px wide), down to the same bottom edge. -->
 <section class="slide" id="struggling">
@@ -107,33 +137,6 @@ Object.values(PHOTOS).filter(Boolean).forEach(src => {
   #sLayer .logo { position:absolute; border:3px dashed #999; display:flex; align-items:center; justify-content:center;
                   font-family:var(--sans); font-size:22px; color:#888; }
 </style>
-
-<!-- Video slide (render with render-clip.js): the clip plays in the same centred frame,
-     960px wide with 60px either side, and a white progress bar runs along its bottom
-     edge from left to right over the length of the clip. The frame is as tall as the
-     clip at 960px wide, up to the usual bottom edge (taller clips are cropped to fit). -->
-<section class="slide" id="tribute" data-custom>
-  <div class="abs t-head measure" id="tTitle" style="left:60px; top:118px; font-size:52px;">
-    J. Cole’s Irish legacy inspired Limerick DJ Pinot&nbsp;G to record this inspiring tribute to J. Cole’s “No&nbsp;Role&nbsp;Modelz”.
-  </div>
-  <div class="abs" id="tFrame"></div>
-</section>
-<style>
-  #tFrame.placeholder { background:#2b2b2b; display:flex; align-items:center; justify-content:center;
-                        font-family:var(--sans); font-size:28px; color:#999; }
-</style>
-<script>
-(window.RELAYOUT = window.RELAYOUT || []).push(function () {
-  const GAP = 52, BOTTOM = 1334, SIDE = 60, W = 1080 - 2 * SIDE;
-  const t = document.getElementById("tTitle"), f = document.getElementById("tFrame");
-  const top = t.offsetTop + t.offsetHeight + GAP, avail = BOTTOM - top;
-  const aspect = (window.CLIP_ASPECT || {}).tribute;          // set by render-clip.js from the clip
-  const H = aspect ? Math.min(avail, Math.round(W / aspect / 2) * 2) : avail;
-  Object.assign(f.style, { left: SIDE + "px", top: top + "px", width: W + "px", height: H + "px" });
-  if (window.CLIP_MODE) { f.classList.remove("placeholder"); f.textContent = ""; }   // the clip goes here
-  else { f.classList.add("placeholder"); f.textContent = "Video to come"; }
-});
-</script>
 
 <!-- Karaoke (render with render-video.js): the lyric in big serif, in curly quotes as on the
      Carpenter slide; each word fills from grey to black as it is sung, and the mint highlight
