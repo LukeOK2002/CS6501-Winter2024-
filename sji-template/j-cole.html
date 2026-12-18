@@ -10,24 +10,25 @@
 <!-- Photos: put the files in assets/ and name them here, then re-render with
        node render.js j-cole.html                (PNG of every slide)
        node render-video.js j-cole.html emerged  (MP4 of slide 3)
-       node render-video.js j-cole.html supermax (MP4 of slide 4)
+       node render-video.js j-cole.html supermacs (MP4 of slide 4)
        node render-clip.js j-cole.html tribute   (MP4 of slide 5: your clip in the frame, with its sound)
        node render-video.js j-cole.html lyric    (MP4 of slide 6, with AUDIO.lyric as its sound)
      Leave one empty to show the placeholder. -->
 <script>
 const PHOTOS = {
   struggling: "",   // slide 1, e.g. "assets/j-cole-2008.jpg"
-  greystones: "",   // slide 2
+  greystones: "assets/greystones-supervalu.jpg",   // slide 2
   emerged1:   "",   // slide 3, first photo in the cycle
   emerged2:   "",   // slide 3, second
   emerged3:   "",   // slide 3, third
-  supermax:   "",   // slide 4, zoomed in on the logo
-  meal:       "",   // slide 4, second photo
+  supermacs:  "assets/supermacs-jermaine.jpg",     // slide 4, zoomed in on the shirt label
+  meal:       "assets/j-cole-meal.jpg",            // slide 4, second photo (cropped from j-cole-meal-post.jpg)
 };
-// Where the Supermax logo sits in the slide 4 photo, as fractions of the photo:
-// centre x, centre y and width. The zoom ends with the logo filling LOGO_FILL of the frame width.
-const SUPERMAX_LOGO = { x: 0.50, y: 0.30, w: 0.30 };
-const LOGO_FILL = 0.75;
+// Where the zoom lands in the slide 4 photo, as fractions of the photo: centre x, centre y and width.
+// Here: the Supermac's logo on the shirt with the "Jermaine" badge under it (x 563–682, y 560–660 of 915 × 1023).
+// The zoom ends with it filling LOGO_FILL of the frame width (0.6 ≈ 4.8× the photo's own pixels; it is soft).
+const SUPERMACS_LOGO = { x: 0.680, y: 0.596, w: 0.130 };
+const LOGO_FILL = 0.6;
 // Slide 5: the video clip (any format ffmpeg reads). A TikTok screen recording, so it is cropped to
 // the footage (dropping the app's caption, menus and the like/avatar icons on the right) and ends
 // at 45.0 s, before Control Center slides in to stop the recording.
@@ -37,6 +38,15 @@ const CLIPS = {
 // Slide 6: the song excerpt the karaoke plays over, e.g. { src: "assets/no-role-modelz.mp3", start: 61.2, end: 66.0 }
 // (start/end in seconds within the file). The lyric's word timings are counted from `start`.
 const AUDIO = { lyric: null };
+
+// load every photo now, as hidden <img>s: the page's load event (which the renderers wait for)
+// then waits for them, and the slides can read their natural sizes
+const PRELOADED = {};
+Object.values(PHOTOS).filter(Boolean).forEach(src => {
+  const im = document.createElement("img");
+  im.src = src; im.alt = ""; im.style.display = "none";
+  document.body.appendChild(im); PRELOADED[src] = im;
+});
 </script>
 
 <!-- Every slide: 52px title on the 60px margin, photo beneath it centred
@@ -68,11 +78,12 @@ const AUDIO = { lyric: null };
 </section>
 
 <!-- Animated (render with render-video.js), typed like the Carpenter slide:
-     title A types out over the Supermax photo, the photo zooms in on the logo inside
+     title A types out over the Supermac’s photo, the photo zooms in on the shirt label inside
      a fixed frame (60px either side throughout), then the second photo dissolves in,
      title A fades and title B types out with "J. Cole meal" underlined.
-     The frame sits below the taller of the two titles, so it never moves. -->
-<section class="slide" id="supermax" data-custom>
+     The frame sits below the taller of the two titles, so it never moves. The meal photo is
+     landscape, so it is shown whole at the frame's width, from the frame's top edge. -->
+<section class="slide" id="supermacs" data-custom>
   <div class="abs t-head measure" id="sTitleA" style="left:60px; top:118px; font-size:52px;"></div>
   <div class="abs t-head measure" id="sTitleB" style="left:60px; top:118px; font-size:52px;"></div>
   <div class="abs" id="sFrame" style="overflow:hidden;">
@@ -232,7 +243,7 @@ window.SEEK = window.SEEK || {};
 window.DURATION = window.DURATION || {};
 (function () {
   // ---- copy (one array per line; [text, "u"] marks an underlined run) ----
-  const TITLE_A = [["J. Cole worked in Supermax to make ends meet."]];
+  const TITLE_A = [["J. Cole worked in Supermac’s to make ends meet."]];
   const TITLE_B = [["Some have said that this time of intense humility inspired the signature ", ["J. Cole meal", "u"], "."]];
 
   // ---- timing (seconds), typing as on the Carpenter slide ----
@@ -243,7 +254,7 @@ window.DURATION = window.DURATION || {};
   const DISSOLVE = 0.5, TAIL = 3.5;
 
   const $ = id => document.getElementById(id);
-  const slide = $("supermax"), A = $("sTitleA"), B = $("sTitleB"), frame = $("sFrame"),
+  const slide = $("supermacs"), A = $("sTitleA"), B = $("sTitleB"), frame = $("sFrame"),
         layer = $("sLayer"), photoB = $("sPhotoB"), caret = $("sCaret");
 
   // deterministic jitter so the typing rhythm is human but identical on every render
@@ -286,20 +297,24 @@ window.DURATION = window.DURATION || {};
     [frame, photoB].forEach(el => Object.assign(el.style,
       { left: SIDE + "px", width: (1080 - 2 * SIDE) + "px", top: top + "px", height: (BOTTOM - top) + "px" }));
 
-    if (PHOTOS.supermax) {
-      layer.innerHTML = `<img src="${PHOTOS.supermax}" alt="">`;
-      img = layer.querySelector("img");
+    if (PHOTOS.supermacs) {
+      layer.innerHTML = `<img src="${PHOTOS.supermacs}" alt="">`;
+      img = PRELOADED[PHOTOS.supermacs];
       frame.classList.remove("placeholder");
     } else {
       // stand-in "photo" the size of the frame, with the logo box marked, so the zoom can be previewed
-      const W = frame.clientWidth, H = frame.clientHeight, L = SUPERMAX_LOGO;
+      const W = frame.clientWidth, H = frame.clientHeight, L = SUPERMACS_LOGO;
       frame.classList.add("placeholder");
-      layer.innerHTML = `<div class="label" style="top:${H * 0.62}px">Photo to come (Supermax)</div>
-        <div class="logo" style="left:${(L.x - L.w / 2) * W}px; top:${L.y * H - L.w * W * 0.14}px; width:${L.w * W}px; height:${L.w * W * 0.28}px">Supermax logo</div>`;
+      layer.innerHTML = `<div class="label" style="top:${H * 0.62}px">Photo to come (Supermac’s)</div>
+        <div class="logo" style="left:${(L.x - L.w / 2) * W}px; top:${L.y * H - L.w * W * 0.14}px; width:${L.w * W}px; height:${L.w * W * 0.28}px">Shirt label</div>`;
       img = null;
     }
     const srcB = PHOTOS[photoB.dataset.photo];
-    if (srcB) photoB.style.backgroundImage = "url(" + srcB + ")";
+    if (srcB) {
+      photoB.style.backgroundImage = "url(" + srcB + ")";
+      const im = PRELOADED[srcB], w = 1080 - 2 * SIDE;   // whole photo at the frame's width, never taller than the frame
+      if (im && im.naturalWidth) photoB.style.height = Math.min(BOTTOM - top, Math.round(w * im.naturalHeight / im.naturalWidth)) + "px";
+    }
     else { photoB.classList.add("placeholder"); photoB.textContent = photoB.dataset.label; }
     seek(0);
   });
@@ -308,12 +323,12 @@ window.DURATION = window.DURATION || {};
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const lerp = (a, b, m) => a + (b - a) * m;
 
-  // zoom m (0 → 1): log-scale from "photo covers the frame" to "logo fills LOGO_FILL of the frame width",
+  // zoom m (0 → 1): log-scale from "photo covers the frame" to "label fills LOGO_FILL of the frame width",
   // the logo gliding from where it sits to the centre; the photo always covers the frame
   function zoom(m) {
     const W = frame.clientWidth, H = frame.clientHeight;
     const iw = (img && img.naturalWidth) || W, ih = (img && img.naturalHeight) || H;
-    const s0 = Math.max(W / iw, H / ih), L = SUPERMAX_LOGO;
+    const s0 = Math.max(W / iw, H / ih), L = SUPERMACS_LOGO;
     const F = [L.x * iw, L.y * ih];
     const zmax = Math.max(1, LOGO_FILL * W / (L.w * iw * s0));
     const s = s0 * Math.pow(zmax, m);
@@ -342,7 +357,8 @@ window.DURATION = window.DURATION || {};
   }
 
   function seek(t) {
-    frame.style.opacity = ease(seg(t, ...PHOTO_FADE));
+    // the Supermac's photo fades in, then fades out under the incoming meal photo, which is shorter than the frame
+    frame.style.opacity = ease(seg(t, ...PHOTO_FADE)) * (1 - ease(seg(t, T2 + 0.2, T2 + DISSOLVE + 0.3)));
     zoom(ease(seg(t, ...ZOOM)));
     photoB.style.opacity = ease(seg(t, T2, T2 + DISSOLVE));
 
@@ -354,8 +370,8 @@ window.DURATION = window.DURATION || {};
     else if (t < CARET_OFF)  placeCaret(TB, nB, t);
     else                     caret.style.opacity = 0;
   }
-  window.SEEK.supermax = seek;
-  window.DURATION.supermax = DURATION;
+  window.SEEK.supermacs = seek;
+  window.DURATION.supermacs = DURATION;
 })();
 </script>
 
