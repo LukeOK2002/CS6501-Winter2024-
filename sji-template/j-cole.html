@@ -22,7 +22,7 @@ const PHOTOS = {
   emerged2:   "assets/emerged-2-dublin.jpg",      // slide 4, second
   emerged3:   "assets/emerged-3-supermacs-staff.jpg", // slide 4, third: with the Supermac's staff
   irish:      "assets/irish-flag.jpg",            // slide 7
-  tshirt:     "assets/celtic-tiger-tshirt.jpg",   // slide 8: the product shot, its transparent background made white
+  tshirt:     "assets/celtic-tiger-tshirt.jpg",   // slide 8: the product shot, its transparent background made white, cropped to the shirt
   supermacs:  "assets/supermacs-jermaine.jpg",     // slide 5, zoomed in on the shirt label
   meal:       "assets/j-cole-meal.jpg",            // slide 5, second photo (j-cole-meal-post.jpg cropped to the photo, below the watermark)
 };
@@ -38,6 +38,8 @@ const PHOTOS = {
 const PHOTO_POS = { struggling: "50% 30%", greystones: "24% 50%", irish: "50% 80%" };
 // Slides whose frame fills down to the bottom edge even when the photo is landscape (it is cropped to fit).
 const PHOTO_FILL = ["greystones"];
+// Photos never cropped: shown whole, as large as the frame allows, centred on white (cut-out product shots).
+const PHOTO_WHOLE = ["tshirt"];
 const SUPERMACS_LOGO = { x: 0.594, y: 0.599, w: 0.080 };
 const LOGO_FILL = 0.5;
 // Slide 1: the video clip (any format ffmpeg reads). A TikTok screen recording, so it is cropped to
@@ -263,14 +265,15 @@ window.DURATION = window.DURATION || {};
   <div class="photo" data-photo="irish"></div>
 </section>
 
-<!-- Slide 8 (static): the t-shirt. The photo is on white like the page, so the shirt stands on the page;
-     the frame crops only the empty white above and below it. The line under it sits on the bottom edge. -->
+<!-- Slide 8 (static): the t-shirt. The photo is on white like the page, so the shirt stands on the page,
+     shown whole (PHOTO_WHOLE) and centred in the space. The line under it sits on the bottom edge. -->
 <section class="slide" id="tshirt">
   <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
     Honour the legacy of the Celtic&nbsp;Tiger with our new <span style="white-space:nowrap">t-shirt!</span>
+    Designed by hand in Cork city by @billyvalentinetattoos
   </div>
   <div class="photo" data-photo="tshirt"></div>
-  <div class="abs t-body measure under" style="left:60px; font-size:50px;">Available from the link in our bio.</div>
+  <div class="abs t-body measure under" style="left:60px; font-size:50px;">Available from the link in our bio!</div>
 </section>
 
 <script>
@@ -295,6 +298,7 @@ window.DURATION = window.DURATION || {};
       if (src) {
         ph.style.backgroundImage = 'url(' + src + ')';
         if (PHOTO_POS[ph.dataset.photo]) ph.style.backgroundPosition = PHOTO_POS[ph.dataset.photo];
+        if (PHOTO_WHOLE.includes(ph.dataset.photo)) Object.assign(ph.style, { backgroundSize: 'contain', backgroundColor: '#fff' });
       } else {
         ph.classList.add('placeholder');
         ph.textContent = ph.dataset.label || 'Photo to come';
