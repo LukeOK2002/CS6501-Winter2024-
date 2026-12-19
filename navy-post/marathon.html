@@ -79,7 +79,7 @@
 <!-- 3 -->
 <section class="slide dark" id="circular-economy" data-n="03" data-code="CAPITAL/FLOW">
   <h1 data-in="0.15" data-fx="wipe" style="font-size:92px">The Circular<br>Economy</h1>
-  <p class="tag" data-in="0.45" data-fx="scramble" style="margin-top:18px">Fig.02 / How the vape money machine works</p>
+  <p class="tag" data-in="0.45" data-fx="scramble" style="margin-top:18px; font-size:19px; letter-spacing:.08em">Fig.02 / Financing deals between various vape shops in Mullingar</p>
   <div class="flowkey" data-in="0.65" data-fx="wipe">
     <span><i style="background:var(--mag)"></i>Coils &amp; juice</span>
     <span><i style="background:#2ee6ff"></i>Investment</span>
@@ -201,16 +201,16 @@ function scramble(str, u, t, seed) {
   }
   const N = {
     P:{x:540,y:-170,r:270,name:'PUFF PROPERTIES',val:'€3.9BN',lab:[540,44]},
-    C:{x:560,y:400,r:195,name:'CLOUD NINE',val:'€4.5BN',lab:[560,392],big:1},
-    O:{x:250,y:205,r:96,name:'COIL & CO.',val:'€500M',lab:[250,200]},
+    C:{x:560,y:400,r:195,name:'PIXEL PUFF',val:'€4.5BN',lab:[560,392],big:1},
+    O:{x:250,y:205,r:96,name:['AMSTERDAM','SMOKES'],val:'€500M',lab:[250,188]},
     K:{x:910,y:735,r:205,name:'BANK OF VAPE',val:'€2.1BN',lab:[885,618]},
-    H:{x:150,y:515,r:92,name:'CHIPPER GROUP',val:'€410M',lab:[150,511]},
-    B:{x:965,y:400,r:64,name:'BARBER BROS.',val:'€310M',lab:[965,396],fs:16},
+    H:{x:150,y:532,r:92,name:['O’DONNELLS','FISH AND FRY'],val:'€410M',lab:[150,516],fs:20},
+    B:{x:965,y:400,r:64,name:['COOL TRIM','LTD'],val:'€310M',lab:[965,386],fs:17},
     D:{x:610,y:680,r:60,name:'DRIFT',val:'€260M',lab:[610,674]},
     F:{x:940,y:205,r:48,name:'FOG CITY',val:'€120M',lab:[940,201],fs:16},
     S:{x:700,y:150,r:28,name:'SMOG CAPITAL',val:'€40M',lab:[738,146],a:'start'},
-    N:{x:375,y:662,r:28,name:'NAIL BAR CO.',val:'€35M',lab:[338,656],a:'end'},
-    R:{x:205,y:640,r:13,name:'PHONE REPAIR CO.',val:'€8M',lab:[185,636],a:'end'},
+    N:{x:375,y:662,r:28,name:'SHEILA’S NAILS',val:'€35M',lab:[338,644],a:'end'},
+    R:{x:110,y:694,r:13,name:'PHONE REPAIR CO.',val:'€8M',lab:[132,692],a:'start'},
     KB:{x:305,y:575,r:7,name:'KEBAB KING',val:'',lab:[290,581],a:'end'},
     J:{x:170,y:88,r:8,name:'JUICE LAB',val:'',lab:[152,94],a:'end'},
     M:{x:138,y:148,r:13,name:'MIST.IO',val:'',lab:[115,154],a:'end'},
@@ -225,10 +225,10 @@ function scramble(str, u, t, seed) {
     ['O','J','vc',.25],['O','M','vc',.25],['O','V','vc',-.3],['K','N','vc',.12],['C','KB','vc',.12],
   ];
   const ANN = [
-    {at:0,  x:392, y:238, lines:['Cloud Nine agrees to','invest up to €100M in','Coil & Co.']},
-    {at:11, x:28,  y:345, lines:['Coil & Co. to stock 6 tonnes','of Chipper Group curry sauce.','Chipper Group gives Coil & Co.','an option on 160M shares.']},
-    {at:24, x:768, y:292, lines:['Coil & Co. inks a €300M','lease with Bank of Vape.']},
-    {at:12, x:600, y:486, lines:['Bank of Vape spends tens','of millions on Cloud','Nine coils.']},
+    {at:0,  x:392, y:238, lines:['Pixel Puff agrees to','invest up to €100M in','Amsterdam Smokes.']},
+    {at:11, x:28,  y:328, lines:['Amsterdam Smokes to stock','6 tonnes of O’Donnells curry','sauce. O’Donnells gives','Amsterdam Smokes an option','on 160M shares.']},
+    {at:24, x:768, y:292, lines:['Amsterdam Smokes inks a','€300M lease with Bank of Vape.']},
+    {at:12, x:600, y:486, lines:['Bank of Vape spends tens','of millions on Pixel','Puff coils.']},
   ];
   // circles first (big at the back), then arrows, then labels and notes on top
   const gC = el(svg,'g',{}), gE = el(svg,'g',{}), gP = el(svg,'g',{}), gL = el(svg,'g',{}), gA = el(svg,'g',{});
@@ -237,8 +237,9 @@ function scramble(str, u, t, seed) {
       fill: big ? BONE : INK, 'fill-opacity': big ? (n.big ? .1 : .06) : 1, stroke:BONE, 'stroke-opacity': big ? .4 : .9, 'stroke-width': big ? 2 : 2.5});
     const g = el(gL,'g',{}), a = n.a || 'middle', fs = n.fs || (n.r >= 90 ? (n.big ? 30 : 22) : 17);
     const bg = n.a ? el(g,'rect',{fill:INK,'fill-opacity':.85}) : null;
-    el(g,'text',{x:n.lab[0], y:n.lab[1], 'text-anchor':a, 'font-size':fs, 'font-weight':700, fill:BONE, 'letter-spacing':n.big ? '-1' : '0.5'}, n.name);
-    if (n.val) el(g,'text',{x:n.lab[0], y:n.lab[1] + fs*1.05, 'text-anchor':a, 'font-size':fs*(n.big ? 1 : .95), 'font-weight':700, fill: n.big ? ACID : '#8d8d88'}, n.val);
+    const names = [].concat(n.name);
+    names.forEach((nm,q) => el(g,'text',{x:n.lab[0], y:n.lab[1] + q*fs*1.02, 'text-anchor':a, 'font-size':fs, 'font-weight':700, fill:BONE, 'letter-spacing':n.big ? '-1' : '0.5'}, nm));
+    if (n.val) el(g,'text',{x:n.lab[0], y:n.lab[1] + (names.length-1)*fs*1.02 + fs*1.05, 'text-anchor':a, 'font-size':fs*(n.big ? 1 : .95), 'font-weight':700, fill: n.big ? ACID : '#8d8d88'}, n.val);
     return {id, n, c, g, bg};
   });
   const edges = E.map(([a,b,type,bend], k) => {
@@ -260,7 +261,7 @@ function scramble(str, u, t, seed) {
     a.lines.forEach((ln,i) => el(g,'text',{x:a.x, y:a.y + i*23, 'font-size':19, fill:BONE}, ln));
     return {g, bg, start: byK[a.at].start + 0.35};
   });
-  el(svg,'text',{x:72, y:728, 'font-size':14, 'font-weight':700, 'letter-spacing':'2', fill:'#5d5d5a'}, 'CIRCLES SIZED BY MARKET VALUE');
+  el(svg,'text',{x:72, y:737, 'font-size':14, 'font-weight':700, 'letter-spacing':'2', fill:'#5d5d5a'}, 'CIRCLES SIZED BY MARKET VALUE');
   function fitBg(g, bg, pad) {
     const b = [...g.querySelectorAll('text')].map(x => x.getBBox());
     const x0 = Math.min(...b.map(r => r.x)), y0 = Math.min(...b.map(r => r.y)), x1 = Math.max(...b.map(r => r.x + r.width)), y1 = Math.max(...b.map(r => r.y + r.height));
