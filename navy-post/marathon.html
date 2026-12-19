@@ -11,7 +11,7 @@
   .legend .sw { width:26px; height:26px; flex:none; }
   .legend .pc { margin-left:auto; font-variant-numeric:tabular-nums; }
   .punch { position:absolute; left:var(--m); right:var(--m); bottom:120px; }
-  .punch .n { font-size:250px; font-weight:700; letter-spacing:-0.07em; line-height:.8; color:var(--acc); white-space:nowrap; }
+  .punch .n { font-size:250px; font-weight:700; letter-spacing:-0.07em; line-height:.8; color:var(--acc); white-space:nowrap; padding-right:.06em; flex:none; }
   .punch p { font-size:40px; font-weight:700; letter-spacing:-0.03em; line-height:1.05; text-transform:uppercase; }
   /* slide 3 */
   .stats { display:flex; gap:0; border-top:4px solid var(--fg); }
@@ -362,7 +362,7 @@ document.querySelectorAll('section.slide').forEach((sec, si) => {
       const s = +e.dataset.in, fx = e.dataset.fx || 'up';
       if (fx === 'wipe') {
         const u = expo(prog(t, s, 0.6));
-        e.style.clipPath = `inset(-20% ${100 - 100*u}% -20% 0)`;
+        e.style.clipPath = u >= 1 ? "none" : `inset(-20% ${100 - 100*u}% -20% -10%)`;
       } else if (fx === 'up') {
         const u = prog(t, s, 0.5), v = expo(u);
         e.style.opacity = u > 0 ? Math.min(1, v*1.5) : 0; e.style.transform = `translateY(${(1-v)*28}px)`;
