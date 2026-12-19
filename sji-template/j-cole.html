@@ -22,18 +22,19 @@ const PHOTOS = {
   emerged2:   "assets/emerged-2-dublin.jpg",      // slide 3, second
   emerged3:   "assets/emerged-3-greystones.jpg",  // slide 3, third
   irish:      "assets/irish-flag.jpg",            // slide 7
-  supermacs:  "assets/supermacs-jermaine.jpg",     // slide 4, zoomed in on the shirt label
-  meal:       "assets/j-cole-meal.jpg",            // slide 4, second photo (j-cole-meal-post.jpg cropped to the photo, below the watermark)
+  supermacs:  "assets/supermacs-jermaine.jpg",     // slide 5, zoomed in on the shirt label
+  meal:       "assets/j-cole-meal.jpg",            // slide 5, second photo (j-cole-meal-post.jpg cropped to the photo, below the watermark)
 };
-// Where the zoom lands in the slide 4 photo, as fractions of the photo: centre x, centre y and width.
-// Here: the Supermac's logo on the shirt with the "Jermaine" badge under it (x 563–682, y 560–660 of 915 × 1023).
-// The zoom ends with it filling LOGO_FILL of the frame width (0.6 ≈ 4.8× the photo's own pixels; it is soft).
+// Where the zoom lands in the slide 5 photo, as fractions of the photo: centre x, centre y and width.
+// Here: the Supermac's logo on the shirt with the "Jermaine" badge under it (x 702–781, y 461–533 of
+// 1248 × 830), with a little room either side. The zoom ends with that box filling LOGO_FILL of the
+// frame width (0.5 ≈ 4.8× the photo's own pixels; it is soft).
 // Where a photo is anchored when the frame crops it (CSS background-position); centred if not listed.
 // Slide 1's portrait photo loses about a quarter of its height: keep the hood in, take more off the bottom.
 // Slide 7: anchored low, to keep the crowd's hands in at the bottom.
 const PHOTO_POS = { struggling: "50% 30%", irish: "50% 80%" };
-const SUPERMACS_LOGO = { x: 0.680, y: 0.596, w: 0.130 };
-const LOGO_FILL = 0.6;
+const SUPERMACS_LOGO = { x: 0.594, y: 0.599, w: 0.080 };
+const LOGO_FILL = 0.5;
 // Slide 1: the video clip (any format ffmpeg reads). A TikTok screen recording, so it is cropped to
 // the footage (dropping the app's caption, menus and the like/avatar icons on the right). It starts
 // at 1.417 s, where the TikTok loops back to its beginning (before that is the tail of the previous
@@ -372,6 +373,9 @@ window.DURATION = window.DURATION || {};
       layer.innerHTML = `<img src="${PHOTOS.supermacs}" alt="">`;
       img = PRELOADED[PHOTOS.supermacs];
       frame.classList.remove("placeholder");
+      // the whole photo at the frame's width (it is landscape), never taller than the space
+      if (img && img.naturalWidth)
+        frame.style.height = Math.min(BOTTOM - top, Math.round(frame.clientWidth * img.naturalHeight / img.naturalWidth)) + "px";
     } else {
       // stand-in "photo" the size of the frame, with the logo box marked, so the zoom can be previewed
       const W = frame.clientWidth, H = frame.clientHeight, L = SUPERMACS_LOGO;
