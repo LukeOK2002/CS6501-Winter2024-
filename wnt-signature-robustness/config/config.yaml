@@ -112,6 +112,14 @@ scanb:
       bytes: 42307
 
 # ---------------------------------------------------------------------------
+# NCBI Gene table (human), used only for the SCAN-B synonym rule (plan 3.3).
+# Regenerated daily by NCBI, so there is no fixed checksum: size and sha256 are
+# recorded at download. Last-Modified on 2026-12-19 check: 2026-12-18, 5185904 bytes.
+# ---------------------------------------------------------------------------
+ncbi_gene_info:
+  url: https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Homo_sapiens.gene_info.gz
+
+# ---------------------------------------------------------------------------
 # Column names verified on 2026-12-18 (header only; no values inspected)
 # ---------------------------------------------------------------------------
 columns:
@@ -121,5 +129,7 @@ columns:
   metabric_subtype: CLAUDIN_SUBTYPE                           # data_clinical_patient.txt
   scanb_subtype_field: "pam50 subtype"                        # !Sample_characteristics_ch1
   scanb_replicate_pattern: "repl$"                            # sample titles e.g. F8repl
+  scanb_platform_field: "instrument model"                     # !Sample_characteristics_ch1
+  scanb_values: "log2(FPKM + 0.1), collapsed on 30,865 gene symbols (GEO data processing)"
   mc3: [Hugo_Symbol, Variant_Classification, Variant_Type, Tumor_Sample_Barcode,
         HGVSp_Short, Transcript_ID, Protein_position, EXON, FILTER]

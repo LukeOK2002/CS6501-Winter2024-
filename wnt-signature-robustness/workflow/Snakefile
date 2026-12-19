@@ -25,16 +25,32 @@ MC3_MAF = f"{RAW}/mc3/{MC3['filename']}"
 STAGE1_DOWNLOADS = [dh(k) for k in ("ucec_rna", "ucec_clin_patient", "ucec_clin_sample")] + \
                    list(GMT.values()) + [MC3_MAF]
 
+SCANB = config["scanb"]
+SCANB_EXPR = f"{RAW}/scanb/expression/{os.path.basename(SCANB['expression']['url'])}"
+SCANB_SM = {g: f"{RAW}/scanb/series_{g}/{os.path.basename(v['url'])}" for g, v in SCANB["series_matrix"].items()}
+GENE_INFO = f"{RAW}/ncbi_gene/{os.path.basename(config['ncbi_gene_info']['url'])}"
+STAGE2_DOWNLOADS = [dh(k) for k in ("brca_rna", "brca_clin_patient", "brca_clin_sample",
+                                    "metabric_rna", "metabric_clin_patient", "metabric_clin_sample")] + \
+                   [SCANB_EXPR] + list(SCANB_SM.values()) + [GENE_INFO]
+ALL_DOWNLOADS = STAGE1_DOWNLOADS + STAGE2_DOWNLOADS
+BREAST = ["tcga_brca", "metabric", "scanb"]
+
 STAGE1 = expand(f"{RES}/stage1/{{f}}", f=[
     "sample_groups.tsv", "ctnnb1_calls.tsv", "prepare_qc.tsv",
     "primary_tests.tsv", "random_null.tsv", "decision.tsv", "descriptive.tsv",
     "gene_level.tsv", "leave_one_out.tsv",
     "fig_scores.png", "fig_scores_by_subtype.png", "fig_random_null.png", "fig_gene_level.png"])
 
+STAGE2 = expand(f"{RES}/stage2/{{f}}", f=[
+    "subtype_medians.tsv", "b1_basal_vs_rest.tsv", "b2_kruskal.tsv", "b3_pairwise.tsv",
+    "subtype_order.tsv", "replication.tsv", "verdict.tsv", "signature_agreement.tsv",
+    "fig_subtypes.png", "fig_b1_auc.png", "fig_subtype_order.png"])
+
 rule all:
     input:
         f"{RES}/download_manifest.tsv",
-        STAGE1
+        STAGE1,
+        STAGE2
 
 # ---------------------------------------------------------------- downloads (bash)
 rule download_datahub:
@@ -73,10 +89,41 @@ rule download_mc3:
         "bash workflow/scripts/download_url.sh {MC3[url]} {output} md5 {MC3[md5]} {MC3[bytes]} "
         "{params.manifest} mc3_public_maf {MC3[uuid]} > {log} 2>&1"
 
+rule download_scanb_expression:
+    output: SCANB_EXPR
+    params: manifest = SCANB_EXPR + ".manifest.tsv"
+    log: f"{LOG}/download/scanb_expression.log"
+    retries: 2
+    shell:
+        "bash workflow/scripts/download_url.sh {SCANB[expression][url]} {output} sha256 - "
+        "{SCANB[expression][bytes]} {params.manifest} scanb_expression {SCANB[accession]} > {log} 2>&1"
+
+rule download_scanb_series:
+    output: f"{RAW}/scanb/series_{{gpl}}/GSE96058-{{gpl}}_series_matrix.txt.gz"
+    params:
+        url = lambda w: SCANB["series_matrix"][w.gpl]["url"],
+        sha = lambda w: SCANB["series_matrix"][w.gpl]["sha256"],
+        bytes = lambda w: SCANB["series_matrix"][w.gpl]["bytes"],
+        manifest = lambda w, output: output[0] + ".manifest.tsv"
+    log: f"{LOG}/download/scanb_series_{{gpl}}.log"
+    retries: 2
+    shell:
+        "bash workflow/scripts/download_url.sh {params.url} {output} sha256 {params.sha} {params.bytes} "
+        "{params.manifest} scanb_series_matrix_{wildcards.gpl} {SCANB[accession]} > {log} 2>&1"
+
+rule download_gene_info:
+    output: GENE_INFO
+    params: manifest = GENE_INFO + ".manifest.tsv", url = config["ncbi_gene_info"]["url"]
+    log: f"{LOG}/download/ncbi_gene_info.log"
+    retries: 2
+    shell:
+        "bash workflow/scripts/download_url.sh {params.url} {output} sha256 - - {params.manifest} "
+        "ncbi_homo_sapiens_gene_info daily-release > {log} 2>&1"
+
 rule download_manifest:
-    input: STAGE1_DOWNLOADS
+    input: ALL_DOWNLOADS
     output: f"{RES}/download_manifest.tsv"
-    params: manifests = [f + ".manifest.tsv" for f in STAGE1_DOWNLOADS]
+    params: manifests = [f + ".manifest.tsv" for f in ALL_DOWNLOADS]
     shell: "bash workflow/scripts/collect_manifest.sh {output} {params.manifests}"
 
 rule extract_mc3_ctnnb1:
@@ -156,3 +203,56 @@ rule stage1_figures:
         genes = f"{RES}/stage1/fig_gene_level.png"
     log: f"{LOG}/stage1_figures.log"
     script: "scripts/stage1_figures.R"
+
+# ---------------------------------------------------------------- Stage 2: breast cohorts
+def breast_inputs(cohort):
+    common = {"gene_sets": f"{RES}/gene_sets.tsv"}
+    if cohort == "tcga_brca":
+        return {**common, "rna": dh("brca_rna"), "clin_patient": dh("brca_clin_patient"),
+                "clin_sample": dh("brca_clin_sample")}
+    if cohort == "metabric":
+        return {**common, "rna": dh("metabric_rna"), "clin_patient": dh("metabric_clin_patient"),
+                "clin_sample": dh("metabric_clin_sample")}
+    return {**common, "rna": SCANB_EXPR, "series_1": SCANB_SM["GPL11154"], "series_2": SCANB_SM["GPL18573"],
+            "gene_info": GENE_INFO}
+
+rule breast_prepare:
+    input: unpack(lambda w: breast_inputs(w.cohort))
+    output:
+        expr = f"{DER}/{{cohort}}/expr.rds",
+        samples = f"{RES}/stage2/{{cohort}}_samples.tsv",
+        qc = f"{RES}/stage2/{{cohort}}_prepare_qc.tsv",
+        mapping = f"{RES}/stage2/{{cohort}}_signature_gene_mapping.tsv"
+    wildcard_constraints: cohort = "tcga_brca|metabric|scanb"
+    params: cohort = lambda w: w.cohort
+    log: f"{LOG}/breast_prepare_{{cohort}}.log"
+    script: "scripts/breast_prepare.R"
+
+rule stage2_stats:
+    input:
+        **{f"{k}_scores": f"{RES}/scores/{k}_scores.tsv" for k in BREAST},
+        **{f"{k}_coverage": f"{RES}/scores/{k}_coverage.tsv" for k in BREAST},
+        **{f"{k}_samples": f"{RES}/stage2/{k}_samples.tsv" for k in BREAST}
+    output:
+        medians = f"{RES}/stage2/subtype_medians.tsv",
+        b1 = f"{RES}/stage2/b1_basal_vs_rest.tsv",
+        b2 = f"{RES}/stage2/b2_kruskal.tsv",
+        b3 = f"{RES}/stage2/b3_pairwise.tsv",
+        order = f"{RES}/stage2/subtype_order.tsv",
+        replication = f"{RES}/stage2/replication.tsv",
+        verdict = f"{RES}/stage2/verdict.tsv",
+        agreement = f"{RES}/stage2/signature_agreement.tsv"
+    log: f"{LOG}/stage2_stats.log"
+    script: "scripts/stage2_stats.R"
+
+rule stage2_figures:
+    input:
+        **{f"{k}_scores": f"{RES}/scores/{k}_scores.tsv" for k in BREAST},
+        **{f"{k}_samples": f"{RES}/stage2/{k}_samples.tsv" for k in BREAST},
+        b1 = f"{RES}/stage2/b1_basal_vs_rest.tsv"
+    output:
+        subtypes = f"{RES}/stage2/fig_subtypes.png",
+        b1 = f"{RES}/stage2/fig_b1_auc.png",
+        order = f"{RES}/stage2/fig_subtype_order.png"
+    log: f"{LOG}/stage2_figures.log"
+    script: "scripts/stage2_figures.R"

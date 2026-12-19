@@ -1,0 +1,14 @@
+metric	value
+cohort	metabric
+samples_in_file	1980
+samples_without_subtype	0
+expr_rows_in	20603
+expr_rows_no_id	0
+expr_genes_dropped_missing	0
+expr_values_imputed	16
+expr_negative_values_set_to_0	0
+expr_duplicate_rows_dropped	411
+expr_genes_out	20192
+expr_samples_out	1980
+value_quantiles	0% 4.558 1% 5.088 50% 6.084 99% 11.82 100% 14.88
+n_primary_analysis	1608

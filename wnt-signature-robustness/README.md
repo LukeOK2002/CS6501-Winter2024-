@@ -12,7 +12,7 @@ The full pre-registered design (gene sets, comparisons, statistics, failure crit
 |---|---|---|
 | 0 | Environment, verified data sources, analysis plan | done |
 | 1 | Positive control: CTNNB1 exon 3 hotspot vs wild-type in TCGA-UCEC | done: both signatures PASS ([summary](results/stage1/SUMMARY.md)) |
-| 2 | Breast subtype pattern: TCGA-BRCA → METABRIC, SCAN-B | not started |
+| 2 | Breast subtype pattern: TCGA-BRCA → METABRIC, SCAN-B | done: both signatures REPLICATE, in opposite directions ([summary](results/stage2/SUMMARY.md)) |
 | 3 | Robustness | not started |
 | 4 | Write-up | not started |
 
@@ -55,6 +55,7 @@ is written to `results/download_manifest.tsv`.
 | TCGA MC3 mutations v0.2.8 (public MAF) | GDC `1c8cfe5f-e52d-41ba-94da-f15ea1337efc` | 753 MB |
 | METABRIC expression + clinical | cBioPortal datahub @ `d5f07cd` | 690 MB |
 | SCAN-B GSE96058 expression + series matrices | NCBI GEO | 592 MB |
+| NCBI `Homo_sapiens.gene_info.gz` (SCAN-B symbol synonyms only; regenerated daily, checksum recorded) | ftp.ncbi.nlm.nih.gov | 5 MB |
 
 Not usable (checked 2026-12-18): cBioPortal's bulk download bucket
 (`cbioportal-datahub.s3.amazonaws.com`) returns *Access Denied*; the datahub's UCEC

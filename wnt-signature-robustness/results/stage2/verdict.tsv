@@ -1,0 +1,7 @@
+set	method	n_replication_cohorts_ok	verdict	role
+direct	gsva	2	REPLICATES	sensitivity
+direct	singscore	2	REPLICATES	primary
+direct	zmean	2	REPLICATES	sensitivity
+hallmark	gsva	2	REPLICATES	sensitivity
+hallmark	singscore	2	REPLICATES	primary
+hallmark	zmean	2	REPLICATES	sensitivity

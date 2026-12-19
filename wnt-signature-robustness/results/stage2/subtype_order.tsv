@@ -1,0 +1,19 @@
+cohort	set	method	order
+metabric	direct	gsva	LumA > LumB > Her2 > Basal
+metabric	direct	singscore	LumA > LumB > Her2 > Basal
+metabric	direct	zmean	LumA > LumB > Her2 > Basal
+metabric	hallmark	gsva	Basal > LumA > Her2 > LumB
+metabric	hallmark	singscore	Basal > LumA > Her2 > LumB
+metabric	hallmark	zmean	Basal > LumA > Her2 > LumB
+scanb	direct	gsva	LumA > Her2 > LumB > Basal
+scanb	direct	singscore	LumA > Her2 > LumB > Basal
+scanb	direct	zmean	LumA > Her2 > LumB > Basal
+scanb	hallmark	gsva	Basal > LumA > Her2 > LumB
+scanb	hallmark	singscore	Basal > LumA > Her2 > LumB
+scanb	hallmark	zmean	Basal > LumA > Her2 > LumB
+tcga_brca	direct	gsva	LumA > Her2 > LumB > Basal
+tcga_brca	direct	singscore	LumA > LumB > Her2 > Basal
+tcga_brca	direct	zmean	LumA > Her2 > LumB > Basal
+tcga_brca	hallmark	gsva	Basal > LumA > Her2 > LumB
+tcga_brca	hallmark	singscore	Basal > LumA > Her2 > LumB
+tcga_brca	hallmark	zmean	Basal > LumA > Her2 > LumB

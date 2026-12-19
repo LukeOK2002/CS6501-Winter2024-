@@ -1,0 +1,15 @@
+metric	value
+cohort	scanb
+series_matrix_samples	3409
+technical_replicates_dropped	136
+samples_in_file	3409
+expr_rows_in	30865
+expr_rows_no_id	0
+expr_genes_dropped_missing	0
+expr_values_imputed	0
+expr_negative_values_set_to_0	0
+expr_duplicate_rows_dropped	0
+expr_genes_out	30865
+expr_samples_out	3273
+value_quantiles	0% -3.322 1% -3.322 50% -0.9064 99% 7.874 100% 25
+n_primary_analysis	3052
