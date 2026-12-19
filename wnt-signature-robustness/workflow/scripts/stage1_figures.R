@@ -29,7 +29,7 @@ ann <- dec[, .(set_lab = factor(SET_LAB[set], levels = SET_LAB),
 
 # 1. score distributions ------------------------------------------------------------------
 p1 <- ggplot(d, aes(g, score, colour = g)) +
-  geom_jitter(width = 0.18, height = 0, size = 1.1, alpha = 0.55, stroke = 0) +
+  geom_point(position = position_jitter(width = 0.18, height = 0, seed = 1), size = 1.1, alpha = 0.55, stroke = 0) +
   geom_boxplot(fill = NA, outlier.shape = NA, width = 0.45, linewidth = 0.5, colour = INK) +
   geom_text(data = n_lab, aes(g, -Inf, label = paste0("n = ", N)), vjust = -0.6, size = 3.2, colour = INK2, inherit.aes = FALSE) +
   geom_text(data = ann, aes(x = 0.5, y = Inf, label = lab), hjust = 0, vjust = 1.2, size = 3, colour = INK, inherit.aes = FALSE) +
@@ -88,6 +88,7 @@ p4 <- ggplot(ge, aes(log2fc, symbol, colour = membership, shape = sig)) +
   geom_point(size = 2.6, stroke = 0.9) +
   scale_colour_manual(values = COL_SET, name = NULL) +
   scale_shape_manual(values = c("BH-adjusted p < 0.05" = 16, "not significant" = 1), name = NULL) +
+  guides(colour = guide_legend(order = 1), shape = guide_legend(order = 2)) +
   labs(x = "log2 fold change, hotspot vs wild-type (difference of mean log2 expression)", y = NULL,
        title = "Which genes move with CTNNB1 hotspot mutation?") +
   theme(panel.grid.major.y = element_blank(), legend.box = "vertical", legend.spacing.y = unit(0, "pt"),

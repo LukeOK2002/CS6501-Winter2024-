@@ -34,7 +34,8 @@ lab <- b1[method == "singscore", .(coh = factor(COH[cohort], levels = COH), set_
                                    lab = sprintf("Basal vs non-basal AUC %.2f [%.2f\u2013%.2f]", auc, auc_ci_lo, auc_ci_hi))]
 n_lab <- d[, .N, by = .(coh, set_lab, subtype)]
 p1 <- ggplot(d, aes(subtype, score)) +
-  geom_jitter(aes(colour = role), width = 0.2, height = 0, size = 0.6, alpha = 0.35, stroke = 0) +
+  geom_point(aes(colour = role), position = position_jitter(width = 0.2, height = 0, seed = 1),
+             size = 0.6, alpha = 0.35, stroke = 0) +
   geom_boxplot(fill = NA, outlier.shape = NA, width = 0.55, linewidth = 0.45, colour = INK) +
   geom_text(data = n_lab, aes(subtype, -Inf, label = N), vjust = -0.5, size = 2.6, colour = INK2) +
   geom_text(data = lab, aes(x = 0.5, y = Inf, label = lab), hjust = 0, vjust = 1.3, size = 2.9, colour = INK) +

@@ -6,6 +6,10 @@ its pattern across breast cancer subtypes replicate between cohorts?
 The full pre-registered design (gene sets, comparisons, statistics, failure criteria) is in
 [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md). It was committed before any results were inspected.
 
+**Start with [`REPORT.md`](REPORT.md)** for the answer. In short: the Hallmark score passes a
+genetic positive control in endometrial cancer, and its breast subtype pattern replicates in three
+cohorts. But in breast cancer it does not reflect β-catenin target-gene activity.
+
 ## Status
 
 | Stage | What | State |
@@ -14,12 +18,13 @@ The full pre-registered design (gene sets, comparisons, statistics, failure crit
 | 1 | Positive control: CTNNB1 exon 3 hotspot vs wild-type in TCGA-UCEC | done: both signatures PASS ([summary](results/stage1/SUMMARY.md)) |
 | 2 | Breast subtype pattern: TCGA-BRCA → METABRIC, SCAN-B | done: both signatures REPLICATE, in opposite directions ([summary](results/stage2/SUMMARY.md)) |
 | 3 | Robustness (methods, leave-one-gene-out, random gene sets, Hallmark partition) | done: Stage 1 robust; breast patterns stable but only weakly specific ([summary](results/stage3/SUMMARY.md)) |
-| 4 | Write-up | not started |
+| 4 | Write-up | done: [`REPORT.md`](REPORT.md) |
 
 ## Layout
 
 ```
-ANALYSIS_PLAN.md          pre-registered plan (read this first)
+REPORT.md                 final write-up (read this first)
+ANALYSIS_PLAN.md          pre-registered plan
 environment.yml           conda environment, pinned versions
 environment.lock.txt      exact linux-64 build lock (URLs + md5)
 config/config.yaml        every data URL, version, size, checksum; cores; seed

@@ -71,7 +71,6 @@ loo[, set_lab := factor(SET_LAB[set], levels = rev(SET_LAB))]
 full <- unique(loo[, .(coh, set_lab, auc_all)])
 top <- loo[, .SD[which.max(abs(delta))], by = .(coh, set_lab)]
 top[, lab := sprintf("without %s", symbol)]
-set.seed(1)
 p3 <- ggplot(loo, aes(auc, set_lab)) +
   geom_vline(xintercept = 0.5, colour = INK2, linewidth = 0.4) +
   geom_point(position = position_jitter(width = 0, height = 0.12, seed = 1), colour = "#257de0",
