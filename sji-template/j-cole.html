@@ -264,12 +264,13 @@ window.DURATION = window.DURATION || {};
 </section>
 
 <!-- Slide 8 (static): the t-shirt. The photo is on white like the page, so the shirt stands on the page;
-     the frame crops only the empty white above and below it. -->
+     the frame crops only the empty white above and below it. The line under it sits on the bottom edge. -->
 <section class="slide" id="tshirt">
   <div class="abs t-head measure" style="left:60px; top:118px; font-size:52px;">
     Honour the legacy of the Celtic&nbsp;Tiger with our new <span style="white-space:nowrap">t-shirt!</span>
   </div>
   <div class="photo" data-photo="tshirt"></div>
+  <div class="abs t-body measure under" style="left:60px; font-size:50px;">Available from the link in our bio.</div>
 </section>
 
 <script>
@@ -283,7 +284,11 @@ window.DURATION = window.DURATION || {};
     const shapes = [...s.querySelectorAll('.photo')].map(ph => PRELOADED[PHOTOS[ph.dataset.photo]])
       .filter(im => im && im.naturalWidth).map(im => W * im.naturalHeight / im.naturalWidth);
     const fill = [...s.querySelectorAll('.photo')].some(ph => PHOTO_FILL.includes(ph.dataset.photo));
-    const H = Math.round(Math.min(BOTTOM - top, shapes.length && !fill ? Math.max(...shapes) : Infinity));
+    // a line of text under the photo (class "under") takes its height off the bottom of the frame
+    const under = s.querySelector('.under'), UNDER_GAP = 36;
+    const room = BOTTOM - top - (under ? under.offsetHeight + UNDER_GAP : 0);
+    const H = Math.round(Math.min(room, shapes.length && !fill ? Math.max(...shapes) : Infinity));
+    if (under) under.style.top = (top + H + UNDER_GAP) + 'px';
     s.querySelectorAll('.photo').forEach(function (ph) {
       Object.assign(ph.style, { left: SIDE + 'px', width: W + 'px', top: top + 'px', height: H + 'px' });
       const src = PHOTOS[ph.dataset.photo];
