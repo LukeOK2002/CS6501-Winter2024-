@@ -259,6 +259,7 @@ both the original and the changed rule where possible.
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-18 | **Clarification (Stage 1, 6.1 step 3).** The plan did not say how tumours without a `SUBTYPE` call are handled in the adjusted model. They are excluded from that model only (complete-case; n = 452 of 458). | A reading bug first kept the 6 unlabelled tumours as an extra "subtype" level (n = 458). Found after results were seen, so it is recorded here. Hotspot coefficient 0.0664 → 0.0681 (Hallmark), 0.2798 → 0.2819 (direct); P2 and both verdicts unchanged under either handling. |
+| 2026-12-19 | **Clarification (Stage 2, 6.2), written before any Stage 2 data were downloaded.** (a) R2 reads "τ ≥ 0.67 (at most 1 of 6 pairs swapped)", but one swapped pair gives τ = 4/6 = 0.667 < 0.67, so the two halves disagree. The parenthesis states the intent; R2 is implemented as τ ≥ 4/6, i.e. at most one discordant pair. (b) The Kruskal–Wallis effect size ε² is computed as H / (n − 1). | Numerical inconsistency and an undefined formula in the plan, both found while coding Stage 2. |
 
 ---
 
