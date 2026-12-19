@@ -125,7 +125,7 @@ function probe(clip) {
     `[pic][bar]overlay=x='-${w}+${w}*t/${D}':y=${h - BAR - INSET}:eval=frame:shortest=1[picbar]`,
     `[${iBg}:v][picbar]overlay=${x}:${y}:shortest=1[base0]`,
     // each caption over its time range
-    ...caps.map((c, k) => `[base${k}][${iCaps[k]}:v]overlay=${c.x}:${c.y}:enable='between(t,${c.start},${c.end})'[base${k + 1}]`),
+    ...caps.map((c, k) => `[base${k}][${iCaps[k]}:v]overlay=${c.x}:${c.y}:enable='gte(t,${c.start})*lt(t,${c.end})'[base${k + 1}]`),
     `[base${caps.length}]format=yuv420p[v]`,
   ].join(';');
   const ffArgs = ['-y', '-loglevel', 'error', ...inputs,
