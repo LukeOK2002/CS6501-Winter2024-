@@ -67,9 +67,10 @@ const CAPTIONS = { tribute: [
   { start: 40.60, end: 43.58, text: "“Alright we’re startin’”" },
 ] };
 // Slide 6: the song excerpt the karaoke plays over: start/end in seconds within the file, fades in seconds.
-// The lyric's word timings are counted from `start`. The clip is the sound of a Spotify screen recording
-// (0–9.8 s): the end of the Aaliyah line, then "Now all I'm left with is hoes up in Greystone" at 3.2–5.7 s.
-const AUDIO = { lyric: { src: "assets/no-role-modelz-clip.m4a", start: 0, end: 6.3, fadeIn: 0.3, fadeOut: 0.6 } };
+// The clip is the sound of a Spotify screen recording (0–9.8 s): the end of the Aaliyah line, then
+// "Now all I'm left with is hoes up in Greystone" at 3.21–5.7 s. It starts at 3.18 s, in the quiet just
+// before "Now" (the Aaliyah line has died away by then), with only a click-free 0.04 s fade-in.
+const AUDIO = { lyric: { src: "assets/no-role-modelz-clip.m4a", start: 3.18, end: 6.3, fadeIn: 0.04, fadeOut: 0.6 } };
 
 // load every photo now, as hidden <img>s: the page's load event (which the renderers wait for)
 // then waits for them, and the slides can read their natural sizes
@@ -204,7 +205,8 @@ window.DURATION = window.DURATION || {};
   const LYRIC = [
     ["Now", "all", "I’m", "left", "with", "is", "hoes", "up", "in", ["Greystones", "key"]],
   ];
-  // [start, end] of each word in seconds from AUDIO.lyric.start, in reading order. Read off the recording:
+  // [start, end] of each word in seconds into the recording (the file), in reading order; the karaoke
+  // counts them from AUDIO.lyric.start. Read off the recording:
   // the vocal comes in at 3.20 s (Spotify lights the line at 3.37 s); the beat lands every 0.6 s at
   // 3.6 / 4.2 / 4.8 / 5.4 s, on "left", "hoes" and "Grey"; the "s" of "-stone" is the dip at 5.0–5.15 s.
   // Leave empty for evenly spaced stand-in timing.
@@ -229,9 +231,9 @@ window.DURATION = window.DURATION || {};
   box.querySelectorAll(".w").forEach(el => words.push(el));
   const hl = box.querySelector(".hl"), hlWord = hl && hl.querySelector(".w");
 
-  const times = TIMES.length === words.length ? TIMES
+  const audio = typeof AUDIO !== "undefined" && AUDIO.lyric, t0 = (audio && audio.start) || 0;
+  const times = TIMES.length === words.length ? TIMES.map(([a, b]) => [a - t0, b - t0])
     : words.map((_, i) => [LEAD + i * STEP, LEAD + (i + 1) * STEP]);
-  const audio = typeof AUDIO !== "undefined" && AUDIO.lyric;
   const DURATION = audio ? audio.end - audio.start + HOLD : times[times.length - 1][1] + TAIL;
 
   // lyric block centred in the space under the title
