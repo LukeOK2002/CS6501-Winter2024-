@@ -31,8 +31,12 @@ const PHOTOS = {
 // frame width (0.5 ≈ 4.8× the photo's own pixels; it is soft).
 // Where a photo is anchored when the frame crops it (CSS background-position); centred if not listed.
 // Slide 2's portrait photo loses about a quarter of its height: keep the hood in, take more off the bottom.
+// Slide 3's landscape photo fills the tall frame (see PHOTO_FILL), so its sides are cut: anchored 24%
+// from the left, the frame shows x 118–880 of 1248, which keeps him and the whole SuperValu sign in.
 // Slide 7: anchored low, to keep the crowd's hands in at the bottom.
-const PHOTO_POS = { struggling: "50% 30%", irish: "50% 80%" };
+const PHOTO_POS = { struggling: "50% 30%", greystones: "24% 50%", irish: "50% 80%" };
+// Slides whose frame fills down to the bottom edge even when the photo is landscape (it is cropped to fit).
+const PHOTO_FILL = ["greystones"];
 const SUPERMACS_LOGO = { x: 0.594, y: 0.599, w: 0.080 };
 const LOGO_FILL = 0.5;
 // Slide 1: the video clip (any format ffmpeg reads). A TikTok screen recording, so it is cropped to
@@ -266,7 +270,8 @@ window.DURATION = window.DURATION || {};
     // shape of the tallest of them, so landscape photos are shown (nearly) whole instead of cut at the sides
     const shapes = [...s.querySelectorAll('.photo')].map(ph => PRELOADED[PHOTOS[ph.dataset.photo]])
       .filter(im => im && im.naturalWidth).map(im => W * im.naturalHeight / im.naturalWidth);
-    const H = Math.round(Math.min(BOTTOM - top, shapes.length ? Math.max(...shapes) : Infinity));
+    const fill = [...s.querySelectorAll('.photo')].some(ph => PHOTO_FILL.includes(ph.dataset.photo));
+    const H = Math.round(Math.min(BOTTOM - top, shapes.length && !fill ? Math.max(...shapes) : Infinity));
     s.querySelectorAll('.photo').forEach(function (ph) {
       Object.assign(ph.style, { left: SIDE + 'px', width: W + 'px', top: top + 'px', height: H + 'px' });
       const src = PHOTOS[ph.dataset.photo];
