@@ -26,10 +26,11 @@ const PHOTOS = {
   supermacs:  "assets/supermacs-jermaine.jpg",     // slide 5, zoomed in on the shirt label
   meal:       "assets/j-cole-meal.jpg",            // slide 5, second photo (j-cole-meal-post.jpg cropped to the photo, below the watermark)
 };
-// Where the zoom lands in the slide 5 photo, as fractions of the photo: centre x, centre y and width.
-// Here: the Supermac's logo on the shirt with the "Jermaine" badge under it (x 702–781, y 461–533 of
-// 1248 × 830), with a little room either side. The zoom ends with that box filling LOGO_FILL of the
-// frame width (0.5 ≈ 4.8× the photo's own pixels; it is soft).
+// Where the slide 5 zoom stops: the part of the photo it ends on, as fractions of the photo: centre x,
+// centre y and width (the height follows from the frame). Here: x 515–936, y 346–626 of 1248 × 830, the
+// shirt filling the frame with the Supermac's logo and "Jermaine" badge in the middle, 2.28× the
+// photo's own pixels (the framing picked from a still of the earlier, closer zoom).
+const SUPERMACS_VIEW = { x: 0.581, y: 0.586, w: 0.337 };
 // Where a photo is anchored when the frame crops it (CSS background-position); centred if not listed.
 // Slide 2's portrait photo loses about a quarter of its height: keep the hood in, take more off the bottom.
 // Slide 3's landscape photo fills the tall frame (see PHOTO_FILL), so its sides are cut: anchored 24%
@@ -40,8 +41,6 @@ const PHOTO_POS = { struggling: "50% 30%", greystones: "24% 50%", irish: "50% 80
 const PHOTO_FILL = ["greystones"];
 // Photos never cropped: shown whole, as large as the frame allows, centred on white (cut-out product shots).
 const PHOTO_WHOLE = ["tshirt"];
-const SUPERMACS_LOGO = { x: 0.594, y: 0.599, w: 0.080 };
-const LOGO_FILL = 0.5;
 // Slide 1: the video clip (any format ffmpeg reads). A TikTok screen recording, so it is cropped to
 // the footage (dropping the app's caption, menus and the like/avatar icons on the right). It starts
 // at 1.417 s, where the TikTok loops back to its beginning (before that is the tail of the previous
@@ -404,7 +403,7 @@ window.DURATION = window.DURATION || {};
         frame.style.height = Math.min(BOTTOM - top, Math.round(frame.clientWidth * img.naturalHeight / img.naturalWidth)) + "px";
     } else {
       // stand-in "photo" the size of the frame, with the logo box marked, so the zoom can be previewed
-      const W = frame.clientWidth, H = frame.clientHeight, L = SUPERMACS_LOGO;
+      const W = frame.clientWidth, H = frame.clientHeight, L = SUPERMACS_VIEW;
       frame.classList.add("placeholder");
       layer.innerHTML = `<div class="label" style="top:${H * 0.62}px">Photo to come (Supermac’s)</div>
         <div class="logo" style="left:${(L.x - L.w / 2) * W}px; top:${L.y * H - L.w * W * 0.14}px; width:${L.w * W}px; height:${L.w * W * 0.28}px">Shirt label</div>`;
@@ -425,14 +424,14 @@ window.DURATION = window.DURATION || {};
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const lerp = (a, b, m) => a + (b - a) * m;
 
-  // zoom m (0 → 1): log-scale from "photo covers the frame" to "label fills LOGO_FILL of the frame width",
+  // zoom m (0 → 1): log-scale from "photo covers the frame" to "SUPERMACS_VIEW fills the frame width",
   // the logo gliding from where it sits to the centre; the photo always covers the frame
   function zoom(m) {
     const W = frame.clientWidth, H = frame.clientHeight;
     const iw = (img && img.naturalWidth) || W, ih = (img && img.naturalHeight) || H;
-    const s0 = Math.max(W / iw, H / ih), L = SUPERMACS_LOGO;
+    const s0 = Math.max(W / iw, H / ih), L = SUPERMACS_VIEW;
     const F = [L.x * iw, L.y * ih];
-    const zmax = Math.max(1, LOGO_FILL * W / (L.w * iw * s0));
+    const zmax = Math.max(1, W / (L.w * iw * s0));
     const s = s0 * Math.pow(zmax, m);
     const p0 = [W / 2 + s0 * (F[0] - iw / 2), H / 2 + s0 * (F[1] - ih / 2)];
     let tx = lerp(p0[0], W / 2, m) - s * F[0], ty = lerp(p0[1], H / 2, m) - s * F[1];
