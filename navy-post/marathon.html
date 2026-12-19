@@ -19,6 +19,14 @@
   .stats > div + div { border-left:2px solid var(--line); padding-left:30px; }
   .stats .n { font-size:112px; font-weight:700; letter-spacing:-0.06em; line-height:.9; }
   .stats .l { font-size:21px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-top:12px; color:var(--mute); }
+  .flowkey { display:flex; gap:30px; margin-top:16px; font-size:17px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .flowkey i { display:inline-block; width:30px; height:5px; margin-right:10px; vertical-align:4px; }
+  .stats3 { display:flex; border-top:4px solid var(--fg); margin-top:8px; }
+  .stats3 > div { flex:1; padding-top:16px; }
+  .stats3 > div + div { border-left:2px solid var(--line); padding-left:24px; }
+  .stats3 .n { font-size:84px; font-weight:700; letter-spacing:-0.06em; line-height:.9; }
+  .stats3 .l { font-size:16px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-top:10px; color:var(--mute); max-width:270px; line-height:1.25; }
+  .q { font-size:28px; font-weight:700; letter-spacing:-0.03em; margin-top:20px; }
   /* slide 4 */
   .chain { list-style:none; }
   .chain li { display:flex; align-items:center; gap:24px; padding:13px 0; border-bottom:2px solid var(--line);
@@ -69,16 +77,22 @@
 </section>
 
 <!-- 3 -->
-<section class="slide light" id="circular-economy" data-n="03" data-code="CAPITAL/FLOW">
-  <h1 data-in="0.15" data-fx="wipe">The Circular<br>Economy</h1>
-  <p class="tag" data-in="0.45" data-fx="scramble">Fig.02 / Modelled on the AI industry's financing</p>
-  <svg id="loop" width="936" height="480" viewBox="0 0 936 480" style="margin-top:14px"></svg>
-  <div class="stats" style="margin-top:38px" data-in="3.5" data-fx="wipe">
-    <div data-in="3.7" data-fx="up"><div class="n" id="c44">€4.4BN</div><div class="l">Sector revenue</div></div>
-    <div data-in="4.3" data-fx="up"><div class="n" id="c13" style="color:var(--mag)">€13</div><div class="l">Actual cash</div></div>
+<section class="slide dark" id="circular-economy" data-n="03" data-code="CAPITAL/FLOW">
+  <h1 data-in="0.15" data-fx="wipe" style="font-size:92px">The Circular<br>Economy</h1>
+  <p class="tag" data-in="0.45" data-fx="scramble" style="margin-top:18px">Fig.02 / How the vape money machine works</p>
+  <div class="flowkey" data-in="0.65" data-fx="wipe">
+    <span><i style="background:var(--mag)"></i>Coils &amp; juice</span>
+    <span><i style="background:#2ee6ff"></i>Investment</span>
+    <span><i style="background:var(--acid)"></i>Leases</span>
+    <span><i style="background:var(--bone)"></i>Venture capital</span>
   </div>
-  <p class="tag" data-in="5.3" data-fx="scramble" style="margin-top:30px; color:var(--fg)">Mullingar, avg gap between vape shops: 200m (2019) / 3m (2026)</p>
-  <p data-in="6.1" data-fx="wipe" style="font-size:38px; font-weight:700; letter-spacing:-0.035em; line-height:1.05; margin-top:22px; background:var(--ink); color:var(--bone); padding:22px 26px">“Circular economy? We call it the closed-loop green economy.”</p>
+  <svg id="web" width="1080" height="740" viewBox="0 0 1080 740" style="margin:12px 0 0 -72px; overflow:hidden"></svg>
+  <div class="stats3" data-in="5.6" data-fx="wipe">
+    <div><div class="n" id="s1">€4.4BN</div><div class="l">Sector revenue</div></div>
+    <div><div class="n" id="s2" style="color:var(--mag)">€13</div><div class="l">Actual cash</div></div>
+    <div><div class="n" id="s3" style="color:var(--acid)">3M</div><div class="l">Between Mullingar vape shops (200m in 2019)</div></div>
+  </div>
+  <p class="q" data-in="6.8" data-fx="up">“Circular economy? We call it the closed-loop green economy.”</p>
 </section>
 
 <!-- 4 -->
@@ -176,64 +190,112 @@ function scramble(str, u, t, seed) {
   window.DURATION['real-economy'] = 6.5;
 })();
 
-// --- 3: money loop ---
+// --- 3: vape money machine (network diagram) ---
 (() => {
-  const svg = document.getElementById('loop'); arrowDef(svg, 'ah', INK);
-  const cx = 468, cy = 245, R = 170, S = 168;
-  const nodes = [{ang:-90, name:'COIL & CO.', sub:'WHOLESALER'}, {ang:30, name:'CLOUD NINE', sub:'VAPE SHOP'}, {ang:150, name:'PUFF PROPS', sub:'LANDLORD'}];
-  const pos = d => [cx + Math.cos(d*Math.PI/180)*R, cy + Math.sin(d*Math.PI/180)*R];
-  const flows = [[0,1,'€1.9BN','sells coils to'], [1,2,'€1.6BN','sublets from'], [2,0,'€0.9BN','buys stock from']];
-  const ring = el(svg,'circle',{cx,cy,r:R,fill:'none',stroke:INK,'stroke-width':2,'stroke-dasharray':'3 9','stroke-opacity':.45});
-  const arrows = [], labels = [], ng = [];
-  for (const [i,j,l1,l2] of flows) {
-    let a0 = nodes[i].ang + 32, a1 = nodes[j].ang - 34; if (a1 < a0) a1 += 360;
-    const [x0,y0] = pos(a0), [x1,y1] = pos(a1);
-    arrows.push(el(svg,'path',{d:`M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`, pathLength:1, 'stroke-dasharray':'1 1',
-      fill:'none', stroke:INK, 'stroke-width':7}));
-    const mid = (a0+a1)/2*Math.PI/180, lr = R + (Math.sin(mid) > .5 ? 54 : 74);
-    const lx = cx + Math.cos(mid)*lr, ly = cy + Math.sin(mid)*lr;
-    const anchor = Math.cos(mid) > .3 ? 'start' : Math.cos(mid) < -.3 ? 'end' : 'middle';
-    const g = el(svg,'g',{});
-    el(g,'text',{x:lx,y:ly,'text-anchor':anchor,'font-size':40,'font-weight':700,'letter-spacing':'-1.5',fill:MAG},l1);
-    el(g,'text',{x:lx,y:ly+30,'text-anchor':anchor,'font-size':19,'font-weight':700,'letter-spacing':'2.5',fill:INK},l2.toUpperCase());
-    labels.push(g);
+  const svg = document.getElementById('web'), CY = '#2ee6ff';
+  const COL = { coil:MAG, inv:CY, rent:ACID, vc:BONE };
+  const defs = el(svg,'defs',{});
+  for (const k in COL) {
+    const m = el(defs,'marker',{id:'w-'+k, viewBox:'0 0 10 10', refX:8, refY:5, markerWidth:13, markerHeight:13, markerUnits:'userSpaceOnUse', orient:'auto'});
+    el(m,'path',{d:'M0,0 L10,5 L0,10 z', fill:COL[k]});
   }
-  const coin = el(svg,'g',{});
-  el(coin,'rect',{x:-24,y:-24,width:48,height:48,fill:MAG});
-  el(coin,'text',{y:11,'text-anchor':'middle','font-size':32,'font-weight':700,fill:INK},'€');
-  for (const n of nodes) {
-    const [x,y] = pos(n.ang), g = el(svg,'g',{});
-    el(g,'rect',{x:x-S/2, y:y-S/2, width:S, height:S, fill:INK});
-    el(g,'rect',{x:x-S/2+10, y:y-S/2+10, width:16, height:4, fill:ACID});
-    el(g,'text',{x:x-S/2+12, y:y+S/2-40,'font-size':24,'font-weight':700,'letter-spacing':'-1',fill:BONE},n.name);
-    el(g,'text',{x:x-S/2+12, y:y+S/2-16,'font-size':15,'font-weight':700,'letter-spacing':'2.5',fill:'#8d8d88'},n.sub);
-    ng.push({g,x,y});
-  }
-  const c44 = document.getElementById('c44'), c13 = document.getElementById('c13');
-  CUSTOM['circular-economy'] = t => {
-    ring.setAttribute('opacity', expo(prog(t, 0.6, 0.4)));
-    ng.forEach((n,k) => {
-      const u = prog(t, 0.75 + k*0.18, 0.35), on = u >= 1 || hash(Math.floor(t*30), k) < u*1.3;
-      n.g.setAttribute('opacity', on && u > 0 ? 1 : 0);
-      const s = 0.85 + 0.15*expo(u);
-      n.g.setAttribute('transform', `translate(${n.x} ${n.y}) scale(${s}) translate(${-n.x} ${-n.y})`);
-    });
-    arrows.forEach((p,k) => { const u = expo(prog(t, 1.6 + k*0.45, 0.5));
-      p.setAttribute('stroke-dashoffset', 1-u); u > .97 ? p.setAttribute('marker-end','url(#ah)') : p.removeAttribute('marker-end'); });
-    labels.forEach((g,k) => {
-      const u = prog(t, 1.8 + k*0.45, 0.3);
-      g.setAttribute('opacity', u >= 1 || hash(Math.floor(t*30), 20+k) < u ? (u>0?1:0) : 0);
-    });
-    // the same euro goes round, faster and faster
-    const u = Math.max(0, t - 3.2), ang = -58 + 120*u + 18*u*u;
-    const [x,y] = pos(ang);
-    coin.setAttribute('transform', `translate(${x} ${y}) rotate(${ang*2})`);
-    coin.setAttribute('opacity', t > 3.2 ? 1 : 0);
-    const a = prog(t, 3.75, 0.9), b = prog(t, 4.35, 0.8);
-    c44.textContent = a >= 1 ? '€4.4BN' : scramble('€4.4BN', a, t, 3);
-    c13.textContent = b >= 1 ? '€13' : scramble('€13', b, t, 4);
+  const N = {
+    P:{x:540,y:-170,r:270,name:'PUFF PROPERTIES',val:'€3.9BN',lab:[540,44]},
+    C:{x:560,y:400,r:195,name:'CLOUD NINE',val:'€4.5BN',lab:[560,392],big:1},
+    O:{x:250,y:205,r:96,name:'COIL & CO.',val:'€500M',lab:[250,200]},
+    K:{x:910,y:735,r:205,name:'BANK OF VAPE',val:'€2.1BN',lab:[885,618]},
+    H:{x:150,y:515,r:92,name:'CHIPPER GROUP',val:'€410M',lab:[150,511]},
+    B:{x:965,y:400,r:64,name:'BARBER BROS.',val:'€310M',lab:[965,396],fs:16},
+    D:{x:610,y:680,r:60,name:'DRIFT',val:'€260M',lab:[610,674]},
+    F:{x:940,y:205,r:48,name:'FOG CITY',val:'€120M',lab:[940,201],fs:16},
+    S:{x:700,y:150,r:28,name:'SMOG CAPITAL',val:'€40M',lab:[738,146],a:'start'},
+    N:{x:375,y:662,r:28,name:'NAIL BAR CO.',val:'€35M',lab:[338,656],a:'end'},
+    R:{x:205,y:640,r:13,name:'PHONE REPAIR CO.',val:'€8M',lab:[185,636],a:'end'},
+    KB:{x:305,y:575,r:7,name:'KEBAB KING',val:'',lab:[290,581],a:'end'},
+    J:{x:170,y:88,r:8,name:'JUICE LAB',val:'',lab:[152,94],a:'end'},
+    M:{x:138,y:148,r:13,name:'MIST.IO',val:'',lab:[115,154],a:'end'},
+    V:{x:182,y:286,r:9,name:'VAPE ACADEMY',val:'',lab:[165,292],a:'end'},
   };
-  window.DURATION['circular-economy'] = 9.5;
+  const E = [
+    ['C','O','inv',.18],['P','O','inv',-.16],['C','S','inv',.25],['C','F','inv',.12],['C','B','inv',-.12],
+    ['C','D','inv',.22],['C','N','inv',.18],['C','R','inv',-.08],['H','O','inv',.28],['K','C','inv',-.2],
+    ['C','O','coil',-.18],['H','O','coil',-.08],['K','C','coil',.16],['S','C','coil',-.3],['F','C','coil',-.22],
+    ['C','D','coil',-.22],['C','N','coil',-.16],['B','C','coil',.14],['C','P','coil',.2],['J','O','coil',.25],['M','O','coil',-.2],
+    ['P','O','rent',-.34],['P','C','rent',-.14],['O','F','rent',-.12],['O','K','rent',-.22],['F','P','rent',-.25],['K','D','rent',.22],['B','K','rent',.3],
+    ['O','J','vc',.25],['O','M','vc',.25],['O','V','vc',-.3],['K','N','vc',.12],['C','KB','vc',.12],
+  ];
+  const ANN = [
+    {at:0,  x:392, y:238, lines:['Cloud Nine agrees to','invest up to €100M in','Coil & Co.']},
+    {at:11, x:28,  y:345, lines:['Coil & Co. to stock 6 tonnes','of Chipper Group curry sauce.','Chipper Group gives Coil & Co.','an option on 160M shares.']},
+    {at:24, x:768, y:292, lines:['Coil & Co. inks a €300M','lease with Bank of Vape.']},
+    {at:12, x:600, y:486, lines:['Bank of Vape spends tens','of millions on Cloud','Nine coils.']},
+  ];
+  // circles first (big at the back), then arrows, then labels and notes on top
+  const gC = el(svg,'g',{}), gE = el(svg,'g',{}), gP = el(svg,'g',{}), gL = el(svg,'g',{}), gA = el(svg,'g',{});
+  const nodes = Object.entries(N).sort((a,b) => b[1].r - a[1].r).map(([id,n]) => {
+    const big = n.r >= 60, c = el(gC,'circle',{cx:n.x, cy:n.y, r:n.r,
+      fill: big ? BONE : INK, 'fill-opacity': big ? (n.big ? .1 : .06) : 1, stroke:BONE, 'stroke-opacity': big ? .4 : .9, 'stroke-width': big ? 2 : 2.5});
+    const g = el(gL,'g',{}), a = n.a || 'middle', fs = n.fs || (n.r >= 90 ? (n.big ? 30 : 22) : 17);
+    const bg = n.a ? el(g,'rect',{fill:INK,'fill-opacity':.85}) : null;
+    el(g,'text',{x:n.lab[0], y:n.lab[1], 'text-anchor':a, 'font-size':fs, 'font-weight':700, fill:BONE, 'letter-spacing':n.big ? '-1' : '0.5'}, n.name);
+    if (n.val) el(g,'text',{x:n.lab[0], y:n.lab[1] + fs*1.05, 'text-anchor':a, 'font-size':fs*(n.big ? 1 : .95), 'font-weight':700, fill: n.big ? ACID : '#8d8d88'}, n.val);
+    return {id, n, c, g, bg};
+  });
+  const edges = E.map(([a,b,type,bend], k) => {
+    const A = N[a], B = N[b], dx = B.x - A.x, dy = B.y - A.y;
+    const qx = (A.x+B.x)/2 - dy*bend, qy = (A.y+B.y)/2 + dx*bend;
+    const u = (px,py,q) => { const l = Math.hypot(qx-px, qy-py); return [(qx-px)/l, (qy-py)/l]; };
+    const [ax,ay] = u(A.x,A.y), [bx,by] = u(B.x,B.y);
+    const s = [A.x + ax*(A.r+3), A.y + ay*(A.r+3)], e = [B.x + bx*(B.r+5), B.y + by*(B.r+5)];
+    const p = el(gE,'path',{d:`M${s[0]},${s[1]} Q${qx},${qy} ${e[0]},${e[1]}`, fill:'none', stroke:COL[type], 'stroke-width':3.4,
+      pathLength:1, 'stroke-dasharray':'1 1', 'stroke-dashoffset':1});
+    const dot = el(gP,'circle',{r:5, fill:COL[type], opacity:0});
+    return {p, dot, type, k};
+  });
+  const order = ['inv','coil','rent','vc'];
+  edges.sort((a,b) => order.indexOf(a.type) - order.indexOf(b.type) || a.k - b.k).forEach((e,i) => e.start = 1.9 + i*0.085);
+  const byK = {}; edges.forEach(e => byK[e.k] = e);
+  const anns = ANN.map(a => {
+    const g = el(gA,'g',{}), bg = el(g,'rect',{fill:INK, 'fill-opacity':.82});
+    a.lines.forEach((ln,i) => el(g,'text',{x:a.x, y:a.y + i*23, 'font-size':19, fill:BONE}, ln));
+    return {g, bg, start: byK[a.at].start + 0.35};
+  });
+  el(svg,'text',{x:72, y:728, 'font-size':14, 'font-weight':700, 'letter-spacing':'2', fill:'#5d5d5a'}, 'CIRCLES SIZED BY MARKET VALUE');
+  function fitBg(g, bg, pad) {
+    const b = [...g.querySelectorAll('text')].map(x => x.getBBox());
+    const x0 = Math.min(...b.map(r => r.x)), y0 = Math.min(...b.map(r => r.y)), x1 = Math.max(...b.map(r => r.x + r.width)), y1 = Math.max(...b.map(r => r.y + r.height));
+    bg.setAttribute('x', x0-pad); bg.setAttribute('y', y0-pad*.6); bg.setAttribute('width', x1-x0+pad*2); bg.setAttribute('height', y1-y0+pad*1.2);
+  }
+  const [s1,s2,s3] = ['s1','s2','s3'].map(i => document.getElementById(i));
+  CUSTOM['circular-economy'] = t => {
+    nodes.forEach((o,k) => {
+      const u = prog(t, 0.75 + k*0.07, 0.3), on = u >= 1 || (u > 0 && hash(Math.floor(t*30), k+60) < .3 + u);
+      const s = .9 + .1*expo(u), tr = `translate(${o.n.x} ${o.n.y}) scale(${s}) translate(${-o.n.x} ${-o.n.y})`;
+      o.c.setAttribute('opacity', on ? 1 : 0); o.c.setAttribute('transform', tr);
+      o.g.setAttribute('opacity', on ? 1 : 0);
+      if (o.bg) fitBg(o.g, o.bg, 5);
+    });
+    edges.forEach(e => {
+      const u = expo(prog(t, e.start, 0.42));
+      e.p.setAttribute('stroke-dashoffset', 1 - u);
+      u > .96 ? e.p.setAttribute('marker-end', `url(#w-${e.type})`) : e.p.removeAttribute('marker-end');
+      // money keeps moving round the network once it's drawn
+      if (t > e.start + 0.5 && t > 4.8) {
+        const L = e.p.getTotalLength(), d = ((t - 4.8) * 230 + e.k * 97) % L, pt = e.p.getPointAtLength(d);
+        e.dot.setAttribute('cx', pt.x); e.dot.setAttribute('cy', pt.y); e.dot.setAttribute('opacity', 1);
+      } else e.dot.setAttribute('opacity', 0);
+    });
+    anns.forEach((a,k) => {
+      const u = prog(t, a.start, 0.3), on = u >= 1 || (u > 0 && hash(Math.floor(t*30), k+80) < .3 + u);
+      a.g.setAttribute('opacity', on ? 1 : 0);
+      fitBg(a.g, a.bg, 8);
+    });
+    const a1 = prog(t, 5.7, .9), a2 = prog(t, 6.0, .8), a3 = prog(t, 6.3, .8);
+    s1.textContent = a1 >= 1 ? '€4.4BN' : scramble('€4.4BN', a1, t, 3);
+    s2.textContent = a2 >= 1 ? '€13' : scramble('€13', a2, t, 4);
+    s3.textContent = a3 >= 1 ? '3M' : scramble('3M', a3, t, 5);
+  };
+  window.DURATION['circular-economy'] = 11;
 })();
 
 // --- 4: dominoes ---
