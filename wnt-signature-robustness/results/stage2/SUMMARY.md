@@ -8,7 +8,7 @@ Run 2026-12-19. Decisions follow `ANALYSIS_PLAN.md` section 6.2, plus the clarif
 
 | Signature | Basal vs non-basal AUC: TCGA / METABRIC / SCAN-B | Subtype order (all 3 cohorts) | R1 + R2 in METABRIC, SCAN-B | Verdict |
 |---|---|---|---|---|
-| Hallmark WNT/β-catenin | **0.81** [0.78–0.85] / **0.70** [0.66–0.74] / **0.79** [0.77–0.82] | Basal > LumA > Her2 > LumB (identical, τ = 1) | ✔ ✔ | **REPLICATES** |
+| Hallmark WNT/β-catenin | **0.81** [0.78–0.84] / **0.70** [0.66–0.74] / **0.79** [0.77–0.82] | Basal > LumA > Her2 > LumB (identical, τ = 1) | ✔ ✔ | **REPLICATES** |
 | Direct targets | **0.33** [0.28–0.38] / **0.34** [0.30–0.38] / **0.38** [0.35–0.41] | LumA highest, Basal lowest (τ = 1 and 0.67) | ✔ ✔ | **REPLICATES** |
 
 All six B1 tests are significant after Holm correction (largest p = 1.5e-12).

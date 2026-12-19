@@ -46,11 +46,17 @@ STAGE2 = expand(f"{RES}/stage2/{{f}}", f=[
     "subtype_order.tsv", "replication.tsv", "verdict.tsv", "signature_agreement.tsv",
     "fig_subtypes.png", "fig_b1_auc.png", "fig_subtype_order.png"])
 
+STAGE3 = expand(f"{RES}/stage3/{{f}}", f=[
+    "method_agreement.tsv", "conclusions_by_method.tsv", "leave_one_out.tsv", "leave_one_out_summary.tsv",
+    "random_null_b1.tsv", "random_null_b1_summary.tsv", "hallmark_partition.tsv",
+    "fig_random_null_b1.png", "fig_partition.png", "fig_leave_one_out.png"])
+
 rule all:
     input:
         f"{RES}/download_manifest.tsv",
         STAGE1,
-        STAGE2
+        STAGE2,
+        STAGE3
 
 # ---------------------------------------------------------------- downloads (bash)
 rule download_datahub:
@@ -256,3 +262,40 @@ rule stage2_figures:
         order = f"{RES}/stage2/fig_subtype_order.png"
     log: f"{LOG}/stage2_figures.log"
     script: "scripts/stage2_figures.R"
+
+# ---------------------------------------------------------------- Stage 3: robustness
+ALL_COHORTS = ["ucec"] + BREAST
+
+rule stage3_stats:
+    input:
+        gene_sets = f"{RES}/gene_sets.tsv",
+        ucec_groups = f"{RES}/stage1/sample_groups.tsv",
+        stage1_primary = f"{RES}/stage1/primary_tests.tsv",
+        b1 = f"{RES}/stage2/b1_basal_vs_rest.tsv",
+        **{f"{k}_expr": f"{DER}/{k}/expr.rds" for k in ALL_COHORTS},
+        **{f"{k}_scores": f"{RES}/scores/{k}_scores.tsv" for k in ALL_COHORTS},
+        **{f"{k}_samples": f"{RES}/stage2/{k}_samples.tsv" for k in BREAST}
+    output:
+        agreement = f"{RES}/stage3/method_agreement.tsv",
+        conclusions = f"{RES}/stage3/conclusions_by_method.tsv",
+        loo = f"{RES}/stage3/leave_one_out.tsv",
+        loo_summary = f"{RES}/stage3/leave_one_out_summary.tsv",
+        null = f"{RES}/stage3/random_null_b1.tsv",
+        null_summary = f"{RES}/stage3/random_null_b1_summary.tsv",
+        partition = f"{RES}/stage3/hallmark_partition.tsv"
+    threads: MAXC
+    log: f"{LOG}/stage3_stats.log"
+    script: "scripts/stage3_stats.R"
+
+rule stage3_figures:
+    input:
+        null = f"{RES}/stage3/random_null_b1.tsv",
+        null_summary = f"{RES}/stage3/random_null_b1_summary.tsv",
+        partition = f"{RES}/stage3/hallmark_partition.tsv",
+        loo = f"{RES}/stage3/leave_one_out.tsv"
+    output:
+        null = f"{RES}/stage3/fig_random_null_b1.png",
+        partition = f"{RES}/stage3/fig_partition.png",
+        loo = f"{RES}/stage3/fig_leave_one_out.png"
+    log: f"{LOG}/stage3_figures.log"
+    script: "scripts/stage3_figures.R"

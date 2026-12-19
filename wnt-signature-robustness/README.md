@@ -13,7 +13,7 @@ The full pre-registered design (gene sets, comparisons, statistics, failure crit
 | 0 | Environment, verified data sources, analysis plan | done |
 | 1 | Positive control: CTNNB1 exon 3 hotspot vs wild-type in TCGA-UCEC | done: both signatures PASS ([summary](results/stage1/SUMMARY.md)) |
 | 2 | Breast subtype pattern: TCGA-BRCA → METABRIC, SCAN-B | done: both signatures REPLICATE, in opposite directions ([summary](results/stage2/SUMMARY.md)) |
-| 3 | Robustness | not started |
+| 3 | Robustness (methods, leave-one-gene-out, random gene sets, Hallmark partition) | done: Stage 1 robust; breast patterns stable but only weakly specific ([summary](results/stage3/SUMMARY.md)) |
 | 4 | Write-up | not started |
 
 ## Layout
