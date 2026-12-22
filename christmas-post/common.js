@@ -16,6 +16,15 @@ function headline(lines, size, y, dy = () => 0) {
     ctx.fillText(l, 80, y + i * size * 1.09 + dy(i));
   });
 }
+const SOFT = '#e0605a', GRID = '#5a1e20';               // secondary text, gridlines
+// Small label. Throws if it would leave the 60px safe margins.
+function text(s, x, y, size, { weight = 500, color = SOFT, align = 'left' } = {}) {
+  ctx.font = `${weight} ${size}px "Space Grotesk"`; ctx.fillStyle = color; ctx.textAlign = align;
+  const w = ctx.measureText(s).width, left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  if (left < 60 || left + w > 1020) throw new Error('label outside the margins: ' + s);
+  ctx.fillText(s, x, y);
+}
+const fade = (t, t0, d = 0.5) => clamp((t - t0) / d, 0, 1);
 function clear(bg = C.bg) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = ctx.lineCap = 'round';
   ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1440);

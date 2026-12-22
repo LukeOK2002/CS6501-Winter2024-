@@ -1,6 +1,5 @@
 // Slide 4: "Jolliness over time" draws itself like a stock ticker, down to just above the threshold.
 const TITLE = ['As a result, researchers', 'have estimated that this is', 'the last Christmas that will', 'feel truly festive.'];
-const SOFT = '#e0605a', GRID = '#5a1e20';               // secondary text, gridlines
 const LIMIT = 15, FINAL = 17, STEPS = 20;               // STEPS = wiggles per year
 const ANCHORS = [[1990, 86], [1991, 90], [1992, 87], [1994, 79], [1996, 71], [1998, 64], [2000, 58.5], [2001, 57], [2002, 57.5], [2003, 57],
   [2004, 60], [2005, 65], [2006, 63], [2007, 61], [2008, 57], [2009, 45], [2010, 38], [2012, 33], [2014, 31], [2016, 27.5], [2018, 25],
@@ -33,14 +32,6 @@ function valueAt(yr) {
   const f = (yr - 1990) * STEPS, i = Math.floor(f);
   return DATA[i][1] + (DATA[i + 1][1] - DATA[i][1]) * (f - i);
 }
-function text(s, x, y, size, { weight = 500, color = SOFT, align = 'left' } = {}) {
-  ctx.font = `${weight} ${size}px "Space Grotesk"`; ctx.fillStyle = color; ctx.textAlign = align;
-  const w = ctx.measureText(s).width, left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
-  if (left < 60 || left + w > 1020) throw new Error('label outside the margins: ' + s);
-  ctx.fillText(s, x, y);
-}
-const fade = (t, t0, d = 0.5) => clamp((t - t0) / d, 0, 1);
-
 window.DURATION = 11.5; window.COVER = 11;
 window.SEEK = t => {
   clear();
