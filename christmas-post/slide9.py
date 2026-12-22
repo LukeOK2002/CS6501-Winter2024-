@@ -20,12 +20,10 @@ def stubble(skin, f=.24):
 
 
 MAN = spec('#f4b8a2', '#3a1012', 'short', '#7a2a2b', **stubble('#f4b8a2', .2))
-MATE = spec('#e39a83', '#4a1a18', 'bald', '#2c0a0d', **stubble('#e39a83', .3))
-REGULARS = [  # x, head y, head radius, spec, features
-    (128, 742, 84, spec('#d98d77', '#5a201d', 'short', '#64201f', beard=True), dict(scar=(-.42, -.05, 70), lines=1)),
-    (540, 706, 82, spec('#8e4636', '#1f0709', 'buzz', '#a13a36', **stubble('#8e4636', .4)), dict(patch=1, lines=1)),
-    (950, 738, 88, spec('#f0ad97', '#c9786a', 'bald', '#7e2b2a', beard=True, beardc=hx('#d9a090')), dict(scar=(.5, .28, -60), lines=1, nose=1)),
-    (262, 912, 92, spec('#eba38d', '#2a0a0d', 'buzz', '#491417', **stubble('#eba38d', .32)), dict(scar=(.44, .02, 80), lines=1, nose=1, tooth=1)),
+MATE = spec('#f2b09b', '#c08478', 'short', '#3a1216', **stubble('#f2b09b', .12))
+REGULARS = [  # x, head y, head radius, spec: ordinary men who have had a long year
+    (540, 716, 84, spec('#f6baa5', '#7a3428', 'short', '#8f3431', glasses=True, **stubble('#f6baa5', .12))),
+    (258, 892, 92, spec('#ffc6b2', '#b8452f', 'short', '#5c1d1e', beard=True)),
 ]
 WIFE = spec('#ffcdb9', '#a5302c', 'long', '#f07a6a')
 SON = spec('#f7bca6', '#3a1012', 'short', '#ffb8a4')
@@ -34,41 +32,20 @@ GIRL = spec('#ffcdb9', '#7d2523', 'bun', '#d5453f')
 UP = ((-.98, -2.0), (-.72, -1.3)), ((.98, -2.0), (.72, -1.3))   # arms at the sides
 
 
-def weather(cv, x, y, r, sp, bags=0, scar=None, lines=0, patch=0, nose=0, tooth=0):
-    """What the years have done: bags, wrinkles, scars, a flattened nose."""
+def weather(cv, x, y, r, sp, bags=1.0):
+    """Tired eyes: bags underneath, and a couple of faint lines on the forehead. bags = how bad it is."""
     ln = dark(sp['skin'], .42)
-    if bags or lines:
-        for s in (-1, 1):
-            ex, ey = x + s * .34 * r, y + .06 * r
-            for k in range(2 if bags else 1):
-                p = skia.Path(); w, d = (.15 + .03 * k) * r, (.17 + .085 * k) * r
-                p.moveTo(ex - w, ey + d - .03 * r); p.quadTo(ex, ey + d + .11 * r, ex + w, ey + d - .03 * r)
-                cv.drawPath(p, paint(ln, 230 if not k else 130, stroke=.045 * r))
-            if bags:
-                p = skia.Path(); p.addOval(R(ex - .16 * r, ey + .06 * r, ex + .16 * r, ey + .25 * r))
-                cv.drawPath(p, paint('#7d2740', 80, blur=.03 * r))
-    if lines:
-        for k, w in ((0, .3), (1, .22)):
-            p = skia.Path(); yy = y - (.5 + .13 * k) * r
-            p.moveTo(x - w * r, yy); p.quadTo(x, yy - .05 * r, x + w * r, yy); cv.drawPath(p, paint(ln, 170, stroke=.035 * r))
-        for s in (-1, 1):
-            cv.drawPath(poly([(x + s * .2 * r, y + .24 * r), (x + s * .31 * r, y + .42 * r)], False), paint(ln, 190, stroke=.035 * r))
-            for k in (-1, 1):
-                cv.drawPath(poly([(x + s * .56 * r, y + (.05 + .03 * k) * r), (x + s * .68 * r, y + (.05 + .09 * k) * r)], False), paint(ln, 160, stroke=.03 * r))
-    if nose:
-        p = skia.Path(); p.moveTo(x - .02 * r, y + .02 * r); p.lineTo(x + .07 * r, y + .12 * r); p.lineTo(x - .02 * r, y + .24 * r); p.lineTo(x + .1 * r, y + .25 * r)
-        cv.drawPath(p, paint(ln, 230, stroke=.05 * r))
-    if scar:
-        sx, sy, a = scar; cv.save(); cv.translate(x + sx * r, y + sy * r); cv.rotate(a)
-        cv.drawPath(poly([(-.27 * r, 0), (.27 * r, 0)], False), paint('#b8322f', stroke=.055 * r))
-        for k in (-.16, 0, .16):
-            cv.drawPath(poly([(k * r, -.075 * r), (k * r, .075 * r)], False), paint('#b8322f', stroke=.035 * r))
-        cv.restore()
-    if patch:
-        cv.drawPath(poly([(x - .93 * r, y - .3 * r), (x + .9 * r, y - .02 * r)], False), paint('#1b0508', stroke=.06 * r))
-        cv.drawPath(rrp(x - .52 * r, y - .14 * r, x - .14 * r, y + .24 * r, .15 * r), paint('#1b0508'))
-    if tooth:
-        cv.drawRect(R(x + .02 * r, y + .4 * r, x + .09 * r, y + .5 * r), paint(CREAM))
+    for s in (-1, 1):
+        ex, ey = x + s * .34 * r, y + .06 * r
+        for k in range(2 if bags >= 1 else 1):
+            p = skia.Path(); w, d = (.15 + .03 * k) * r, (.17 + .085 * k) * r
+            p.moveTo(ex - w, ey + d - .03 * r); p.quadTo(ex, ey + d + .11 * r, ex + w, ey + d - .03 * r)
+            cv.drawPath(p, paint(ln, (130 if k else 230) * min(1, bags), stroke=.045 * r))
+        p = skia.Path(); p.addOval(R(ex - .16 * r, ey + .06 * r, ex + .16 * r, ey + .25 * r))
+        cv.drawPath(p, paint('#7d2740', 80 * bags, blur=.03 * r))
+    if bags < 1:
+        p = skia.Path(); yy = y - .44 * r
+        p.moveTo(x - .2 * r, yy); p.quadTo(x, yy - .04 * r, x + .2 * r, yy); cv.drawPath(p, paint(ln, 90, stroke=.03 * r))
 
 
 def crown(cv, x, y, r, c, tilt=0):
@@ -306,15 +283,15 @@ def pub(cv, t):
         shaded(cv, poly([(x - 26, 515), (x + 26, 515), (x + 66, 572), (x - 66, 572)]), '#d5453f', dx=-8, dy=0)
         cv.drawPath(op(x - 27, 560, x + 27, 590), paint('#fff0e8')); cv.restore()
     nudge = ease(prog(t, 5.7, 6.1)) * (1 - ease(prog(t, 6.9, 7.3)))      # the mate tips his head towards the gents
-    for i, (x, hy, r, sp, feat) in enumerate(REGULARS):
+    for i, (x, hy, r, sp) in enumerate(REGULARS):
         b = 5 * sin(s * 2.1 + i * 1.7); yf = hy + 3.85 * r + b
-        laugh = (.5 + .5 * sin(s * 9 + i)) * (1 if i in (0, 3) else 0) * prog(math.sin(s * 1.6 + i), .1, .6)
-        f = dict(eyes='open', squint=.75, look=((540 - x) / 420, .5), brows=((17, -.05), (17, -.05)), mouth=.25 if i % 2 else -.45, blush=.5, blushc=(200, 50, 50), mopen=.75 * laugh)
+        laugh = (.5 + .5 * sin(s * 9 + i)) * prog(math.sin(s * 1.6 + i * 2), .1, .6)
+        f = dict(eyes='open', squint=.5, look=((528 - x) / 300, .6), brows=((-4, 0), (-4, 0)), mouth=.35, blush=.8, blushc=(225, 60, 60), mopen=.6 * laugh)
         lift = ease(prog(math.sin(s * 1.5 + i * 2), .55, .95)) * .5
         side = 1 if x < 540 else -1
         hnd = (side * -.72, -2.05 - lift)
         arms = [((-.98, -2.1), hnd), ((.98, -2.1), (.62, -1.5))] if side > 0 else [((-.98, -2.1), (-.62, -1.5)), ((.98, -2.1), hnd)]
-        adult(cv, x, yf, r, sp, t, full=False, face=f, arms=arms, feat=dict(feat, tooth=laugh > .3 and feat.get('tooth', 0)), tilt=side * 5 + 2 * sin(s * 2 + i),
+        adult(cv, x, yf, r, sp, t, full=False, face=f, arms=arms, feat=dict(bags=.85), tilt=side * 3 + 2 * sin(s * 2 + i),
               held=lambda c, X=x + hnd[0] * r, Y=yf + hnd[1] * r: mini_pint(c, X, Y + 46, .95, 7 * sin(s * 6)))
     # the man, out of place in the middle
     r = 92; yf = 964 + 3.85 * r
@@ -324,15 +301,15 @@ def pub(cv, t):
     # his new friend
     x, hy = 806, 916; yf = hy + 3.85 * r
     thumb = lerp2((.62, -1.6), (1.12, -3.05 + .1 * sin(t * 10)), nudge)
-    f = dict(eyes='open', squint=.6, look=(-1, 0), brows=((16, -.04), (4, .08 + .06 * nudge)), mouth=.55, blush=.4, blushc=(200, 50, 50))
-    adult(cv, x, yf, r, MATE, t, full=False, face=f, feat=dict(scar=(-.46, .06, 78), lines=1, nose=1), tilt=-3 + 11 * nudge, arms=(((-.98, -2.1), (-.6, -1.5)), (lerp2((.98, -2.1), (1.3, -2.2), nudge), thumb)))
+    f = dict(eyes='open', squint=.5, look=(-1, .2), brows=((-4, 0), (-4, .02 + .08 * nudge)), mouth=.45, blush=.8, blushc=(225, 60, 60))
+    adult(cv, x, yf, r, MATE, t, full=False, face=f, feat=dict(bags=.85), tilt=-3 + 11 * nudge, arms=(((-.98, -2.1), (-.6, -1.5)), (lerp2((.98, -2.1), (1.3, -2.2), nudge), thumb)))
     if nudge > .3:
         hx_, hy_ = x + thumb[0] * r, yf + thumb[1] * r
         cv.drawPath(poly([(hx_, hy_), (hx_ + 30, hy_ - 12)], False), paint(MATE['skin'], stroke=15))
     # table
     shaded(cv, rrp(-60, 1186, W + 60, 1236, 14), '#a5443a', dx=0, dy=-16)
     cv.drawRect(R(-60, 1232, W + 60, 1500), paint(shader=lin(0, 1232, 0, 1440, ['#5a1d1b', '#2a080b'])))
-    for x, k in ((92, 1.0), (398, .9), (690, 1.0), (1000, .95)):
+    for x, k in ((70, .95), (398, .9), (690, 1.0), (1000, .95)):
         mini_pint(cv, x, 1214, k, 2 * sin(s * 2 + x))
     for i in range(7):                                  # stale air
         u = (s * .07 + i * .37) % 1
@@ -369,7 +346,7 @@ def gents(cv, t):
     shaded(cv, rrp(660, 846, 740, 952, 12), CREAM, dx=-6, dy=-5); shaded(cv, op(642, 950, 758, 1010), CREAM, dx=-5, dy=-6)
     shaded(cv, poly([(668, 996), (732, 996), (724, floor), (676, floor)]), '#e8b3a2', dx=-6, dy=0)
     # who is where: each man walks across, turns, and steps in
-    acts = [(MATE, 300, 8.0, 8.95, 9.45, 52, dict(scar=(-.46, .06, 78), lines=1, nose=1), dict(eyes='open', squint=.6, look=(.8, 0), brows=((16, -.04),) * 2, mouth=.5, blush=.4)),
+    acts = [(MATE, 300, 8.0, 8.95, 9.45, 52, dict(bags=.85), dict(eyes='open', squint=.5, look=(.8, 0), brows=((-4, 0),) * 2, mouth=.35, blush=.8, blushc=(225, 60, 60))),
             (MAN, 20, 8.35, 9.75, 10.3, -52, dict(bags=1), dict(TIRED, look=(.7, .3)))]
     def walker(i, inside):
         sp, x0, a, b, c, off, feat, f = acts[i]
