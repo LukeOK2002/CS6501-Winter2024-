@@ -1,11 +1,10 @@
-"""Slide 9: a joyless man leaves his family for the pub, then follows another man into a toilet stall.
-Three scenes of four seconds, Kurzgesagt-style, in the carousel's reds. See kzred.py to run it."""
-import math, random
+"""Slide 9: a joyless man leaves his family, then follows another man into a stall in a pub toilet.
+Two scenes of four seconds, Kurzgesagt-style, in the carousel's reds. See kzred.py to run it."""
+import math
 from kzred import *
 
-NAME, DUR = 'christmas-09-st-stephens', 12.0
+NAME, DUR = 'christmas-09-st-stephens', 8.0
 TITLE = ['Going out on', 'St. Stephen’s Day is', 'also becoming a', 'worrying trend.']
-rs = random.Random(9)
 sin, cos, pi = math.sin, math.cos, math.pi
 
 
@@ -22,10 +21,6 @@ def stubble(skin, f=.24):
 MAN = spec('#f4b8a2', '#3a1012', 'short', '#7a2a2b', **stubble('#f4b8a2', .2))
 MATE = spec('#f2b09b', '#c08478', 'short', '#3a1216', **stubble('#f2b09b', .12))
 GLUM = dict(eyes='open', squint=.55, brows=((-10, 0), (-10, 0)), mouth=-.38, blush=.5, blushc=(225, 60, 60))
-REGULARS = [  # x, head y, head radius, spec: ordinary men who have had a long year
-    (540, 716, 84, spec('#f6baa5', '#7a3428', 'short', '#8f3431', glasses=True, **stubble('#f6baa5', .12))),
-    (258, 892, 92, spec('#ffc6b2', '#b8452f', 'short', '#5c1d1e', beard=True)),
-]
 WIFE = spec('#ffcdb9', '#a5302c', 'long', '#f07a6a')
 SON = spec('#f7bca6', '#3a1012', 'short', '#ffb8a4')
 GIRL = spec('#ffcdb9', '#7d2523', 'bun', '#d5453f')
@@ -263,68 +258,13 @@ def home(cv, t):
     glow(cv, 172, 1000, 620, '#ff9a7c', 46, mid=1)
 
 
-# ================================================================ scene 2: pub
-BOTTLES = [(rs.uniform(.75, 1.15), rs.choice(['#d5453f', '#8f2e2f', '#ff8f7a', '#5a1a1b', '#e8a08c'])) for _ in range(40)]
-
-
-def pub(cv, t):
-    s = t - 4
-    cv.translate(0, 64)
-    cv.drawRect(R(-100, 0, W + 100, 1500), paint(shader=lin(0, 400, 0, 1200, ['#3d1012', '#541a1a'])))
-    for i in range(10):                                 # panelling
-        cv.drawPath(rrp(i * 120 - 48, 860, i * 120 + 56, 1200, 6), paint('#451416'))
-    for row, y in enumerate((610, 760)):
-        shaded(cv, rrp(-40, y, W + 40, y + 16, 4), '#8a352d', dx=0, dy=-5)
-        for i in range(20):
-            k, c = BOTTLES[row * 20 + i]; x = 20 + i * 56
-            shaded(cv, rrp(x - 13, y - 62 * k, x + 13, y, 6), c, dx=-5, dy=0); cv.drawPath(rrp(x - 5, y - 92 * k, x + 5, y - 56 * k, 3), paint(dark(c, .2)))
-    for x in (238, 842):                                # lamps
-        a = 1.6 * sin(t * 1.3 + x)
-        cv.save(); cv.rotate(a, x, 380)
-        cv.drawPath(poly([(x, 380), (x, 520)], False), paint('#1b0508', stroke=6))
-        glow(cv, x, 575, 330, '#ff9a7c', 120, mid=1)
-        shaded(cv, poly([(x - 26, 515), (x + 26, 515), (x + 66, 572), (x - 66, 572)]), '#d5453f', dx=-8, dy=0)
-        cv.drawPath(op(x - 27, 560, x + 27, 590), paint('#fff0e8')); cv.restore()
-    nudge = ease(prog(t, 5.7, 6.1)) * (1 - ease(prog(t, 6.9, 7.3)))      # the mate tips his head towards the gents
-    for i, (x, hy, r, sp) in enumerate(REGULARS):
-        b = 7 * sin(s * 1.3 + i * 1.7); yf = hy + 3.85 * r + b
-        f = dict(GLUM, look=((528 - x) / 500, .7))
-        lift = .06 * sin(s * 1.3 + i)
-        side = 1 if x < 540 else -1
-        hnd = (side * -.72, -2.05 - lift)
-        arms = [((-.98, -2.1), hnd), ((.98, -2.1), (.62, -1.5))] if side > 0 else [((-.98, -2.1), (-.62, -1.5)), ((.98, -2.1), hnd)]
-        adult(cv, x, yf, r, sp, t, full=False, face=f, arms=arms, feat=dict(bags=.85), tilt=side * 3 + 1.2 * sin(s * 1.1 + i),
-              held=lambda c, X=x + hnd[0] * r, Y=yf + hnd[1] * r: mini_pint(c, X, Y + 46, .95, 2 * sin(s * 3)))
-    # the man, out of place in the middle
-    r = 92; yf = 964 + 3.85 * r
-    f = dict(TIRED, look=(1.0 * nudge, .8 - .9 * nudge), mouth=-.5)
-    adult(cv, 528, yf, r, MAN, t, full=False, face=f, feat=dict(bags=1), arms=(((-.95, -2.0), (-.3, -1.72)), ((.95, -2.0), (.3, -1.72))),
-          held=lambda c: mini_pint(c, 528, 1192, 1.12, 1.5 * sin(s * 3)))
-    # his new friend
-    x, hy = 806, 916; yf = hy + 3.85 * r
-    thumb = lerp2((.62, -1.6), (1.12, -3.05 + .1 * sin(t * 10)), nudge)
-    f = dict(GLUM, look=(-.9, .9 - .8 * nudge))
-    adult(cv, x, yf, r, MATE, t, full=False, face=f, feat=dict(bags=.85), tilt=-3 + 11 * nudge, arms=(((-.98, -2.1), (-.6, -1.5)), (lerp2((.98, -2.1), (1.3, -2.2), nudge), thumb)))
-    if nudge > .3:
-        hx_, hy_ = x + thumb[0] * r, yf + thumb[1] * r
-        cv.drawPath(poly([(hx_, hy_), (hx_ + 30, hy_ - 12)], False), paint(MATE['skin'], stroke=15))
-    # table
-    shaded(cv, rrp(-60, 1186, W + 60, 1236, 14), '#a5443a', dx=0, dy=-16)
-    cv.drawRect(R(-60, 1232, W + 60, 1500), paint(shader=lin(0, 1232, 0, 1440, ['#5a1d1b', '#2a080b'])))
-    for x, k in ((70, .95), (398, .9), (690, 1.0), (1000, .95)):
-        mini_pint(cv, x, 1214, k, 2 * sin(s * 2 + x))
-    for i in range(7):                                  # stale air
-        u = (s * .07 + i * .37) % 1
-        cv.drawCircle((i * 217) % W + 60 * sin(u * 6 + i), 900 - 420 * u, 90 + 60 * u, paint('#ffb295', 15 * sin(pi * u), blur=30))
-
-
-# ================================================================ scene 3: the gents
+# ================================================================ scene 2: the gents, in the pub
 STALL = (560, 838)
-T_SHUT = 10.62
+T_SHUT = 6.62
 
 
 def gents(cv, t):
-    flick = .55 if (10.95 < t < 11.02 or 11.12 < t < 11.17 or 8.5 < t < 8.56) else 1
+    flick = .55 if (6.95 < t < 7.02 or 7.12 < t < 7.17 or 4.5 < t < 4.56) else 1
     floor, top, gap = 1160, 610, 1066
     cv.drawRect(R(-100, 0, W + 100, floor), paint(shader=lin(0, 440, 0, floor, ['#5b1c1d', '#90393a'])))
     for y in range(470, floor, 58):
@@ -339,6 +279,10 @@ def gents(cv, t):
         cv.drawPath(poly([(x - 40, 800), (x + 6, 740)], False), paint('#ffffff', 40, stroke=9))
         shaded(cv, rrp(x - 62, 948, x + 62, 1000, 24), CREAM, dx=-5, dy=-7); shaded(cv, rrp(x - 15, 994, x + 15, 1080, 6), '#d9a090', dx=-5, dy=0)
         cv.drawPath(poly([(x, 950), (x, 924), (x + 16, 924)], False), paint('#d9a090', stroke=9))
+    # somebody's pints, left by the taps, and the sign you find in an Irish pub ("fir" = men)
+    mini_pint(cv, 380, 952, .66); mini_pint(cv, 74, 952, .66)
+    shaded(cv, rrp(163, 600, 287, 668, 9), '#3d1113', dx=-3, dy=-4); cv.drawPath(rrp(170, 607, 280, 661, 5), paint('#d9a090', stroke=2.5))
+    text(cv, 'FIR', 225, 634, font('bold', 38), CREAM, track=4)
     # tube light
     glow(cv, 540, 545, 520, '#ffc9b5', 105 * flick, mid=1)
     shaded(cv, rrp(330, 520, 750, 546, 8), '#7d2b2a', dx=0, dy=-5); cv.drawPath(rrp(350, 540, 730, 556, 8), paint(mix('#a5443a', '#fff0e8', flick)))
@@ -348,8 +292,8 @@ def gents(cv, t):
     shaded(cv, rrp(660, 846, 740, 952, 12), CREAM, dx=-6, dy=-5); shaded(cv, op(642, 950, 758, 1010), CREAM, dx=-5, dy=-6)
     shaded(cv, poly([(668, 996), (732, 996), (724, floor), (676, floor)]), '#e8b3a2', dx=-6, dy=0)
     # who is where: each man walks across, turns, and steps in
-    acts = [(MATE, 300, 8.0, 8.95, 9.45, 52, dict(bags=.85), dict(GLUM, look=(.7, .5))),
-            (MAN, 20, 8.35, 9.75, 10.3, -52, dict(bags=1), dict(TIRED, look=(.7, .3)))]
+    acts = [(MATE, 300, 4.0, 4.95, 5.45, 52, dict(bags=.85), dict(GLUM, look=(.7, .5))),
+            (MAN, 20, 4.35, 5.75, 6.3, -52, dict(bags=1), dict(TIRED, look=(.7, .3)))]
     def walker(i, inside):
         sp, x0, a, b, c, off, feat, f = acts[i]
         if (t >= b) != inside:
@@ -384,7 +328,7 @@ def gents(cv, t):
 # ================================================================ frame
 def subtitle_in(cv, t):
     """Two lines at the foot of the picture, with "not" underlined as it lands."""
-    a = eout(prog(t, 8.35, 8.85))
+    a = eout(prog(t, 4.3, 4.7))
     if a <= 0:
         return
     cv.drawRect(R(0, 1170, W, H), paint(shader=lin(0, 1170, 0, H, [('#1b0508', 0), ('#1b0508', 215 * a), ('#1b0508', 235 * a)], [0, .45, 1])))
@@ -395,7 +339,7 @@ def subtitle_in(cv, t):
         cv.drawString(s, x, y, f, paint('#ffffff', 255 * a))
         if not i:
             x0 = x + f.measureText('This is '); x1 = x0 + f.measureText('not')
-            u = ease(prog(t, 8.95, 9.3))
+            u = ease(prog(t, 4.65, 4.9))
             if u:
                 cv.drawPath(poly([(x0, y + 15), (lerp(x0, x1, u), y + 15)], False), paint(LINE, stroke=8))
 
@@ -419,11 +363,9 @@ def wipe(cv, t, at, x, y, scene):
 def draw(cv, t, fi):
     if t < 4.4:
         shot(cv, home, t, 0, 800, 1150, .06)
-    if t < 8.4:
-        wipe(cv, t, 4, 950, 1030, lambda: shot(cv, pub, t, 4, 560, 960, .06))
     k = max(0, 1 - (t - T_SHUT) / .35) ** 2 if t >= T_SHUT else 0
     cv.save(); cv.translate(8 * k * sin(t * 80), 0)
-    wipe(cv, t, 8, 806, 900, lambda: shot(cv, gents, t, 8, 699, 900, .05))
+    wipe(cv, t, 4, 950, 1030, lambda: shot(cv, gents, t, 4, 699, 900, .05))
     cv.restore()
     vignette(cv, 120, cy=860)
     title(cv, TITLE)
@@ -431,4 +373,4 @@ def draw(cv, t, fi):
 
 
 if __name__ == '__main__':
-    main(NAME, DUR, draw, 6.4)
+    main(NAME, DUR, draw, 4.93)
