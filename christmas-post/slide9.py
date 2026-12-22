@@ -21,7 +21,7 @@ def stubble(skin, f=.24):
 
 MAN = spec('#f4b8a2', '#3a1012', 'short', '#7a2a2b', **stubble('#f4b8a2', .2))
 MATE = spec('#f2b09b', '#c08478', 'short', '#3a1216', **stubble('#f2b09b', .12))
-GLUM = dict(eyes='open', squint=.6, brows=((-26, .03), (-26, .03)), mouth=-1.1, blush=.5, blushc=(225, 60, 60))
+GLUM = dict(eyes='open', squint=.55, brows=((-10, 0), (-10, 0)), mouth=-.38, blush=.5, blushc=(225, 60, 60))
 REGULARS = [  # x, head y, head radius, spec: ordinary men who have had a long year
     (540, 716, 84, spec('#f6baa5', '#7a3428', 'short', '#8f3431', glasses=True, **stubble('#f6baa5', .12))),
     (258, 892, 92, spec('#ffc6b2', '#b8452f', 'short', '#5c1d1e', beard=True)),
@@ -33,7 +33,7 @@ GIRL = spec('#ffcdb9', '#7d2523', 'bun', '#d5453f')
 UP = ((-.98, -2.0), (-.72, -1.3)), ((.98, -2.0), (.72, -1.3))   # arms at the sides
 
 
-def weather(cv, x, y, r, sp, bags=1.0, tear=None):
+def weather(cv, x, y, r, sp, bags=1.0):
     """Tired eyes: bags underneath, and a couple of faint lines on the forehead. bags = how bad it is."""
     ln = dark(sp['skin'], .42)
     for s in (-1, 1):
@@ -44,13 +44,6 @@ def weather(cv, x, y, r, sp, bags=1.0, tear=None):
             cv.drawPath(p, paint(ln, (130 if k else 230) * min(1, bags), stroke=.045 * r))
         p = skia.Path(); p.addOval(R(ex - .16 * r, ey + .06 * r, ex + .16 * r, ey + .25 * r))
         cv.drawPath(p, paint('#7d2740', 80 * bags, blur=.03 * r))
-        q = hx(sp['skin'])                              # heavy lids, sloping down at the outside
-        cv.save(); cv.translate(ex, ey - .075 * r); cv.rotate(s * 20)
-        cv.drawRect(R(-.16 * r, -.13 * r, .16 * r, 0), paint(q)); cv.drawPath(poly([(-.14 * r, 0), (.14 * r, 0)], False), paint(ln, stroke=.035 * r)); cv.restore()
-    if tear is not None and 0 < tear < 1:
-        tx, ty = x + .37 * r, y + (.22 + .55 * tear) * r
-        d = skia.Path(); d.moveTo(tx, ty - .13 * r); d.cubicTo(tx + .1 * r, ty + .02 * r, tx + .07 * r, ty + .1 * r, tx, ty + .1 * r); d.cubicTo(tx - .07 * r, ty + .1 * r, tx - .1 * r, ty + .02 * r, tx, ty - .13 * r)
-        cv.drawPath(d, paint('#fff0e8', 235 * min(1, (1 - tear) * 5)))
     if bags < 1:
         p = skia.Path(); yy = y - .44 * r
         p.moveTo(x - .2 * r, yy); p.quadTo(x, yy - .04 * r, x + .2 * r, yy); cv.drawPath(p, paint(ln, 90, stroke=.03 * r))
@@ -128,7 +121,7 @@ def adult(cv, x, yf, r, sp, t, walk=0, back=False, face=None, arms=UP, held=None
     cv.restore()
 
 
-TIRED = dict(eyes='open', squint=.95, look=(0, .8), brows=((-24, .02), (-24, .02)), mouth=-1.1, blush=0)
+TIRED = dict(eyes='open', squint=.95, look=(0, .8), brows=((-13, -.01), (-13, -.01)), mouth=-.6, blush=0)
 
 
 def mini_pint(cv, x, y, s=1.0, slosh=0.0):
@@ -295,16 +288,16 @@ def pub(cv, t):
     nudge = ease(prog(t, 5.7, 6.1)) * (1 - ease(prog(t, 6.9, 7.3)))      # the mate tips his head towards the gents
     for i, (x, hy, r, sp) in enumerate(REGULARS):
         b = 7 * sin(s * 1.3 + i * 1.7); yf = hy + 3.85 * r + b
-        f = dict(GLUM, look=((528 - x) / 500, 1))
+        f = dict(GLUM, look=((528 - x) / 500, .7))
         lift = .06 * sin(s * 1.3 + i)
         side = 1 if x < 540 else -1
         hnd = (side * -.72, -2.05 - lift)
         arms = [((-.98, -2.1), hnd), ((.98, -2.1), (.62, -1.5))] if side > 0 else [((-.98, -2.1), (-.62, -1.5)), ((.98, -2.1), hnd)]
-        adult(cv, x, yf, r, sp, t, full=False, face=f, arms=arms, feat=dict(bags=.85, tear=prog(s, .6 + 1.1 * i, 2.0 + 1.1 * i)), tilt=side * 5 + 1.2 * sin(s * 1.1 + i),
+        adult(cv, x, yf, r, sp, t, full=False, face=f, arms=arms, feat=dict(bags=.85), tilt=side * 3 + 1.2 * sin(s * 1.1 + i),
               held=lambda c, X=x + hnd[0] * r, Y=yf + hnd[1] * r: mini_pint(c, X, Y + 46, .95, 2 * sin(s * 3)))
     # the man, out of place in the middle
     r = 92; yf = 964 + 3.85 * r
-    f = dict(TIRED, look=(1.0 * nudge, .8 - .9 * nudge), mouth=-1.1)
+    f = dict(TIRED, look=(1.0 * nudge, .8 - .9 * nudge), mouth=-.5)
     adult(cv, 528, yf, r, MAN, t, full=False, face=f, feat=dict(bags=1), arms=(((-.95, -2.0), (-.3, -1.72)), ((.95, -2.0), (.3, -1.72))),
           held=lambda c: mini_pint(c, 528, 1192, 1.12, 1.5 * sin(s * 3)))
     # his new friend
