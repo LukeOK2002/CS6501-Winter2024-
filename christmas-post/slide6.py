@@ -1,22 +1,10 @@
-"""Slide 6: children burn a straw effigy of Santa. Kurzgesagt-style, in the carousel's reds.
-
-  KZ=<kurzgesagt-reel skill>/scripts python3 slide6.py              -> out/christmas-06-effigy.mp4 + .png
-  KZ=... STILLS=0,2.5,8 python3 slide6.py /tmp/dir                  -> stills only
-"""
-import math, os, random, subprocess, sys
-sys.path.insert(0, os.environ['KZ'])
-import kz
-kz.H = 1440                                             # the toolkit defaults to 1920 tall reels
-kz.dark = lambda c, f=.2: kz.mix(c, (44, 6, 14), f)     # shade towards maroon, not purple
-kz.INK = (50, 10, 16)
-from kz import *
-H = 1440
-dark = kz.dark
+"""Slide 6: children burn a straw effigy of Santa. Kurzgesagt-style, in the carousel's reds. See kzred.py to run it."""
+import math, random
+from kzred import *
 
 NAME, DUR = 'christmas-06-effigy', 11.0
 TITLE = ['There have even been', 'reports of children', 'burning effigies', 'of Santa.']
-BG, FILL, DIM, LINE = '#3a0f13', '#66201f', '#a53a37', '#ff5f57'
-CREAM, STRAW, SACK, CHAR = '#ffdccd', '#f7a184', '#dc8a78', '#2a090c'
+STRAW, SACK, CHAR = '#f7a184', '#dc8a78', '#2a090c'
 EX = 540                                                # effigy / bonfire centre
 T_THROW, T_LAND, T_HAT = 1.5, 2.3, 7.1
 
@@ -309,13 +297,6 @@ def draw_kid(cv, t, i, lv):
 
 
 # ---------------------------------------------------------------- frame
-def title(cv):
-    f = font('bold', 84)
-    for i, s in enumerate(TITLE):
-        assert f.measureText(s) <= 920, s
-        cv.drawString(s, 80, 178 + i * 84 * 1.09, f, paint(LINE))
-
-
 def draw(cv, t, fi):
     lv = fire_level(t)
     z = 1 + .035 * prog(t, 0, 4.4) + .055 * ease(prog(t, 4.4, 6.0)) - .075 * ease(prog(t, 6.5, 8.0))
@@ -348,45 +329,8 @@ def draw(cv, t, fi):
         draw_kid(cv, t, i, lv)
     cv.restore()
     vignette(cv, 110, cy=800)
-    # keep the sky behind the headline calm
-    cv.drawRect(R(0, 0, W, 560), paint(shader=lin(0, 0, 0, 560, [(BG, 255), (BG, 215), (BG, 0)], [0, .72, 1])))
-    title(cv)
-
-
-def frames(times, sink):
-    surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
-    cv = surf.getCanvas()
-    for fi in times:
-        draw(cv, fi / FPS, fi)
-        grain(cv, fi, 14)
-        sink(fi, surf.makeImageSnapshot())
-
-
-def encode(part):
-    """One quarter of the video, so four can render side by side."""
-    n = int(DUR * FPS)
-    lo, hi = n * part // 4, n * (part + 1) // 4
-    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-threads', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-                          '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', f'/tmp/effigy-{part}.mp4'], stdin=subprocess.PIPE)
-    frames(range(lo, hi), lambda _, im: p.stdin.write(im.tobytes()))
-    p.stdin.close()
-    if p.wait():
-        raise SystemExit('ffmpeg failed')
+    title(cv, TITLE)
 
 
 if __name__ == '__main__':
-    if os.environ.get('STILLS'):
-        frames([round(float(s) * FPS) for s in os.environ['STILLS'].split(',')], lambda fi, im: im.save(f'{sys.argv[1]}/six-{fi:03d}.png'))
-    elif len(sys.argv) > 1:
-        encode(int(sys.argv[1]))
-    else:
-        jobs = [subprocess.Popen([sys.executable, __file__, str(i)]) for i in range(4)]
-        if any([j.wait() for j in jobs]):
-            raise SystemExit('render failed')
-        out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', NAME)
-        open('/tmp/effigy.txt', 'w').write(''.join(f"file '/tmp/effigy-{i}.mp4'\n" for i in range(4)))
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', '/tmp/effigy.txt', '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100',
-                        '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-movflags', '+faststart', out + '.mp4'], check=True)
-        frames([round(5.0 * FPS)], lambda _, im: im.save(out + '.png'))
-        print(out + '.mp4')
+    main(NAME, DUR, draw, 5.0)
