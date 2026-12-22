@@ -21,6 +21,7 @@ def stubble(skin, f=.24):
 
 MAN = spec('#f4b8a2', '#3a1012', 'short', '#7a2a2b', **stubble('#f4b8a2', .2))
 MATE = spec('#f2b09b', '#c08478', 'short', '#3a1216', **stubble('#f2b09b', .12))
+GLUM = dict(eyes='open', squint=.6, brows=((-26, .03), (-26, .03)), mouth=-1.1, blush=.5, blushc=(225, 60, 60))
 REGULARS = [  # x, head y, head radius, spec: ordinary men who have had a long year
     (540, 716, 84, spec('#f6baa5', '#7a3428', 'short', '#8f3431', glasses=True, **stubble('#f6baa5', .12))),
     (258, 892, 92, spec('#ffc6b2', '#b8452f', 'short', '#5c1d1e', beard=True)),
@@ -32,7 +33,7 @@ GIRL = spec('#ffcdb9', '#7d2523', 'bun', '#d5453f')
 UP = ((-.98, -2.0), (-.72, -1.3)), ((.98, -2.0), (.72, -1.3))   # arms at the sides
 
 
-def weather(cv, x, y, r, sp, bags=1.0):
+def weather(cv, x, y, r, sp, bags=1.0, tear=None):
     """Tired eyes: bags underneath, and a couple of faint lines on the forehead. bags = how bad it is."""
     ln = dark(sp['skin'], .42)
     for s in (-1, 1):
@@ -43,6 +44,13 @@ def weather(cv, x, y, r, sp, bags=1.0):
             cv.drawPath(p, paint(ln, (130 if k else 230) * min(1, bags), stroke=.045 * r))
         p = skia.Path(); p.addOval(R(ex - .16 * r, ey + .06 * r, ex + .16 * r, ey + .25 * r))
         cv.drawPath(p, paint('#7d2740', 80 * bags, blur=.03 * r))
+        q = hx(sp['skin'])                              # heavy lids, sloping down at the outside
+        cv.save(); cv.translate(ex, ey - .075 * r); cv.rotate(s * 20)
+        cv.drawRect(R(-.16 * r, -.13 * r, .16 * r, 0), paint(q)); cv.drawPath(poly([(-.14 * r, 0), (.14 * r, 0)], False), paint(ln, stroke=.035 * r)); cv.restore()
+    if tear is not None and 0 < tear < 1:
+        tx, ty = x + .37 * r, y + (.22 + .55 * tear) * r
+        d = skia.Path(); d.moveTo(tx, ty - .13 * r); d.cubicTo(tx + .1 * r, ty + .02 * r, tx + .07 * r, ty + .1 * r, tx, ty + .1 * r); d.cubicTo(tx - .07 * r, ty + .1 * r, tx - .1 * r, ty + .02 * r, tx, ty - .13 * r)
+        cv.drawPath(d, paint('#fff0e8', 235 * min(1, (1 - tear) * 5)))
     if bags < 1:
         p = skia.Path(); yy = y - .44 * r
         p.moveTo(x - .2 * r, yy); p.quadTo(x, yy - .04 * r, x + .2 * r, yy); cv.drawPath(p, paint(ln, 90, stroke=.03 * r))
@@ -75,11 +83,17 @@ def adult(cv, x, yf, r, sp, t, walk=0, back=False, face=None, arms=UP, held=None
     if full:
         ground_shadow(cv, x, yf + 2, r * 1.05, 120)
         legs(cv, x, y, r, sp, walk, ph)
+        if back:                                        # arms hang still at his sides, beyond the coat
+            for s in (-1, 1):
+                kz._arm(cv, [(x + s * .6 * r, y - 2.66 * r), (x + s * .92 * r, y - 2.1 * r), (x + s * .98 * r, y - 1.42 * r)], sp['top'], .32 * r)
+                hand(cv, x + s * .98 * r, y - 1.36 * r, .17 * r, sp['skin'])
         p = poly([(x - .72 * r, y - 1.9 * r), (x + .72 * r, y - 1.9 * r), (x + .86 * r, y - .72 * r), (x - .86 * r, y - .72 * r)])
         shaded(cv, p, sp['top'], dx=-.14 * r, dy=0)
         cv.drawPath(poly([(x, y - 1.5 * r), (x, y - .72 * r)], False), paint(dark(sp['top'], .5), stroke=.05 * r))
-    if walk and arms is UP:
-        k = .32 * walk * sin(ph)
+    if back:
+        arms = None
+    elif walk and arms is UP:
+        k = .2 * walk * sin(ph)
         arms = ((-.98, -2.0), (-.8 + k, -1.35)), ((.98, -2.0), (.8 + k, -1.35))
     hc = (x, y - 3.85 * r)
 
@@ -114,7 +128,7 @@ def adult(cv, x, yf, r, sp, t, walk=0, back=False, face=None, arms=UP, held=None
     cv.restore()
 
 
-TIRED = dict(eyes='open', squint=.95, look=(0, .8), brows=((-14, -.02), (-14, -.02)), mouth=-.75, blush=0)
+TIRED = dict(eyes='open', squint=.95, look=(0, .8), brows=((-24, .02), (-24, .02)), mouth=-1.1, blush=0)
 
 
 def mini_pint(cv, x, y, s=1.0, slosh=0.0):
@@ -180,19 +194,18 @@ def dog(cv, x, y, s, t, sad):
     cv.restore(); cv.restore()
 
 
-DOOR = (858, 806, 1042, 1262)
+DOOR, T_OUT = (846, 806, 1042, 1262), 2.7
 
 
-def door_leaf(cv, l, t_, r, b, op_, c, knob=1, swing=1.38):
-    """Hinged on the left; op_ 0 = shut, 1 = wide open towards us."""
-    w = (r - l) * cos(op_ * swing); k = 46 * sin(op_ * swing)
-    p = poly([(l, t_), (l + w, t_ - k * .5), (l + w, b + k * .6), (l, b)])
-    shaded(cv, p, c, dx=-6, dy=0)
+def door_leaf(cv, l, t_, r, b, op_, c, knob=1, swing=1.4, away=False):
+    """Hinged on the right, so nobody coming from the left crosses it. op_ 0 = shut, 1 = open; away = opens outwards, away from us."""
+    w = (r - l) * cos(op_ * swing); k = (-30 if away else 46) * sin(op_ * swing)
+    top, bot = lambda u: t_ - k * .5 * u, lambda u: b + k * .6 * u      # u = 0 at the hinge, 1 at the free edge
+    shaded(cv, poly([(r, t_), (r - w, top(1)), (r - w, bot(1)), (r, b)]), c, dx=-6 if w > 0 else 6, dy=0)
     for a, z in ((.1, .46), (.54, .92)):
-        q = [(l + w * u, lerp(t_ - k * .5 * u, b + k * .6 * u, v)) for u, v in ((.18, a), (.82, a), (.82, z), (.18, z))]
-        cv.drawPath(poly(q), paint(dark(c, .3)))
+        cv.drawPath(poly([(r - w * u, lerp(top(u), bot(u), v)) for u, v in ((.18, a), (.82, a), (.82, z), (.18, z))]), paint(dark(c, .3)))
     if knob:
-        cv.drawCircle(l + w * .9, (t_ + b) / 2 + 20, 9, paint(CREAM))
+        cv.drawCircle(r - w * .9, (t_ + b) / 2 + 20, 9, paint(CREAM))
 
 
 def home(cv, t):
@@ -216,27 +229,26 @@ def home(cv, t):
         cv.drawCircle(xx, yy, 15, paint(('#ff7d6c', CREAM, '#d5453f')[i % 3], stroke=7))
     # doorway
     l, tp, r, b = DOOR
-    out = ease(prog(t, 1.75, 2.35))
+    out = ease(prog(t, 2.05, 2.6))                      # opens outwards, ahead of him, and is clear before he steps through
     shaded(cv, rrp(l - 20, tp - 20, r + 20, b, 8), '#7d2b2a', dx=-6, dy=-4)
     cv.save(); cv.clipRect(R(l, tp, r, b), skia.ClipOp.kIntersect, True)
     cv.drawRect(R(l, tp, r, b), paint(shader=lin(0, tp, 0, b, ['#1d0608', '#4a1518'])))
     for i in range(10):
         cv.drawCircle(l + (i * 53) % 184, tp + 12 + (i * 37) % 150, 2, paint(CREAM, 170))
     cv.drawPath(poly([(l, b), (l + 60, b - 120), (r - 50, b - 120), (r, b)]), paint('#6d2422'))
-    gone = prog(t, 2.95, 3.9)
-    if t >= 2.95:
-        adult(cv, 950, lerp(1278, 1190, gone), 90 * lerp(.96, .62, gone), MAN, t, walk=1, back=True)
+    door_leaf(cv, *DOOR, out, '#c9574d', away=True)
+    gone = prog(t, T_OUT, 3.9)
+    if t >= T_OUT:
+        adult(cv, 944, lerp(1270, 1190, gone), 80 * lerp(1, .7, gone), MAN, t, walk=1, back=True)
     cv.restore()
-    if out < .5:
-        door_leaf(cv, *DOOR, out, '#c9574d', swing=2.05)
     tree(cv, 172, 1262, t)
     # sofa and family
     shaded(cv, rrp(276, 960, 716, 1210, 46), '#8a302e', dx=-14, dy=-8)
-    sad = ease(prog(t, 1.9, 2.7))
+    sad = ease(prog(t, 1.7, 2.5))
     look = (lerp(.8, 1, sad), lerp(-.35, .1, sad))
     for x, r, sp, c, d in ((398, 66, WIFE, '#ff8f7d', 0), (532, 50, SON, CREAM, .25), (618, 43, GIRL, '#d5453f', .4)):
         yf = 1330 if r > 60 else 1300
-        s = ease(prog(t, 1.9 + d, 2.6 + d))
+        s = ease(prog(t, 1.7 + d, 2.4 + d))
         f = dict(eyes='open', look=look, mouth=lerp(.8, -.7, s), blush=.8, brows=((-16 * s, .06),) * 2, blushc=(255, 90, 90))
         wave = ((.95, -2.2), (.62, -1.55))
         if sp is GIRL:
@@ -248,14 +260,12 @@ def home(cv, t):
     for g in ((92, 1318, 116, 92, '#e2564e', CREAM), (214, 1334, 98, 70, CREAM, '#d5453f'), (140, 1378, 132, 62, '#b93a37', '#ffb295')):
         gift(cv, *g)
     # him
-    if t < 2.95:
-        go = ease(prog(t, 1.35, 2.75)); w = min(prog(t, 1.35, 1.6), 1 - .6 * prog(t, 2.6, 2.95))
-        sigh = sin(pi * prog(t, .35, 1.25))
+    if t < T_OUT:
+        go = ease(prog(t, 1.2, 2.1)); on = prog(t, 2.45, T_OUT)
+        w = min(prog(t, 1.2, 1.4), 1 - prog(t, 1.95, 2.1)) + on
+        sigh = sin(pi * prog(t, .3, 1.15))
         f = dict(TIRED, squint=min(1.3, .95 + .35 * sigh), look=(.9 * go, .8 - .5 * go))
-        x = lerp(800, 950, go); y = lerp(1322, 1278, go)
-        adult(cv, x, y, lerp(92, 88, go), MAN, t, walk=w if t > 1.35 else 0, face=f, back=t > 2.6, feat=dict(bags=1), tilt=2.5 * sigh)
-    if out >= .5:
-        door_leaf(cv, *DOOR, out, '#c9574d', swing=2.05)
+        adult(cv, lerp(790, 944, go), lerp(lerp(1322, 1292, go), 1270, on), lerp(lerp(92, 86, go), 80, on), MAN, t, walk=w, face=f, back=t > 1.9, feat=dict(bags=1), tilt=2.5 * sigh)
     dog(cv, 672, 1402, .98, t, sad)
     glow(cv, 172, 1000, 620, '#ff9a7c', 46, mid=1)
 
@@ -284,24 +294,23 @@ def pub(cv, t):
         cv.drawPath(op(x - 27, 560, x + 27, 590), paint('#fff0e8')); cv.restore()
     nudge = ease(prog(t, 5.7, 6.1)) * (1 - ease(prog(t, 6.9, 7.3)))      # the mate tips his head towards the gents
     for i, (x, hy, r, sp) in enumerate(REGULARS):
-        b = 5 * sin(s * 2.1 + i * 1.7); yf = hy + 3.85 * r + b
-        laugh = (.5 + .5 * sin(s * 9 + i)) * prog(math.sin(s * 1.6 + i * 2), .1, .6)
-        f = dict(eyes='open', squint=.5, look=((528 - x) / 300, .6), brows=((-4, 0), (-4, 0)), mouth=.35, blush=.8, blushc=(225, 60, 60), mopen=.6 * laugh)
-        lift = ease(prog(math.sin(s * 1.5 + i * 2), .55, .95)) * .5
+        b = 7 * sin(s * 1.3 + i * 1.7); yf = hy + 3.85 * r + b
+        f = dict(GLUM, look=((528 - x) / 500, 1))
+        lift = .06 * sin(s * 1.3 + i)
         side = 1 if x < 540 else -1
         hnd = (side * -.72, -2.05 - lift)
         arms = [((-.98, -2.1), hnd), ((.98, -2.1), (.62, -1.5))] if side > 0 else [((-.98, -2.1), (-.62, -1.5)), ((.98, -2.1), hnd)]
-        adult(cv, x, yf, r, sp, t, full=False, face=f, arms=arms, feat=dict(bags=.85), tilt=side * 3 + 2 * sin(s * 2 + i),
-              held=lambda c, X=x + hnd[0] * r, Y=yf + hnd[1] * r: mini_pint(c, X, Y + 46, .95, 7 * sin(s * 6)))
+        adult(cv, x, yf, r, sp, t, full=False, face=f, arms=arms, feat=dict(bags=.85, tear=prog(s, .6 + 1.1 * i, 2.0 + 1.1 * i)), tilt=side * 5 + 1.2 * sin(s * 1.1 + i),
+              held=lambda c, X=x + hnd[0] * r, Y=yf + hnd[1] * r: mini_pint(c, X, Y + 46, .95, 2 * sin(s * 3)))
     # the man, out of place in the middle
     r = 92; yf = 964 + 3.85 * r
-    f = dict(TIRED, look=(1.0 * nudge, .8 - .9 * nudge), mouth=-.7)
+    f = dict(TIRED, look=(1.0 * nudge, .8 - .9 * nudge), mouth=-1.1)
     adult(cv, 528, yf, r, MAN, t, full=False, face=f, feat=dict(bags=1), arms=(((-.95, -2.0), (-.3, -1.72)), ((.95, -2.0), (.3, -1.72))),
           held=lambda c: mini_pint(c, 528, 1192, 1.12, 1.5 * sin(s * 3)))
     # his new friend
     x, hy = 806, 916; yf = hy + 3.85 * r
     thumb = lerp2((.62, -1.6), (1.12, -3.05 + .1 * sin(t * 10)), nudge)
-    f = dict(eyes='open', squint=.5, look=(-1, .2), brows=((-4, 0), (-4, .02 + .08 * nudge)), mouth=.45, blush=.8, blushc=(225, 60, 60))
+    f = dict(GLUM, look=(-.9, .9 - .8 * nudge))
     adult(cv, x, yf, r, MATE, t, full=False, face=f, feat=dict(bags=.85), tilt=-3 + 11 * nudge, arms=(((-.98, -2.1), (-.6, -1.5)), (lerp2((.98, -2.1), (1.3, -2.2), nudge), thumb)))
     if nudge > .3:
         hx_, hy_ = x + thumb[0] * r, yf + thumb[1] * r
@@ -346,7 +355,7 @@ def gents(cv, t):
     shaded(cv, rrp(660, 846, 740, 952, 12), CREAM, dx=-6, dy=-5); shaded(cv, op(642, 950, 758, 1010), CREAM, dx=-5, dy=-6)
     shaded(cv, poly([(668, 996), (732, 996), (724, floor), (676, floor)]), '#e8b3a2', dx=-6, dy=0)
     # who is where: each man walks across, turns, and steps in
-    acts = [(MATE, 300, 8.0, 8.95, 9.45, 52, dict(bags=.85), dict(eyes='open', squint=.5, look=(.8, 0), brows=((-4, 0),) * 2, mouth=.35, blush=.8, blushc=(225, 60, 60))),
+    acts = [(MATE, 300, 8.0, 8.95, 9.45, 52, dict(bags=.85), dict(GLUM, look=(.7, .5))),
             (MAN, 20, 8.35, 9.75, 10.3, -52, dict(bags=1), dict(TIRED, look=(.7, .3)))]
     def walker(i, inside):
         sp, x0, a, b, c, off, feat, f = acts[i]
@@ -369,11 +378,11 @@ def gents(cv, t):
     for x in (478, 852, 886):
         cv.drawRect(R(x, gap + 28, x + 12, floor + 4), paint('#e8b3a2'))
     shut = ein(prog(t, T_SHUT - .32, T_SHUT)); op_ = 1 - shut
-    door_leaf(cv, l, top + 6, r, gap, op_, panel, knob=0)
+    door_leaf(cv, l, top + 6, r, gap, op_, panel, knob=0, swing=2.1)
     if op_ < .05:
         lock = prog(t, T_SHUT + .2, T_SHUT + .3)
-        cv.drawPath(rrp(r - 62, 824, r - 16, 850, 12), paint('#2a080b')); cv.drawPath(rrp(r - 57, 829, r - 21, 845, 8), paint(mix(CREAM, '#ff3b38', lock)))
-        glow(cv, r - 39, 837, 60, '#ff3b38', 130 * lock, mid=1)
+        cv.drawPath(rrp(l + 16, 824, l + 62, 850, 12), paint('#2a080b')); cv.drawPath(rrp(l + 21, 829, l + 57, 845, 8), paint(mix(CREAM, '#ff3b38', lock)))
+        glow(cv, l + 39, 837, 60, '#ff3b38', 130 * lock, mid=1)
     for i in (0, 1):
         walker(i, False)
     cv.drawRect(R(-100, 0, W + 100, 1500), paint('#1b0508', 120 * (1 - flick)))
