@@ -4,10 +4,10 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const FPS = 30;
-const NAMES = { slide1: 'christmas-01-tree-fall', slide2: 'christmas-02-heat', slide3: 'christmas-03-declines' };
+const NAMES = { slide1: 'christmas-01-tree-fall', slide2: 'christmas-02-heat', slide3: 'christmas-03-declines', slide4: 'christmas-04-jolliness-chart' };
 
 (async () => {
-  const SLIDE = process.argv[2] || 'slide1', NAME = NAMES[SLIDE], COVER = 0;
+  const SLIDE = process.argv[2] || 'slide1', NAME = NAMES[SLIDE];
   const times = process.argv.slice(3).map(Number);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1440 } });
@@ -33,7 +33,7 @@ const NAMES = { slide1: 'christmas-01-tree-fall', slide2: 'christmas-02-heat', s
       if (!ff.stdin.write(await grab(f / FPS, 'image/jpeg'))) await new Promise(r => ff.stdin.once('drain', r));
     }
     ff.stdin.end(); await done;
-    fs.writeFileSync(out + '.png', await grab(COVER, 'image/png'));
+    fs.writeFileSync(out + '.png', await grab(await page.evaluate(() => window.COVER || 0), 'image/png'));
     console.log(`${out}.mp4, ${frames} frames`);
   }
   await browser.close();
