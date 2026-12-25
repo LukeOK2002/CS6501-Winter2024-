@@ -1,4 +1,4 @@
-// Slide 2: the sun swells, the tree sheds its branches and catches fire, and the headline changes.
+// Slide 2: the sun swells, the tree sheds its boughs one by one and catches fire, and the headline changes.
 const TEXT_A = ['One of the main', 'reasons is an', 'increase in', 'temperatures.'];
 const TEXT_B = ['It’s hard to feel', 'festive when you need', 'to open a window', 'to keep cool.'];
 const DUR = 10, CX = 290, T_FIRE = 3.9, T_TEXT = 5.0;
@@ -21,47 +21,90 @@ function sun(t) {
   disc(x, y, R, C.line); glow(0);
 }
 
-// ---------- the tree comes apart: each tier is cut into its four boughs ----------
-function cutAt(poly, v, keep) {                         // keep the part with keep*(p.v - v) >= 0
-  const out = [];
-  poly.forEach((a, i) => {
-    const b = poly[(i + 1) % poly.length], da = keep * (a[1] - v), db = keep * (b[1] - v);
-    if (da >= 0) out.push(a);
-    if ((da >= 0) !== (db >= 0)) out.push([a[0] + (b[0] - a[0]) * da / (da - db), v]);
+// ---------- the tree comes apart bough by bough: each one hangs from the trunk, snaps at its root and drops ----------
+// a bough in its own frame: root at 0,0, stem running out along +x and drooping, needles hanging in points below it
+const stemAt = (L, droop, q) => [L * q, droop * (1.25 * q - 0.25 * q * q)];
+function boughShape(L, droop, thick, points) {
+  const top = [], under = [];
+  for (let i = 0; i <= 40; i++) {
+    const q = i / 40, [x, y] = stemAt(L, droop, q);
+    top.push([x, y - 0.24 * thick * Math.sin(Math.PI * q ** 0.6)]);
+    under.unshift([x, y + 0.86 * thick * Math.min(1, q / 0.12) ** 0.6 * (1 - q) ** 0.62 * (1 - 0.34 * Math.abs(Math.sin(points * Math.PI * q)))]);
+  }
+  return [...top, ...under.slice(1, -1)];
+}
+// Each tier is four boughs, an upper and a lower on either side, parted along a scalloped line that runs out with the branches.
+const sideAt = ({ u0, w0, u1, w1 }, u) => { const p = (u1 - u) / (u1 - u0); return w1 + (w0 - w1) * (p - 0.13 * Math.sin(Math.PI * p)); };
+function onTree(tier, row) {                            // [u, v] outline of a right-hand bough while it is still part of the tree, from its root outwards
+  const { u0, w0, u1 } = tier, h = u1 - u0, us = u0 + 0.27 * h, uc = u0 + 0.5 * h, vs = sideAt(tier, us);
+  const side = (from, to) => Array.from({ length: 13 }, (_, i) => { const u = from + (to - from) * i / 12; return [u, sideAt(tier, u)]; });
+  const parting = Array.from({ length: 25 }, (_, i) => { const q = i / 24; return [uc + (us - uc) * q ** 1.15 + 11 * Math.abs(Math.sin(3 * Math.PI * q)), vs * q]; });
+  const hem = Array.from({ length: 17 }, (_, i) => [u0 + 15 * Math.abs(Math.sin(Math.PI * i / 8)), w0 * (1 - i / 16)]);
+  return row ? [[u1, 0], ...side(u1, us), ...parting.reverse()] : [...parting, ...side(us, u0), ...hem];
+}
+function resample(pts, n = 240) {                        // n points evenly spaced round the outline
+  const d = [0]; for (let i = 1; i <= pts.length; i++) { const p = pts[i % pts.length], q = pts[i - 1]; d.push(d[i - 1] + Math.hypot(p[0] - q[0], p[1] - q[1])); }
+  return Array.from({ length: n }, (_, j) => {
+    const at = d[pts.length] * j / n, i = Math.max(1, d.findIndex(x => x > at)), f = (at - d[i - 1]) / (d[i] - d[i - 1] || 1), q = pts[i - 1], p = pts[i % pts.length];
+    return [q[0] + (p[0] - q[0]) * f, q[1] + (p[1] - q[1]) * f];
   });
-  return out;
 }
-const ORDER = [[0, 0], [0, 3], [1, 3], [0, 1], [1, 0], [2, 0], [0, 2], [1, 2], [2, 3], [1, 1], [2, 2], [2, 1]];
-const BOUGHS = ORDER.map(([tier, q], i) => {
-  const w = TIERS[tier].w0, lo = -w + q * w / 2, hi = lo + w / 2;
-  const poly = cutAt(cutAt(tierShapes[tier], lo, 1), hi, -1);
-  const us = poly.map(p => p[0]), u = (Math.min(...us) + Math.max(...us)) / 2, v = (lo + hi) / 2;
-  const dir = v < 0 ? -1 : 1, thick = (hi - lo) / 2, rel = ([a, b]) => [b - v, u - a];
-  return {
-    tier, poly: poly.map(rel), t0: 1.3 + i * 0.19, x: CX + v, y: G - 4 - u, dir,
-    string: GARLANDS[tier].filter(p => p[1] >= lo && p[1] <= hi).map(rel),
-    bulbs: BULBS.filter(b => GARLANDS[tier].includes(b) && b[1] >= lo && b[1] < hi).map(rel),
-    dx: dir * (12 + 46 * rnd()), turn: dir * (78 + 22 * rnd()) * D2R, rest: G - 6 - thick * 0.62 - (i > 6 ? 16 : 0),
+const ORDER = [[0, 0, -1], [0, 0, 1], [0, 1, 1], [0, 1, -1], [1, 0, 1], [1, 0, -1], [1, 1, -1], [1, 1, 1], [2, 0, 1], [2, 0, -1], [2, 1, 1], [2, 1, -1]];   // from the bottom up
+const DRY = 0.86, SNAP = 0.17;                          // how much a bough shrivels; how long it hangs by a thread
+const lowest = (b, a, k) => Math.max(...b.free.map(([x, y]) => (x * Math.sin(a) + y * Math.cos(a)) * k));
+const BOUGHS = ORDER.map(([k, row, side], i) => {
+  const tier = TIERS[k], h = tier.u1 - tier.u0, tip = row ? sideAt(tier, tier.u0 + 0.27 * h) : tier.w0, droop = 0.3 * tip, L = tip + 4, u = tier.u0 + (row ? 0.27 : 0.05) * h + droop;
+  const string = row ? [] : GARLANDS[k].filter(p => p[1] * side >= 0), root = { x: CX, y: G - 4 - u };
+  const b = {
+    ...root, tier: k, side, L, droop, string, bulbs: BULBS.filter(p => string.includes(p) && (p[1] || side > 0)), t0: 1.3 + i * 0.19,
+    held: resample(onTree(tier, row).map(([a, v]) => [v, G - 4 - a - root.y])), free: resample(boughShape(L, droop, clamp(0.5 * tip, 32, 70), tip > 100 ? 4 : 3)),
+    flat: -Math.atan2(droop, L) + (rnd() - 0.35) * 0.4, swing: 0.3 + 0.4 * rnd(), dx: [6, 34, 62, 12, 48][i % 5] + 16 * rnd(), stub: 17 + 12 * rnd(),
   };
+  b.rest = G - 5 - lowest(b, b.flat, DRY) - 4 * i * rnd();
+  return b;
 });
-function drawBough(b, t) {
-  const s = Math.max(0, t - b.t0), T = Math.sqrt(2 * (b.rest - b.y) / 1500), p = Math.min(1, s / T);
-  const dry = 1 - 0.32 * ease((s - T * 0.5) / 0.6);
-  ctx.save();
-  ctx.translate(b.x + b.dx * p + 16 * Math.sin(p * 7) * (1 - p), b.y + (b.rest - b.y) * p * p);
-  ctx.rotate(b.turn * p ** 1.4); ctx.scale(dry, dry);
-  shape(b.poly);
-  if (b.string.length > 1) strokeLine(b.string, C.dim, 4);
-  b.bulbs.forEach(([x, y], i) => disc(x, y, 8, s > 0 ? C.dim : (Math.floor(t * 2.5) + i) % 2 ? C.line : C.dim));
-  ctx.restore();
+const local = (b, [u, v]) => [(CX + v - b.x) * b.side, G - 4 - u - b.y];
+function place(b, t) {                                  // x, y, angle, scale at time t
+  const s = t - b.t0; if (s <= 0) return [b.x, b.y, 0, 1];
+  const hinge = 0.42 * Math.min(1, s / SNAP) ** 2, p = clamp((s - SNAP) / Math.sqrt(2 * (b.rest - b.y) / 1500), 0, 1);
+  const a = hinge + (b.flat - hinge) * ease(p) + b.swing * Math.sin(Math.PI * p), k = 1 - (1 - DRY) * ease((p - 0.5) * 2);
+  return [b.x + b.side * b.dx * p, Math.min(b.y + (b.rest - b.y) * p * p, G - 5 - lowest(b, a, k)), a, k];   // never through the floor
 }
-const LIMBS = TIERS.flatMap(({ u0, w0 }) => [-1, 1].flatMap(d => [
-  [[u0 + 74, 0], [u0 + 56, d * w0 * 0.42], [u0 + 26, d * w0 * 0.78]],
-  [[u0 + 56, d * w0 * 0.42], [u0 + 28, d * w0 * 0.46]],
-  [[u0 + 138, 0], [u0 + 108, d * w0 * 0.36]],
-]));
-function drawSkeleton() {
-  LIMBS.forEach(l => strokeLine(l.map(at), C.line, 8));
+function inPlace(b, t, draw) {
+  const [x, y, a, k] = place(b, t);
+  ctx.save(); ctx.translate(x, y); ctx.scale(b.side * k, k); ctx.rotate(a); draw(); ctx.restore();
+}
+function garlandBit(b, t, loose) {                      // loose: 0 = hung on the tree, 1 = lying along its own bough
+  if (b.string.length < 2) return;
+  const hang = p => { const [x, y] = local(b, p); return [x, y + (stemAt(b.L, b.droop, x / b.L)[1] + 0.1 * b.L * (1 - x / b.L) - y) * loose]; };
+  strokeLine(b.string.map(hang), C.dim, 4);
+  b.bulbs.forEach((p, i) => {
+    const lit = !loose && (Math.floor(t * 2.5) + i) % 2, [x, y] = hang(p);
+    glow(lit ? 24 : 0); disc(x, y, 9 - 2 * !lit, lit ? C.line : C.dim); glow(0);
+  });
+}
+function drawLoose(b, t) {                              // a bough on its own: needles, stem, side twigs and the snapped end
+  const open = ease((t - b.t0) / SNAP);
+  inPlace(b, t, () => {
+    shape(b.held.map(([x, y], i) => [x + (b.free[i][0] - x) * open, y + (b.free[i][1] - y) * open]));
+    ctx.globalAlpha = open;
+    const stem = q => stemAt(b.L, b.droop, q);
+    strokeLine(Array.from({ length: 13 }, (_, i) => stem(i / 12 * 0.86)), C.dim, 5);
+    for (const q of [0.24, 0.42, 0.6]) { const [x, y] = stem(q), l = 0.17 * b.L * (1 - 0.5 * q); strokeLine([[x + l * 0.8, y + l], [x, y]], C.dim, 4); }
+    strokeLine([[-13, -2], stem(0.1)], C.line, 8);
+    ctx.globalAlpha = 1; garlandBit(b, t, open);
+  });
+}
+function drawAttached(k, t) {                           // boughs still on the tree merge into one outline, tier by tier
+  const mine = BOUGHS.filter(b => b.tier === k && t < b.t0); if (!mine.length) return;
+  ctx.strokeStyle = C.line; ctx.lineWidth = 11; glow(12);
+  mine.forEach(b => inPlace(b, t, () => { trace(b.held, true); ctx.stroke(); })); glow(0);
+  ctx.fillStyle = ctx.strokeStyle = C.fill; ctx.lineWidth = 2;          // the thin stroke closes the seams
+  mine.forEach(b => inPlace(b, t, () => { trace(b.held, true); ctx.fill(); ctx.stroke(); }));
+  mine.forEach(b => inPlace(b, t, () => garlandBit(b, t, 0)));
+}
+function drawSkeleton(t) {                              // bare trunk, with a stub wherever a bough has gone
+  BOUGHS.filter(b => t > b.t0 + SNAP).forEach(b => strokeLine([[CX, b.y - 3], [CX + b.side * b.stub, b.y + 4]], C.line, 8));
   shape([[30, -15], [330, -9], [596, -3], [596, 3], [330, 9], [30, 15]].map(at));
   shape([[46, -46], [46, 46], [0, FOOT - 14], [0, 14 - FOOT]].map(at), C.line);
   strokeLine([[0, -FOOT], [0, FOOT]].map(at), C.line, 9);
@@ -93,7 +136,7 @@ function tongue(x, y, w, h, ph, t, sway) {
 // each flame: x, base height above the floor, width, height, ignition delay
 const BACK = [[-150, 0, 110, 190, .5], [150, 0, 110, 200, .6], [-96, 0, 150, 300, .4], [98, 0, 150, 320, .45], [-58, 0, 170, 410, .5], [62, 0, 170, 390, .5], [0, 0, 230, 555, .4]];
 const FRONT = [[-168, 0, 74, 100, .3], [-118, 0, 88, 150, .1], [-58, 0, 92, 128, .2], [0, 0, 104, 176, 0], [60, 0, 92, 132, .15], [116, 0, 90, 158, .25], [168, 0, 74, 104, .4],
-  [-92, 118, 40, 84, .7], [92, 118, 40, 88, .8], [-70, 284, 34, 74, 1.0], [70, 284, 34, 70, 1.1]];
+  [-20, 150, 40, 84, .7], [20, 214, 40, 88, .8], [-16, 300, 34, 74, 1.0], [14, 376, 34, 70, 1.1]];
 function fire(list, t, inner) {
   const tongues = k => list.map(([dx, u, w, h, d], i) => {
     const g = ease((t - T_FIRE - d) / 0.9);
@@ -132,21 +175,15 @@ window.SEEK = t => {
   sun(t);
   fire(BACK, t, false);
   strokeLine([[80, G], [1000, G]]);
-  drawSkeleton();
-  TIERS.forEach((_, k) => {
-    const mine = BOUGHS.filter(b => b.tier === k), whole = mine.every(b => t < b.t0);
-    if (whole) {
-      shape(tierShapes[k].map(at)); strokeLine(GARLANDS[k].map(at), C.dim, 4);
-      BULBS.filter(b => GARLANDS[k].includes(b)).forEach((b, i) => {
-        const lit = (Math.floor(t * 2.5) + i) % 2, [x, y] = at(b);
-        glow(lit ? 24 : 0); disc(x, y, 9 - 2 * !lit, lit ? C.line : C.dim); glow(0);
-      });
-    } else mine.filter(b => t < b.t0).forEach(b => drawBough(b, t));
+  drawSkeleton(t);
+  const loose = BOUGHS.filter(b => t >= b.t0), hinged = b => t < b.t0 + SNAP;
+  TIERS.forEach((_, k) => {                             // a bough that is only cracking stays tucked under the tier above
+    drawAttached(k, t); loose.filter(b => b.tier === k && hinged(b)).forEach(b => drawLoose(b, t));
   });
   const T_STAR = 5.5, s = clamp((t - T_STAR) / 0.8, 0, 1);  // the star gives up last
   const [sx, sy] = at([STAR_U, 0]);
   if (s < 1) drawStar(sx + 60 * s, sy + (G - 40 - sy) * s * s, s * 5);
-  BOUGHS.filter(b => t >= b.t0).forEach(b => drawBough(b, t));
+  loose.filter(b => !hinged(b)).forEach(b => drawLoose(b, t));
   drawNeedles(t);
   fire(FRONT, t, true);
   embers(t);
