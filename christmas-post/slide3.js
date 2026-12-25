@@ -43,6 +43,7 @@ const ICONS = {
     box(-122, 38, 48, 88, 8, C.line);
   },
 };
+const downArrow = () => pathOf('M-15 -82 H15 V18 H44 L0 82 L-44 18 H-15 Z', C.line, C.line, 8);
 const CARDS = [['gift', 'Gift giving'], ['santa', 'Jolliness'], ['laugh', 'Mirth'], ['goodwill', 'Goodwill']];
 
 window.SEEK = () => {
@@ -51,7 +52,8 @@ window.SEEK = () => {
   CARDS.forEach(([icon, label], i) => {
     const x = 80 + (i % 2) * 480, y = 424 + (i >> 1) * 482, w = 440, h = 450;
     box(x, y, w, h, 28, null, C.dim, 2.5);
-    ctx.save(); ctx.translate(x + w / 2, y + 194); ctx.lineJoin = ctx.lineCap = 'round'; ICONS[icon](); ctx.restore();
+    ctx.save(); ctx.translate(x + w / 2 - 59, y + 194); ctx.lineJoin = ctx.lineCap = 'round';   // icon and arrow sit side by side
+    ICONS[icon](); ctx.translate(193, 0); ctx.scale(0.88, 0.88); downArrow(); ctx.restore();
     ctx.font = '700 40px "Space Grotesk"'; ctx.fillStyle = C.line; ctx.textAlign = 'center'; ctx.fillText(label, x + w / 2, y + h - 48);
   });
 };
