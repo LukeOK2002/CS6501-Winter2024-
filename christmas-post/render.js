@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const FPS = 30;
-const NAMES = { slide0: 'christmas-00-cover', slide1: 'christmas-01-tree-fall', slide2: 'christmas-02-heat', slide3: 'christmas-03-declines', slide4: 'christmas-04-jolliness-chart', slide5: 'christmas-05-greediness-chart', slide7: 'christmas-07-collapse', slide8: 'christmas-08-pint' };
+const NAMES = { slide0: 'christmas-00-cover', slide1: 'christmas-01-tree-fall', slide2: 'christmas-02-heat', slide3: 'christmas-03-declines', slide4: 'christmas-04-jolliness-chart', slide5: 'christmas-05-greediness-chart', slide7: 'christmas-07-collapse', slide8: 'christmas-08-pint', slide10: 'christmas-10-tshirt' };
 
 (async () => {
   const SLIDE = process.argv[2] || 'slide1', NAME = NAMES[SLIDE];
