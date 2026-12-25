@@ -7,19 +7,18 @@ const at = ([u, v]) => [CX + v, G - 4 - u];
 
 // ---------- sun ----------
 function sun(t) {
-  const x = 755, y = 835, R = 88 + 122 * ease(t / 4.6) + 6 * Math.sin(t * 3) + 8 * ease((t - 4.6) / 5);
+  const x = 732, y = 835, R = 88 + 106 * ease(t / 4.6) + 3 * Math.sin(t * 3) + 8 * ease((t - 4.6) / 5);
   const g = ctx.createRadialGradient(x, y, R * 0.8, x, y, R * 2.1);
   g.addColorStop(0, 'rgba(255,95,87,.30)'); g.addColorStop(1, 'rgba(255,95,87,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1440);
-  const ring = (base, len, n, speed, ph) => Array.from({ length: 361 }, (_, i) => {
-    const a = i * D2R, k = a * n / (2 * Math.PI) + 0.16 * Math.sin(3 * a + t * 2.1 + ph) + t * speed;
-    const f = k - Math.floor(k), tongue = (1 - Math.abs(2 * f - 1)) ** 1.5;
-    const L = len * (0.62 + 0.24 * Math.sin(2 * a - t * 4.3 + ph) + 0.18 * Math.sin(5 * a + t * 6.1));
-    const r = R * (base + L * tongue), q = a + 0.09 * tongue * Math.sin(t * 5 + a * 4);
-    return [x + r * Math.cos(q), y + r * Math.sin(q)];
-  });
-  shape(ring(1.13, 0.36, 15, 0.10, 0));
-  shape(ring(0.93, 0.15, 12, -0.14, 2), C.line, C.line, 4);
+  // twelve even rays, long and short in turn, all moving together
+  glow(14); ctx.lineCap = 'round';
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6 + t * 0.12, c = Math.cos(a), d = Math.sin(a);
+    const r0 = R * 1.2, r1 = R * ((i % 2 ? 1.32 : 1.42) + 0.025 * Math.sin(t * 3));
+    strokeLine([[x + r0 * c, y + r0 * d], [x + r1 * c, y + r1 * d]], C.line, R * 0.09);
+  }
+  disc(x, y, R, C.line); glow(0);
 }
 
 // ---------- the tree comes apart: each tier is cut into its four boughs ----------
