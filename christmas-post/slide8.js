@@ -90,11 +90,6 @@ function pint(t) {
   trace([...under, ...floor], true);
   const g = ctx.createLinearGradient(0, LEVEL, 0, 0); g.addColorStop(0, '#1d0608'); g.addColorStop(0.55, '#270a0d'); g.addColorStop(1, '#3f1012');
   ctx.fillStyle = g; ctx.fill();
-  // currents: lines of liquid that lay flat at rest
-  [20, 46, 78, 116, 162, 216, 280].forEach((d, i) => {
-    ctx.globalAlpha = 1 - 0.09 * i; strokeLine(layer(waveAt(t - 0.03 * (i + 1)), HEAD + d, (5 + 2 * i) * stir, s), i % 2 ? '#7d2826' : '#c2433f', 5 - 0.3 * i);
-  });
-  ctx.globalAlpha = 1;
   // bubbles sink down the sides, as they do in a settling pint
   for (const b of BUBBLES) {
     const p = (b.ph + s * b.sp) % 1, d = HEAD + 14 + 370 * p, y = LEVEL + d;
