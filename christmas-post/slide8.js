@@ -11,13 +11,13 @@ const keys = (t, list, e = smooth) => {
 };
 
 // ---------- choreography ----------
-const T_PAN = 3.75, T_STOP = 4.75, T_GRAB = 5.45, T_LIFT = 5.75;
+const T_PAN = 3.75, T_STOP = 4.75, T_GRAB = 5.45, T_LIFT = 5.75, T_SWILL = 6.75;
 const presentX = t => 735 - 1300 * ease(prog(t, T_PAN, T_PAN + 0.8));
-const swirl = t => ease(prog(t, 6.7, 7.5)) * (1 - 0.72 * ease(prog(t, 9.6, 11)));
+const swirl = t => ease(prog(t, T_SWILL, 7.55)) * (1 - 0.72 * ease(prog(t, 9.6, 11)));
 const GLASS = {
-  x: t => 1500 - 900 * (1 - (1 - prog(t, T_PAN, T_STOP)) ** 2.2) - 25 * ease(prog(t, T_LIFT, 6.7)) + 34 * swirl(t) * Math.sin(5.1 * (t - 6.7)),
-  y: t => G - 5 - 150 * smooth(prog(t, T_LIFT, 6.75)) + 12 * swirl(t) * Math.cos(5.1 * (t - 6.7)),
-  a: t => (-5 * smooth(prog(t, T_LIFT, 6.7)) + 5 * smooth(prog(t, 6.7, 7.5)) + 8 * swirl(t) * Math.sin(5.1 * (t - 6.7) + 0.5)) * D2R,
+  x: t => 1500 - 900 * (1 - (1 - prog(t, T_PAN, T_STOP)) ** 2.2) - 25 * ease(prog(t, T_LIFT, 6.7)) + 34 * swirl(t) * Math.sin(5.1 * (t - T_SWILL)),
+  y: t => G - 5 - 150 * smooth(prog(t, T_LIFT, 6.75)) + 12 * swirl(t) * Math.cos(5.1 * (t - T_SWILL)),
+  a: t => 8 * swirl(t) * Math.sin(5.1 * (t - T_SWILL) + 0.5) * D2R,
 };
 
 // ---------- the glass, origin at the middle of its base ----------
@@ -41,7 +41,7 @@ const waves = [], drops = [];
   let cool = 0;
   for (let i = 0; i <= DUR * HZ; i++) {
     const t = i / HZ, a = GLASS.a(t), ax = (GLASS.x(t + d) - 2 * GLASS.x(t) + GLASS.x(t - d)) / d / d;
-    const push = clamp(Math.sin(a) - ax * Math.cos(a) / GRAV + (t > T_GRAB && t < T_GRAB + 0.05 ? 1.1 : 0), -0.62, 0.62);
+    const push = t < T_SWILL ? 0 : clamp(Math.sin(a) - ax * Math.cos(a) / GRAV, -0.62, 0.62);   // dead still until the glass is up
     for (let n = 1; n <= MODES; n++) {
       const w2 = GRAV * n * Math.PI / L, rest = n % 2 ? -push * 4 * L / (n * n * Math.PI ** 2) : n === 2 ? 0.003 * q[1] * q[1] : 0;
       v[n] += (-w2 * (q[n] - rest) - 2 * (0.085 + 0.012 * n) * Math.sqrt(w2) * v[n]) * h;
@@ -80,23 +80,24 @@ const BUBBLES = Array.from({ length: 90 }, () => ({ side: rnd() > 0.5 ? 1 : -1, 
 const FROTH = Array.from({ length: 26 }, () => ({ x: (rnd() - 0.5) * 235, d: 10 + rnd() * 44, r: 2.5 + 4 * rnd() }));
 
 function pint(t) {
+  const s = Math.max(0, t - T_SWILL), stir = ease(s / 0.8);   // everything in the glass runs on this clock
   const q = waveAt(t), late = waveAt(t - 0.06).map((x, n) => x * (n > 4 ? 0.4 : 0.95));
   ctx.save(); ctx.translate(GLASS.x(t), GLASS.y(t)); ctx.rotate(GLASS.a(t));
   trace(outline(0, 0, RIM), true); ctx.fillStyle = C.bg; ctx.fill(); ctx.fillStyle = 'rgba(255,95,87,.07)'; ctx.fill();
   ctx.save(); trace(INSIDE, true); ctx.clip();
-  const floor = [[220, 10], [-220, 10]], top = layer(q, 0), under = layer(late, HEAD, 3, t).map(([x, y], i) => [x, Math.max(y, top[i][1] + 30)]);   // the head never tears
+  const floor = [[220, 10], [-220, 10]], top = layer(q, 0), under = layer(late, HEAD, 3 * stir, s).map(([x, y], i) => [x, Math.max(y, top[i][1] + 30)]);   // the head never tears
   // stout
   trace([...under, ...floor], true);
   const g = ctx.createLinearGradient(0, LEVEL, 0, 0); g.addColorStop(0, '#1d0608'); g.addColorStop(0.55, '#270a0d'); g.addColorStop(1, '#3f1012');
   ctx.fillStyle = g; ctx.fill();
   // currents: lines of liquid that lay flat at rest
   [20, 46, 78, 116, 162, 216, 280].forEach((d, i) => {
-    ctx.globalAlpha = 1 - 0.09 * i; strokeLine(layer(waveAt(t - 0.03 * (i + 1)), HEAD + d, 5 + 2 * i, t), i % 2 ? '#7d2826' : '#c2433f', 5 - 0.3 * i);
+    ctx.globalAlpha = 1 - 0.09 * i; strokeLine(layer(waveAt(t - 0.03 * (i + 1)), HEAD + d, (5 + 2 * i) * stir, s), i % 2 ? '#7d2826' : '#c2433f', 5 - 0.3 * i);
   });
   ctx.globalAlpha = 1;
   // bubbles sink down the sides, as they do in a settling pint
   for (const b of BUBBLES) {
-    const p = (b.ph + t * b.sp) % 1, d = HEAD + 14 + 370 * p, y = LEVEL + d;
+    const p = (b.ph + s * b.sp) % 1, d = HEAD + 14 + 370 * p, y = LEVEL + d;
     const [x, Y] = carried(late, b.side * (wall(y) - 18 - b.off), d);
     ctx.globalAlpha = Math.sin(Math.PI * p) * 0.9; disc(x, Y, b.r, C.line);
   }
