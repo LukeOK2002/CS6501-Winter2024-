@@ -1,6 +1,6 @@
 """Slide 4: the English chroniclers' quote. Static 1080x1440, laid out like the scutter carousel's
 quote slide (scutter_reel/quote_slide.py). Run: python3 slide4.py"""
-import os
+import os, re
 from slide import *                                   # noqa
 
 L, PAD, LH = 84, 60, 74
@@ -8,7 +8,7 @@ TITLE = 'Further details are provided by English chroniclers of the time'
 QUOTE = ['“Iras-folk fear the tuncach,', 'a wilde beast that roams', 'the ground; he who hears',
          'his rattle-din shall surely', 'die. They say he has a', 'timber-body, hound-legs,',
          'and wildcat’s eyen”']
-F_T, F_Q = font('med', 76), font('med', 54, italic=True)
+F_T, F_Q, F_UP = font('med', 76), font('med', 54, italic=True), font('med', 54)
 TR_T, TR_Q = -2.4, -1.0
 
 
@@ -16,16 +16,17 @@ SOURCE = '— Anglo-Saxon chronicles, 10th century'
 
 
 def quote_line(cv, s, x, y):
-    """One line of the quote; '*words*' sit in a black box, with the words staying on the text's left edge."""
-    for i, part in enumerate(s.split('*')):
-        if not part:
-            continue
-        w = measure(part, F_Q, TR_Q)
-        if i % 2:
+    """One line of the quote. '*words*' sit in a black box; '_word_' is upright, to stand out from the italics."""
+    for part in re.findall(r'\*[^*]+\*|_[^_]+_|[^*_]+', s):
+        boxed, f = part[0] == '*', F_UP if part[0] == '_' else F_Q
+        part = part.strip('*_')
+        x += 8 if f is F_UP else 0                    # clear the slant of the word before
+        w = measure(part, f, TR_Q)
+        if boxed:
             x += 0 if x == L + PAD else 14
             cv.drawRect(skia.Rect.MakeLTRB(x - 12, y - 49, x + w + 14, y + 17), paint(INK))
-        draw_text(cv, part, x, y, F_Q, PAPER if i % 2 else INK, 1, TR_Q)
-        x += w + TR_Q + (16 if i % 2 else 0)
+        draw_text(cv, part, x, y, f, PAPER if boxed else INK, 1, TR_Q)
+        x += w + TR_Q + (16 if boxed else 0)
 
 
 def quote_page(cv, title, ql, source, src_size=40):
