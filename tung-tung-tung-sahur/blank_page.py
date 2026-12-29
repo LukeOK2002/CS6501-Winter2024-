@@ -12,7 +12,7 @@ m = np.zeros_like(g, bool)
 sub = np.s_[92:1108, 240:622]
 m[sub] = ((g / bg < .9) | (a[..., 0] - a[..., 2] < 14))[sub]
 m = ndi.binary_opening(m, np.ones((2, 2))) | (g / bg < .7) & m
-m[232:300, 318:546] |= ndi.binary_closing(m[232:300, 318:546], iterations=14)
+m[226:304, 318:546] |= ndi.binary_closing(m[226:304, 318:546], iterations=14)
 m = ndi.binary_dilation(m, iterations=5)
 w = 1.0 - m
 fill = np.zeros_like(a)
