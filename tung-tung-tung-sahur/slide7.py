@@ -1,9 +1,8 @@
 """Slide 7: Noxa creates Tung Tung Tung Sahur. 1080x1440, same look as slides 1-6.
 
-  0.0  opening words over an empty DALL·E prompt screen
-  0.7  the prompt types itself in; Generate is pressed at 3.2
-  1.0  the rest of the sentence arrives in three parts, all of it readable by 4 s
-  3.4  the image forms out of noise, step by step
+  0.0  the sentence types out over an empty DALL·E prompt screen, done by 2.7 s
+  2.9  the prompt types itself in; Generate is pressed at 4.5
+  4.7  the image forms out of noise, step by step
 
 Run:  python3 slide7.py      STILLS=2,9 OUT=/tmp python3 slide7.py
 """
@@ -17,13 +16,10 @@ from slide2 import F, TR, L
 NAME = 'tung-07-noxa'
 DUR, COVER = 10.0, 9.5
 Y0, LH = 140, 66
-SP = measure(' ', F) + 2 * TR + 3
-T_TYPE, T_CLICK, T_GEN, T_NAME, T_AI, T_FROM = (.7, 2.9), 3.2, (3.4, 6.4), 1.0, 2.0, 3.2
+T_TYPE, T_CLICK, T_GEN = (2.9, 4.2), 4.5, (4.7, 7.3)
 PROMPT = 'draw a pentungan sahur with a face and legs'
-TEXT = [(0, 'On February 28 2025, Indonesian', 0), (1, 'TikToker Noxa created', 0),
-        (2, '#Tung Tung Tung Sahur', T_NAME), (2, 'using an AI', T_AI), (3, 'image model,', T_AI + .08),
-        (3, 'drawing inspiration', T_FROM), (4, 'from', T_FROM + .08), (4, '_tunger', T_FROM + .08),
-        (4, 'folklore', T_FROM + .08)]
+TEXT = [['On February 28 2025, Indonesian'], ['TikToker Noxa created'], ['#Tung Tung Tung Sahur', 'using an AI'],
+        ['image model, drawing inspiration'], ['from', '_tunger', 'folklore']]
 F_UI, F_HEAD, F_BTN = font('med', 29), font('semi', 36), font('semi', 27)
 
 FIELD = skia.Rect.MakeLTRB(L, 522, W - L, 594)
@@ -57,25 +53,6 @@ def _step(k):
 FRAMES = [_step(k) for k in range(STEPS + 1)]
 
 
-def draw_text_block(cv, t):
-    x, row = L, 0
-    for r, s, t0 in TEXT:
-        if r != row:
-            x, row = L, r
-        y = Y0 + r * LH
-        if s[0] == '#':
-            x += box_word(cv, s[1:], x, y, F, reveal=prog(t, t0, t0 + .5), text_a=prog(t, t0 + .1, t0 + .35),
-                          padx=14, pad_top=46, pad_bot=15, track=TR) + SP - 4
-            continue
-        p = 1.0 if t0 == 0 else eout(prog(t, t0, t0 + .5))
-        w = draw_text(cv, s.lstrip('_'), x, y + (1 - p) * 26, F, INK, p, TR)
-        if s[0] == '_':
-            q = eout(prog(t, t0 + .5, t0 + .9))
-            if q > 0:
-                line(cv, x, y + 17, x + w * q, y + 17, 3.6, INK, cap='butt')
-        x += w + SP
-
-
 def draw_screen(cv, t):
     draw_text(cv, 'DALL·E', L, 505, F_HEAD, INK, 1, -.5)
     if T_GEN[0] <= t < T_GEN[1]:
@@ -88,7 +65,7 @@ def draw_screen(cv, t):
         draw_text(cv, 'Describe an image', x + 6, y, F_UI, '#A8A8A8', 1, -.5)
     w = draw_text(cv, PROMPT[:n], x, y, F_UI, INK, 1, -.5) if n else 0
     typing = T_TYPE[0] <= t <= T_TYPE[1]
-    if t < T_CLICK and (typing or int(t * 2.4) % 2 == 0):
+    if T_TYPE[0] <= t < T_CLICK and (typing or int(t * 2.4) % 2 == 0):
         line(cv, x + w + 3, 543, x + w + 3, 574, 2.6, INK, cap='butt')
     # Generate: outlined until there is a prompt, pressed at T_CLICK
     k = 1 - .07 * max(0, 1 - abs(t - T_CLICK) / .12)
@@ -117,7 +94,7 @@ def draw_screen(cv, t):
 
 
 def draw(cv, t):
-    draw_text_block(cv, t)
+    typed(cv, TEXT, t, 0, F, L, Y0, LH, TR)
     draw_screen(cv, t)
 
 

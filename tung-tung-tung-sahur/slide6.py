@@ -3,8 +3,8 @@
   0.0  "English sailors first brought tungers to Indonesia in 1579": the ship follows Drake's course for
        5 seconds, down the Atlantic, through the Strait of Magellan and up the Pacific coast
   5.0  landfall: Indonesia turns black
-  5.7  "It is thought that..."; the globe gives way to outlines of the Tunger and the pentungan
-  9.9  "The bat is traditionally used..."
+  5.9  "It is thought that..." types out; the globe gives way to outlines of the Tunger and the pentungan
+  9.2  "The bat is traditionally used..." types out
   8.2  an arrow runs from the label "Pentungan" to the beater, and is gone before the beater moves
  11.5  the beater knocks the pentungan: tung, tung, tung
 
@@ -19,8 +19,7 @@ from slide2 import F, TR, L
 NAME = 'tung-06-voyage'
 DUR, COVER = 14.5, 11.28
 Y0, LH = 140, 70
-T_SAIL, T_TEXT, T_SWAP = (0, 5.0), (5.7, 9.9), (5.8, 6.35)
-SP = measure(' ', F) + 2 * TR + 3
+T_SAIL, T_TEXT, T_SWAP = (0, 5.0), (5.7, 9.0), (5.8, 6.35)
 F_LAB, F_SMALL = font('semi', 36), font('med', 30)
 
 TEXT0 = [['English sailors first brought'], ['#tungers', 'to Indonesia in 1579']]
@@ -29,32 +28,14 @@ TEXT2 = [['The bat is traditionally used'], ['for calling people for', '#Sahur',
          ['pre-dawn meal eaten during Ramadan']]
 
 
-def draw_rows(cv, rows, t, t0, out=0.0):
-    """Lines of text ('#word' sits in a black box); they rise in from t0, or are simply there if t0 is None."""
-    for r, row in enumerate(rows):
-        p = 1.0 if t0 is None else eout(prog(t, t0 + r * .09, t0 + .55 + r * .09))
-        x, y = L, Y0 + r * LH - 16 * out
-        for s in row:
-            if s[0] == '#':
-                rv, ta = 1.0, 1.0
-                if t0 is not None:
-                    b = t0 + .5 + r * .12
-                    rv, ta = prog(t, b, b + .35), prog(t, b + .1, b + .3)
-                gap = 0 if row[-1][0] == ',' else SP - 4
-                x += box_word(cv, s[1:], x, y, F, reveal=rv, text_a=ta, padx=14, pad_top=46, pad_bot=15, track=TR) + gap
-                x += 1 if not gap else 0
-            else:
-                x += draw_text(cv, s, x, y + (1 - p) * 26, F, INK, p, TR) + SP
-
-
 def draw_words(cv, t):
-    starts = [None] + [k + .2 for k in T_TEXT]
+    starts = [0] + [k + .2 for k in T_TEXT]
     ends = list(T_TEXT) + [DUR + 1]
     for rows, t0, t1 in zip((TEXT0, TEXT1, TEXT2), starts, ends):
         out = ease(prog(t, t1, t1 + .25))
-        if out < 1 and (t0 is None or t > t0):
+        if out < 1 and t >= t0:
             cv.saveLayerAlpha(None, int(255 * (1 - out)))
-            draw_rows(cv, rows, t, t0, out)
+            typed(cv, rows, t, t0, F, L, Y0 - 16 * out, LH, TR)
             cv.restore()
 
 

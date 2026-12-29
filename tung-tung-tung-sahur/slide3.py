@@ -1,9 +1,7 @@
 """Slide 3: the Tuncach monument. 1080x1440, same look as slides 1 and 2.
 
-  0.0  first part of the sentence, the photo and its italic caption
-  2.2  "was both venerated and feared,"
-  4.2  "with stone carvings honouring him in prominent sites"
-  5.3  a white line picks out his frame and eyes in the stone, then fades
+  0.0  the sentence types out over the photo and its italic caption, done by 2.2 s
+  2.7  a white line picks out his frame and eyes in the stone, then fades
 
 Run:  python3 slide3.py      STILLS=3,7 OUT=/tmp python3 slide3.py
 """
@@ -13,12 +11,11 @@ from slide import *                                   # noqa
 from slide2 import F, TR, L, Y0, LH, SAMP
 
 NAME = 'tung-03-monument'
-DUR, COVER = 9.5, 5.2
+DUR, COVER = 7.0, 2.5
 F_IT = font('med', 34, italic=True)
-T2, T3, T_LINE, T_FADE = 2.2, 4.2, 5.3, (8.6, 9.2)
-TEXT = [(0, 'It is thought that an Tuncach', 0),
-        (1, 'was both venerated and feared,', T2), (1, 'with', T3),
-        (2, 'stone carvings honouring him in', T3 + .08), (3, 'prominent sites', T3 + .16)]
+T_LINE, T_FADE = 2.7, (6.0, 6.6)
+TEXT = [['It is thought that an Tuncach'], ['was both venerated and feared, with'],
+        ['stone carvings honouring him in'], ['prominent sites']]
 
 PHOTO = skia.Image.open(os.path.join(HERE, 'monument.jpeg'))
 PY, PH = 392, 944
@@ -61,14 +58,7 @@ def draw_lines(cv, t):
 
 
 def draw(cv, t):
-    x, row = L, 0
-    sp = measure(' ', F) + 2 * TR + 3
-    for r, s, t0 in TEXT:
-        if r != row:
-            x, row = L, r
-        y = Y0 + r * LH
-        p = 1.0 if t0 == 0 else eout(prog(t, t0, t0 + .5))
-        x += draw_text(cv, s, x, y + (1 - p) * 26, F, INK, p, TR) + sp
+    typed(cv, TEXT, t, 0, F, L, Y0, LH, TR)
     p = eout(prog(t, 0, .7))
     z = 1 + .03 * ease(prog(t, 0, DUR))                # slow push in, inside a fixed frame
     cv.save()

@@ -1,9 +1,8 @@
 """Slide 5: An Tuncach disappears and comes back as the Tunger. 1080x1440, same look as slides 1-4.
 
-  0.0  "After that, an Tuncach disappears from the historical record," over the manuscript page
-  1.4  his ink fades off the parchment
-  3.8  "reappearing centuries later as a [Tunger]": the museum photo and its caption take over
-  6.0  "a good luck charm carried by English sailors"
+  0.0  "After that, an Tuncach disappears from the historical record," types out over the manuscript page
+  1.0  his ink fades off the parchment
+  2.0  "reappearing centuries later as a [Tunger]..." types out as the museum photo and its caption take over
 
 Run:  python3 slide5.py      STILLS=2,7 OUT=/tmp python3 slide5.py
 """
@@ -13,13 +12,11 @@ from slide import *                                   # noqa
 from slide2 import F, TR, L, SAMP
 
 NAME = 'tung-05-tunger'
-DUR, COVER = 10.0, 9.0
+DUR, COVER = 8.0, 7.0
 Y0, LH = 140, 66
-T_GONE, T2, T_BOX, T3 = (1.4, 2.9), 3.8, 4.4, 6.0
-TUNGER = object()
-TEXT = [(0, 'After that, an Tuncach disappears', 0), (1, 'from the historical record,', 0),
-        (2, 'reappearing centuries later as a', T2), (3, TUNGER, T_BOX), (3, ', a good luck charm carried', T3),
-        (4, 'by English sailors', T3 + .08)]
+T_GONE, T2 = (1.0, 2.0), 2.0
+TEXT1 = [['After that, an Tuncach disappears'], ['from the historical record,']]
+TEXT2 = [['reappearing centuries later as a'], ['#Tunger', ', a good luck charm carried'], ['by English sailors']]
 CAPTION = ['Tunger, courtesy of the British Museum,', '16th century']
 F_IT = font('med', 32, italic=True)
 
@@ -30,18 +27,8 @@ PX = (W - PW) / 2
 
 
 def draw(cv, t):
-    x, row = L, 0
-    sp = measure(' ', F) + 2 * TR + 3
-    for r, s, t0 in TEXT:
-        if r != row:
-            x, row = L, r
-        y = Y0 + r * LH
-        if s is TUNGER:
-            x += 3 + box_word(cv, 'Tunger', x, y, F, reveal=prog(t, t0, t0 + .35), text_a=prog(t, t0 + .1, t0 + .3),
-                              padx=16, pad_top=49, pad_bot=17, track=TR)
-        else:
-            p = 1.0 if t0 == 0 else eout(prog(t, t0, t0 + .5))
-            x += draw_text(cv, s, x, y + (1 - p) * 26, F, INK, p, TR) + sp
+    typed(cv, TEXT1, t, 0, F, L, Y0, LH, TR)
+    typed(cv, TEXT2, t, T2, F, L, Y0 + 2 * LH, LH, TR, pads=(16, 49, 17))
 
     def picture(img, a, z):
         if a <= 0:

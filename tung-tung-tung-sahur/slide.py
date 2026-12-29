@@ -181,6 +181,56 @@ def box_word(cv, s, x, y, f, reveal=1.0, text_a=1.0, padx=14, pad_top=None, pad_
     return r - l
 
 
+CPS = 52                                               # typing speed, characters a second
+
+
+def _chars(rows):
+    return sum(sum(len(s.lstrip('#_')) if isinstance(s, str) else s.n for s in row) + len(row) for row in rows)
+
+
+def type_time(rows):
+    return _chars(rows) / CPS
+
+
+def typed(cv, rows, t, t0, f, x0, y0, lh, track=0.0, pads=(14, 46, 15)):
+    """Type rows out from t0, one character at a time, behind a solid cursor that leaves when it is done.
+
+    A row is a list of pieces: plain text, '#word' in a black box that grows as it is typed, '_word' underlined,
+    or an object with n characters and draw(cv, x, y, k) -> width for lettering that is not a font.
+    """
+    left = int((t - t0) * CPS + 1e-6) + 1 if t >= t0 else 0
+    if left <= 0:
+        return
+    done = left > _chars(rows)
+    sp, cur = measure(' ', f) + 2 * track + 3, None
+    for r, row in enumerate(rows):
+        x, y = x0, y0 + r * lh
+        for i, s in enumerate(row):
+            if left <= 0:
+                break
+            if i and not (isinstance(s, str) and s[0] == ','):
+                x += sp
+            if not isinstance(s, str):
+                k = min(left, s.n)
+                x += s.draw(cv, x, y, k)
+            else:
+                word = s.lstrip('#_')
+                k = min(left, len(word))
+                if s[0] == '#':
+                    x += box_word(cv, word[:k], x, y, f, padx=pads[0], pad_top=pads[1], pad_bot=pads[2], track=track) + 1
+                else:
+                    w = draw_text(cv, word[:k], x, y, f, INK, 1, track)
+                    if s[0] == '_':
+                        line(cv, x, y + 17, x + w, y + 17, 3.6, INK, cap='butt')
+                    x += w
+            left -= k + 1
+            cur = (x, y)
+        if left <= 0:
+            break
+    if cur and not done:
+        line(cv, cur[0] + 7, cur[1] - 40, cur[0] + 7, cur[1] + 9, 4, INK, cap='butt')
+
+
 # ---------------------------------------------------------------- labels (leader lines)
 def leader(cv, pts, p, w=2.2, dot=4.5, c=INK):
     """Polyline from pts[0] (dot end) through the rest, drawn to fraction p of its length."""
