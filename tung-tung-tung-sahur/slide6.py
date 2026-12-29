@@ -1,11 +1,11 @@
-"""Slide 6: Drake's voyage to Indonesia, then Tunger beside pentungan. 1080x1440, same look.
+"""Slide 6: Drake's voyage to Indonesia, then Tunger beside kentongan. 1080x1440, same look.
 
   0.0  "English sailors first brought tungers to Indonesia in 1579": the ship follows Drake's course for
        5 seconds, down the Atlantic, through the Strait of Magellan and up the Pacific coast
   5.0  landfall: Indonesia turns black
-  5.7  "It is thought that..."; the globe gives way to outlines of the Tunger and the pentungan
+  5.7  "It is thought that..."; the globe gives way to outlines of the Tunger and the kentongan
   9.9  "The device is traditionally used..."
- 11.5  the beater knocks the pentungan: tung, tung, tung
+ 11.5  the beater knocks the kentongan: tung, tung, tung
 
 Run:  python3 slide6.py      STILLS=2,9 OUT=/tmp python3 slide6.py
 """
@@ -23,7 +23,7 @@ SP = measure(' ', F) + 2 * TR + 3
 F_LAB, F_SMALL = font('semi', 36), font('med', 30)
 
 TEXT0 = [['English sailors first brought'], ['#tungers', 'to Indonesia in 1579']]
-TEXT1 = [['It is thought that the Indonesian'], ['#pentungan', 'derives its name from'], ['the English', '#tunger']]
+TEXT1 = [['It is thought that the Indonesian'], ['#kentongan', 'derives its name from'], ['the English', '#tunger']]
 TEXT2 = [['The device is traditionally used'], ['for calling people for', '#Sahur', ', a'],
          ['pre-dawn meal eaten during Ramadan']]
 
@@ -287,7 +287,7 @@ TUNGER = [
     [(448, 590), (446, 620), (449, 648)], [(391, 640), (394, 690), (392, 735)], [(408, 620), (412, 680), (408, 740)],
     [(438, 712), (440, 730), (437, 748)]) + knot(444, 335, 8, 26) + knot(403, 575, 8, 28)
 
-# the pentungan: a hollowed log with a long slit, hung on a cord; origin at its top centre
+# the kentongan: a hollowed log with a long slit, hung on a cord; origin at its top centre
 _body = skia.Path()
 _body.moveTo(-58, 4)
 _body.cubicTo(-63, 110, -56, 210, -60, 330)
@@ -301,7 +301,7 @@ _ring2 = skia.Path(); _ring2.addOval(skia.Rect.MakeLTRB(-20, -3, 20, 11))
 _cord = skia.Path()
 _cord.moveTo(-28, 4)
 _cord.cubicTo(-30, -110, 30, -110, 28, 4)
-PENT = [(_body, BOLD), (_rim, BOLD), (_cord, 6), (_ring, 2.6), (_ring2, 2.6)] + grain(
+KENT = [(_body, BOLD), (_rim, BOLD), (_cord, 6), (_ring, 2.6), (_ring2, 2.6)] + grain(
     [(-45, 40), (-48, 120), (-43, 210)], [(-33, 34), (-31, 70), (-34, 104)], [(-10, 40), (-8, 70), (-11, 98)],
     [(10, 36), (13, 62), (9, 88)], [(33, 40), (30, 90), (34, 140)], [(46, 50), (43, 130), (47, 200)],
     [(-30, 130), (-33, 200), (-28, 270)], [(-48, 240), (-44, 300), (-48, 360)], [(30, 170), (33, 230), (29, 290)],
@@ -369,7 +369,7 @@ def draw_objects(cv, t):
     cv.translate(720 - shake * .4, top + 92)
     cv.scale(s * 1.04, s * 1.04)
     cv.rotate(-shake * .12)
-    pen(cv, PENT, t, t0 + .5, 1.6)
+    pen(cv, KENT, t, t0 + .5, 1.6)
     p = eio(prog(t, t0 + 1.2, t0 + 1.8))
     if p > 0:
         cv.save()
@@ -391,7 +391,7 @@ def draw_objects(cv, t):
                 c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
                 r0, r1 = 24 + 34 * e, 40 + 56 * e
                 cv.drawLine(812 + c * r0, 690 + q * r0, 812 + c * r1, 690 + q * r1, paint(INK, stroke=6 * (1 - p) + .6))
-    for cx, name, sub, d in ((300, 'Tunger', 'England', .9), (720, 'Pentungan', 'Indonesia', 1.5)):
+    for cx, name, sub, d in ((300, 'Tunger', 'England', .9), (720, 'Kentongan', 'Indonesia', 1.5)):
         w = measure(name, F_LAB, -.5) + 32
         box_word(cv, name, cx - w / 2, 1330, F_LAB, reveal=prog(t, t0 + d, t0 + d + .35),
                  text_a=prog(t, t0 + d + .1, t0 + d + .3), padx=16, pad_top=37, pad_bot=14, track=-.5)

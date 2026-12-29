@@ -7,6 +7,7 @@ Same visual language as the scutter carousel (`slide.py` and fonts copied from `
 - `slide3.py`: Tuncach monument in Kilkenny, 9.5 s.
 - `slide4.py`: English chroniclers quote, still.
 - `slide5.py`: he fades off the manuscript (`blank_page.py` makes the bare page) and returns as the Tunger, 10 s.
-- `slide6.py`: Drake's voyage on a globe (`globe.json` from `build_globe.py`, Natural Earth), then Tunger beside pentungan, 14.5 s.
+- `slide6.py`: Drake's voyage on a globe (`globe.json` from `build_globe.py`, Natural Earth), then Tunger beside kentongan, 14.5 s.
+- `slide7.py`: Noxa creates Tung Tung Tung Sahur; reuses the drawings of slides 1 and 6, 10.5 s.
 - `trace.py`: turns a line drawing into strokes (`strokes.json`) that can be drawn on and bent.
 - Needs skia-python, numpy, ffmpeg and libegl1; `trace.py` also needs scipy, scikit-image and pillow.
