@@ -1,11 +1,11 @@
 """Slide 6: Drake's voyage to Indonesia, then Tunger beside pentungan. 1080x1440, same look.
 
-  0.0  title over a globe; the ship follows Drake's real course of 1577-79, down the Atlantic,
-       through the Strait of Magellan and up the Pacific coast
-  3.9  landfall: Indonesia turns black
-  4.9  second text
-  5.0  the globe gives way to the outlines of the Tunger and the pentungan
-  8.8  the beater knocks the pentungan: tung, tung, tung
+  0.0  "English sailors first brought tungers to Indonesia in 1579": the ship follows Drake's course for
+       5 seconds, down the Atlantic, through the Strait of Magellan and up the Pacific coast
+  5.0  landfall: Indonesia turns black
+  5.7  "It is thought that..."; the globe gives way to outlines of the Tunger and the pentungan
+  9.9  "The device is traditionally used..."
+ 11.5  the beater knocks the pentungan: tung, tung, tung
 
 Run:  python3 slide6.py      STILLS=2,9 OUT=/tmp python3 slide6.py
 """
@@ -16,12 +16,13 @@ from slide import *                                   # noqa
 from slide2 import F, TR, L
 
 NAME = 'tung-06-voyage'
-DUR, COVER = 11.5, 8.4
+DUR, COVER = 14.5, 11.3
 Y0, LH = 140, 70
-T_SAIL, T_TEXT, T_SWAP = (.25, 3.85), 4.9, (5.0, 5.55)
+T_SAIL, T_TEXT, T_SWAP = (0, 5.0), (5.7, 9.9), (5.8, 6.35)
 SP = measure(' ', F) + 2 * TR + 3
 F_LAB, F_SMALL = font('semi', 36), font('med', 30)
 
+TEXT0 = [['English sailors first brought'], ['#tungers', 'to Indonesia in 1579']]
 TEXT1 = [['It is thought that the Indonesian'], ['#pentungan', 'derives its name from'], ['the English', '#tunger']]
 TEXT2 = [['The device is traditionally used'], ['for calling people for', '#Sahur', ', a'],
          ['pre-dawn meal eaten during Ramadan']]
@@ -46,12 +47,14 @@ def draw_rows(cv, rows, t, t0, out=0.0):
 
 
 def draw_words(cv, t):
-    out = ease(prog(t, T_TEXT, T_TEXT + .25))
-    if out < 1:
-        cv.saveLayerAlpha(None, int(255 * (1 - out)))
-        draw_rows(cv, TEXT1, t, None, out)
-        cv.restore()
-    draw_rows(cv, TEXT2, t, T_TEXT + .2)
+    starts = [None] + [k + .2 for k in T_TEXT]
+    ends = list(T_TEXT) + [DUR + 1]
+    for rows, t0, t1 in zip((TEXT0, TEXT1, TEXT2), starts, ends):
+        out = ease(prog(t, t1, t1 + .25))
+        if out < 1 and (t0 is None or t > t0):
+            cv.saveLayerAlpha(None, int(255 * (1 - out)))
+            draw_rows(cv, rows, t, t0, out)
+            cv.restore()
 
 
 # ------------------------------------------------------------ globe
@@ -316,7 +319,7 @@ _bat.cubicTo(10, 388, -10, 388, -10, 372)
 _bat.close()
 BEATER = [(_bat, BOLD)] + grain([(-8, 22), (-10, 90), (-6, 160)], [(3, 40), (5, 110), (2, 190)], [(11, 24), (12, 70), (9, 120)],
                                 [(-2, 210), (0, 270), (-2, 340)])
-KNOCKS = [8.8, 9.2, 9.6]
+KNOCKS = [11.5, 11.9, 12.3]
 
 
 def pen(cv, strokes, t, t0, span):
