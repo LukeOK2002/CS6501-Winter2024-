@@ -6,5 +6,6 @@ Same visual language as the scutter carousel (`slide.py` and fonts copied from `
 - `slide2.py`: An Tuncach manuscript, 10 s. The name is traced from the photo by `trace_name.py`.
 - `slide3.py`: Tuncach monument in Kilkenny, 9.5 s.
 - `slide4.py`: English chroniclers quote, still.
+- `slide5.py`: he fades off the manuscript (`blank_page.py` makes the bare page) and returns as the Tunger, 10 s.
 - `trace.py`: turns a line drawing into strokes (`strokes.json`) that can be drawn on and bent.
 - Needs skia-python, numpy, ffmpeg and libegl1; `trace.py` also needs scipy, scikit-image and pillow.
