@@ -7,7 +7,7 @@ from slide4 import quote_page
 NAME, DUR = 'tung-06b-mythology', 7.5
 TITLE = 'Indonesians expanded on Tunger mythology'
 QUOTE = ['“The Tung (also Tunger) is a', 'little-known forest spirit.', 'Thought to invade the host’s',
-         'body, building a home for', 'himself within. Largely', 'recorded in West Javanese', 'folktales, where he is',
+         'body, *building a home for*', '*himself within*. Largely', 'recorded in West Javanese', 'folktales, where he is',
          'sometimes depicted as a', 'pentungan bat”']
 SOURCE = '— A. G. Cooksworth, Javanese Folklore and Religion'
 

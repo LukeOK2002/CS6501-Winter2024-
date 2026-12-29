@@ -15,6 +15,19 @@ TR_T, TR_Q = -2.4, -1.0
 SOURCE = '— Anglo-Saxon chronicles, 10th century'
 
 
+def quote_line(cv, s, x, y):
+    """One line of the quote; '*words*' sit in a black box, with the words staying on the text's left edge."""
+    for i, part in enumerate(s.split('*')):
+        if not part:
+            continue
+        w = measure(part, F_Q, TR_Q)
+        if i % 2:
+            x += 0 if x == L + PAD else 14
+            cv.drawRect(skia.Rect.MakeLTRB(x - 12, y - 49, x + w + 14, y + 17), paint(INK))
+        draw_text(cv, part, x, y, F_Q, PAPER if i % 2 else INK, 1, TR_Q)
+        x += w + TR_Q + (16 if i % 2 else 0)
+
+
 def quote_page(cv, title, ql, source, src_size=40):
     """Title, boxed italic quote (ready-broken lines) and its source."""
     tl = wrap(title, F_T, W - 2 * L, TR_T)
@@ -28,7 +41,7 @@ def quote_page(cv, title, ql, source, src_size=40):
     cv.drawRect(skia.Rect.MakeLTRB(L, top, W - L, top + bh), paint(INK, stroke=2.5, join='miter'))
     hang = measure('“', F_Q) + TR_Q                   # the opening quote mark hangs outside the text
     for i, ln in enumerate(ql):
-        draw_text(cv, ln, L + PAD - (hang if i == 0 else 0), top + PAD + 40 + i * LH, F_Q, INK, 1, TR_Q)
+        quote_line(cv, ln, L + PAD - (hang if i == 0 else 0), top + PAD + 40 + i * LH)
     draw_text(cv, source, L, top + bh + 72, font('semi', src_size), INK, 1, -.8)
 
 
