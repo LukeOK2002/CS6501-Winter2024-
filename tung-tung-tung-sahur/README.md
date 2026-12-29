@@ -2,6 +2,7 @@
 
 Same visual language as the scutter carousel (`slide.py` and fonts copied from `scutter_reel/`).
 
+- `cover.py`: cover still, monument photo with the title set like the Dior post (Liberation Sans, not Space Grotesk, as asked).
 - `slide1.py`: opening slide, 7 s. `python3 slide1.py` writes `out/`; `STILLS=1,3.5 OUT=/tmp` for previews.
 - `slide2.py`: An Tuncach manuscript, 10 s. The name is traced from the photo by `trace_name.py`.
 - `slide3.py`: Tuncach monument in Kilkenny, 9.5 s.
