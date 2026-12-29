@@ -4,7 +4,7 @@
        5 seconds, down the Atlantic, through the Strait of Magellan and up the Pacific coast
   5.0  landfall: Indonesia turns black
   5.7  "It is thought that..."; the globe gives way to outlines of the Tunger and the pentungan
-  9.9  "The device is traditionally used..."
+  9.9  "The bat is traditionally used..."
   8.2  an arrow runs from the label "Pentungan" to the beater, and is gone before the beater moves
  11.5  the beater knocks the pentungan: tung, tung, tung
 
@@ -25,7 +25,7 @@ F_LAB, F_SMALL = font('semi', 36), font('med', 30)
 
 TEXT0 = [['English sailors first brought'], ['#tungers', 'to Indonesia in 1579']]
 TEXT1 = [['It is thought that the Indonesian'], ['#pentungan', 'derives its name from'], ['the English', '#tunger']]
-TEXT2 = [['The device is traditionally used'], ['for calling people for', '#Sahur', ', a'],
+TEXT2 = [['The bat is traditionally used'], ['for calling people for', '#Sahur', ', a'],
          ['pre-dawn meal eaten during Ramadan']]
 
 
