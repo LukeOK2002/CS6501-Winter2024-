@@ -5,27 +5,18 @@
   5.0  "a supernatural creature which haunted the land at night"
   6.6  night falls down the slide; only the eyes stay lit, and blink
 
-The name is set in Bunchló GC when BUNCHLO points at bungc.otf (or fonts/bungc.otf exists; it may
-not be redistributed, so it is not committed). Without it, Uncial Antiqua stands in.
+The name is the manuscript's own lettering, traced by trace_name.py (name.json).
 
 Run:  python3 slide2.py      STILLS=3,8 OUT=/tmp python3 slide2.py
 """
-import os, math
+import os, json
 import skia
-import slide
 from slide import *                                   # noqa
-
-if not os.path.exists(slide.BUNCHLO):
-    print('Bunchló not found: using the Uncial Antiqua stand-in')
-    slide.BUNCHLO = os.path.join(HERE, 'fonts', 'UncialAntiqua.ttf')
-    GAEL_SIZE = 50
-else:
-    GAEL_SIZE = 62
 
 NAME = 'tung-02-an-tuncach'
 DUR, COVER = 10.0, 6.4
 L, Y0, LH = 84, 140, 70
-F, G = font('med', 52), font('gael', GAEL_SIZE)
+F = font('med', 52)
 TR = -1.4
 T2, T_BOX, T3, T_NIGHT = 2.5, 3.1, 5.0, (6.6, 7.7)
 BLINKS = [8.35, 8.62, 9.5]
@@ -42,6 +33,28 @@ TEXT = [(0, 'The first records of him appear in a', 0), (1, 'medieval manuscript
         (2, ', a', T3), (3, 'supernatural creature which haunted', T3 + .08), (4, 'the land at night', T3 + .16)]
 
 
+LETTERS = json.load(open(os.path.join(HERE, 'name.json')))
+NK = 1.32                                              # lettering size
+NAME_PATH = skia.Path()
+NAME_PATH.setFillType(skia.PathFillType.kEvenOdd)
+for q in LETTERS['paths']:
+    NAME_PATH.addPoly([skia.Point(*v) for v in q], True)
+
+
+def draw_name(cv, x, y, p, a, ink, paper):
+    """'An Tuncach' on a box that wipes in from the left; returns the box width."""
+    w = LETTERS['w'] * NK + 34
+    if p > 0:
+        cv.save()
+        cv.clipRect(skia.Rect.MakeLTRB(x, y - 53, x + w * eout(p), y + 15))
+        cv.drawRect(skia.Rect.MakeLTRB(x, y - 53, x + w, y + 15), paint(ink))
+        cv.translate(x + 17, y + 1 - LETTERS['h'] * NK)
+        cv.scale(NK, NK)
+        cv.drawPath(NAME_PATH, paint(paper, a))
+        cv.restore()
+    return w
+
+
 def draw_words(cv, t, ink, paper):
     x, row = L, 0
     sp = measure(' ', F) + 2 * TR
@@ -51,8 +64,7 @@ def draw_words(cv, t, ink, paper):
         y = Y0 + r * LH
         if s is None:
             p = prog(t, t0, t0 + .35)
-            x += 3 + box_word(cv, 'An Tuncach', x, y, G, reveal=p, text_a=prog(t, t0 + .1, t0 + .3),
-                              padx=16, pad_top=49, pad_bot=18, box=ink, ink=paper)
+            x += 3 + draw_name(cv, x, y, p, prog(t, t0 + .1, t0 + .3), ink, paper)
             continue
         p = 1.0 if t0 == 0 else eout(prog(t, t0, t0 + .5))
         x += draw_text(cv, s, x, y + (1 - p) * 26, F, ink, p, TR) + sp + 3
