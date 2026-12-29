@@ -12,9 +12,14 @@ F_T, F_Q = font('med', 76), font('med', 54, italic=True)
 TR_T, TR_Q = -2.4, -1.0
 
 
-def draw(cv, t=0):
-    tl = wrap(TITLE, F_T, W - 2 * L, TR_T)
-    ql = QUOTE
+SOURCE = '— Anglo-Saxon chronicles, 10th century'
+
+
+def quote_page(cv, title, ql, source, src_size=40):
+    """Title, boxed italic quote (ready-broken lines) and its source."""
+    tl = wrap(title, F_T, W - 2 * L, TR_T)
+    assert all(measure(q, F_Q, TR_Q) <= W - 2 * L - 2 * PAD + 30 for q in ql)
+    assert measure(source, font('semi', src_size), -.8) <= W - 2 * L
     for i, ln in enumerate(tl):
         draw_text(cv, ln, L, 186 + i * 88, F_T, INK, 1, TR_T)
     bottom = 186 + (len(tl) - 1) * 88 + 24
@@ -24,7 +29,11 @@ def draw(cv, t=0):
     hang = measure('“', F_Q) + TR_Q                   # the opening quote mark hangs outside the text
     for i, ln in enumerate(ql):
         draw_text(cv, ln, L + PAD - (hang if i == 0 else 0), top + PAD + 40 + i * LH, F_Q, INK, 1, TR_Q)
-    draw_text(cv, '— Anglo-Saxon chronicles, 10th century', L, top + bh + 72, font('semi', 40), INK, 1, -.8)
+    draw_text(cv, source, L, top + bh + 72, font('semi', src_size), INK, 1, -.8)
+
+
+def draw(cv, t=0):
+    quote_page(cv, TITLE, QUOTE, SOURCE)
 
 
 if __name__ == '__main__':
