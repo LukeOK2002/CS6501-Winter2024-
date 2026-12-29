@@ -1,7 +1,7 @@
 """Slide 6: Drake's voyage to Indonesia, then Tunger beside pentungan. 1080x1440, same look.
 
-  0.0  title over a globe; the ship follows Drake's real course of 1577-79. America is left off,
-       so the course bends round a coast that is not there
+  0.0  title over a globe; the ship follows Drake's real course of 1577-79, down the Atlantic,
+       through the Strait of Magellan and up the Pacific coast
   3.9  landfall: Indonesia turns black
   4.9  second text
   5.0  the globe gives way to the outlines of the Tunger and the pentungan
@@ -70,8 +70,8 @@ GRID = [unit([(lo, la) for la in range(-80, 81, 4)]) for lo in range(-180, 180, 
 
 # Plymouth, Mogador, Cape Verde, Brazil, the Plate, Magellan, Valparaiso, Callao, Guatulco,
 # New Albion, Palau, Ternate (longitudes run on westwards past -180)
-STOPS = np.array([(-4.2, 50.2), (-9, 44.5), (-11.5, 31.5), (-24, 15.5), (-32, -4), (-38, -14), (-53, -36),
-                  (-67, -50), (-74, -54), (-77, -46), (-73, -33), (-78, -12), (-83, 3), (-97, 15), (-113, 24),
+STOPS = np.array([(-4.2, 50.2), (-9, 44.5), (-11.5, 31.5), (-24, 15.5), (-32, -4), (-33.3, -9), (-37.5, -15), (-41, -24), (-53, -37),
+                  (-67, -50), (-74, -54), (-77, -46), (-73, -33), (-78.5, -12), (-82.7, -5), (-82, 2), (-86, 8.5), (-97, 14.6), (-107, 18.5), (-115, 26), (-123, 34),
                   (-125, 38), (-150, 28), (-190, 13), (-225.5, 7.5), (-232.7, .9)], float)
 
 
