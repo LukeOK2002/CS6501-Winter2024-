@@ -1,6 +1,6 @@
 """Slide 5: An Tuncach disappears and comes back as the Tunger. 1080x1440, same look as slides 1-4.
 
-  0.0  "After that, An Tuncach disappears from the historical record," over the manuscript page
+  0.0  "After that, an Tuncach disappears from the historical record," over the manuscript page
   1.4  his ink fades off the parchment
   3.8  "reappearing centuries later as a [Tunger]": the museum photo and its caption take over
   6.0  "a good luck charm carried by English sailors"
@@ -10,14 +10,14 @@ Run:  python3 slide5.py      STILLS=2,7 OUT=/tmp python3 slide5.py
 import os
 import skia
 from slide import *                                   # noqa
-from slide2 import draw_name, F, TR, L, SAMP
+from slide2 import F, TR, L, SAMP
 
 NAME = 'tung-05-tunger'
 DUR, COVER = 10.0, 9.0
 Y0, LH = 140, 66
 T_GONE, T2, T_BOX, T3 = (1.4, 2.9), 3.8, 4.4, 6.0
-NAME_BOX, TUNGER = object(), object()
-TEXT = [(0, 'After that,', 0), (0, NAME_BOX, 0), (0, 'disappears', 0), (1, 'from the historical record,', 0),
+TUNGER = object()
+TEXT = [(0, 'After that, an Tuncach disappears', 0), (1, 'from the historical record,', 0),
         (2, 'reappearing centuries later as a', T2), (3, TUNGER, T_BOX), (3, ', a good luck charm carried', T3),
         (4, 'by English sailors', T3 + .08)]
 CAPTION = ['Tunger, courtesy of the British Museum,', '16th century']
@@ -36,9 +36,7 @@ def draw(cv, t):
         if r != row:
             x, row = L, r
         y = Y0 + r * LH
-        if s is NAME_BOX:
-            x += 3 + draw_name(cv, x, y, 1, 1, INK, PAPER) + sp - 5
-        elif s is TUNGER:
+        if s is TUNGER:
             x += 3 + box_word(cv, 'Tunger', x, y, F, reveal=prog(t, t0, t0 + .35), text_a=prog(t, t0 + .1, t0 + .3),
                               padx=16, pad_top=49, pad_bot=17, track=TR)
         else:

@@ -10,13 +10,13 @@ Run:  python3 slide3.py      STILLS=3,7 OUT=/tmp python3 slide3.py
 import os
 import skia
 from slide import *                                   # noqa
-from slide2 import draw_name, F, TR, L, Y0, LH, SAMP
+from slide2 import F, TR, L, Y0, LH, SAMP
 
 NAME = 'tung-03-monument'
 DUR, COVER = 9.5, 5.2
 F_IT = font('med', 34, italic=True)
 T2, T3, T_LINE, T_FADE = 2.2, 4.2, 5.3, (8.6, 9.2)
-TEXT = [(0, 'It is thought that', 0), (0, None, 0),
+TEXT = [(0, 'It is thought that an Tuncach', 0),
         (1, 'was both venerated and feared,', T2), (1, 'with', T3),
         (2, 'stone carvings honouring him in', T3 + .08), (3, 'prominent sites', T3 + .16)]
 
@@ -67,9 +67,6 @@ def draw(cv, t):
         if r != row:
             x, row = L, r
         y = Y0 + r * LH
-        if s is None:
-            x += 3 + draw_name(cv, x, y, 1, 1, INK, PAPER)
-            continue
         p = 1.0 if t0 == 0 else eout(prog(t, t0, t0 + .5))
         x += draw_text(cv, s, x, y + (1 - p) * 26, F, INK, p, TR) + sp
     p = eout(prog(t, 0, .7))
