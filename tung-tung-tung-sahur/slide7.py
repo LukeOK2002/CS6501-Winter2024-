@@ -1,31 +1,60 @@
 """Slide 7: Noxa creates Tung Tung Tung Sahur. 1080x1440, same look as slides 1-6.
 
-  0.0  opening words, with the tunger and kentongan standing as slide 6 left them
-  1.6  they step aside and the log man from slide 1 draws himself between them; his name is boxed
-  3.6  ", an AI-generated character"
-  5.2  "drawing inspiration from the tunger and kentongan": both get a label and an arrow to him
-  7.6  he knocks the bat three times
+  0.0  opening words over an empty DALL·E prompt screen
+  0.7  the prompt types itself in; Generate is pressed at 3.2
+  3.4  the image forms out of noise, step by step
+  6.2  his name is boxed, then the rest of the sentence
 
 Run:  python3 slide7.py      STILLS=2,9 OUT=/tmp python3 slide7.py
 """
 import os
+import numpy as np
 import skia
+from PIL import Image, ImageFilter
 from slide import *                                   # noqa
-import slide1 as man
 from slide2 import F, TR, L
-from slide6 import TUNGER, KENT, SLIT, pen, F_LAB, SP
 
 NAME = 'tung-07-noxa'
-DUR, COVER = 10.5, 7.2
-Y0, LH = 140, 66
-T_MOVE, T_AI, T_FROM = 1.6, 3.6, 5.2
-START = T_MOVE + .25                                   # the man's own clock starts here
-man.KNOCKS = [k - START for k in (7.6, 8.05, 8.5)]
+DUR, COVER = 12.0, 11.5
+Y0, LH = 136, 64
+SP = measure(' ', F) + 2 * TR + 3
+T_TYPE, T_CLICK, T_GEN, T_NAME, T_AI, T_FROM = (.7, 2.9), 3.2, (3.4, 6.4), 6.2, 6.8, 7.8
+PROMPT = 'draw a pentungan sahur with a face and legs'
 TEXT = [(0, 'On February 28 2025, Indonesian', 0), (1, 'TikToker Noxa created', 0),
-        (2, '#Tung Tung Tung Sahur', T_MOVE), (2, ', an', T_AI), (3, 'AI-generated character', T_AI + .08),
+        (2, '#Tung Tung Tung Sahur', T_NAME), (2, ', an', T_AI), (3, 'AI-generated character', T_AI + .08),
         (4, 'drawing inspiration from the', T_FROM), (4, '_tunger', T_FROM),
-        (5, 'and', T_FROM + .1), (5, '_kentongan', T_FROM + .1)]
-MK, MX, MY = .80, 240, 512
+        (5, 'and', T_FROM + .1), (5, '_pentungan', T_FROM + .1)]
+F_UI, F_HEAD, F_BTN = font('med', 29), font('semi', 36), font('semi', 27)
+
+FIELD = skia.Rect.MakeLTRB(L, 562, W - L, 634)
+BTN = skia.Rect.MakeLTRB(W - L - 168, 570, W - L - 8, 626)
+SZ = 752
+IX, IY = (W - SZ) // 2, 652
+
+FULL = Image.open(os.path.join(HERE, 'noxa.jpeg')).convert('RGB').resize((SZ, SZ), Image.LANCZOS)
+STEPS = 16
+_rng = np.random.default_rng(3)
+
+
+def _step(k):
+    """The picture after k of STEPS denoising steps: coarse shapes first, detail last."""
+    q = k / STEPS
+    if k >= STEPS:
+        a = np.asarray(FULL, float)
+    else:
+        a = np.asarray(FULL.filter(ImageFilter.GaussianBlur(70 * (1 - q) ** 2.2 + .5)), float)
+        g = 0.0
+        for cell, amp in ((16, .5), (4, .8)):          # coarse and fine noise
+            n = SZ // cell
+            g = g + amp * np.repeat(np.repeat(_rng.normal(0, 1, (n, n, 3)), cell, 0), cell, 1)
+        m = q ** .8
+        a = (128 + (a - 128) * m) + g * 78 * (1 - q) ** 1.5
+    out = np.full((SZ, SZ, 4), 255, np.uint8)
+    out[..., :3] = np.clip(a, 0, 255)
+    return skia.Image.fromarray(out, colorType=skia.kRGBA_8888_ColorType)
+
+
+FRAMES = [_step(k) for k in range(STEPS + 1)]
 
 
 def draw_text_block(cv, t):
@@ -47,57 +76,49 @@ def draw_text_block(cv, t):
         x += w + SP
 
 
-def place(cv, u, big, small, fn):
-    cx, top, s = (lerp(a, b, u) for a, b in zip(big, small))
+def draw_screen(cv, t):
+    draw_text(cv, 'DALL·E', L, 545, F_HEAD, INK, 1, -.5)
+    if T_GEN[0] <= t < T_GEN[1]:
+        draw_text(cv, 'Generating' + '.' * (1 + int((t - T_GEN[0]) * 3) % 3), W - L - 172, 545, F_UI, GREY, 1, -.4)
+    # the prompt field
+    cv.drawRoundRect(FIELD, 14, 14, paint(INK, stroke=3))
+    n = int(round(len(PROMPT) * prog(t, *T_TYPE)))
+    x, y = L + 24, 608
+    if n == 0:
+        draw_text(cv, 'Describe an image', x + 6, y, F_UI, '#A8A8A8', 1, -.5)
+    w = draw_text(cv, PROMPT[:n], x, y, F_UI, INK, 1, -.5) if n else 0
+    typing = T_TYPE[0] <= t <= T_TYPE[1]
+    if t < T_CLICK and (typing or int(t * 2.4) % 2 == 0):
+        line(cv, x + w + 3, 583, x + w + 3, 614, 2.6, INK, cap='butt')
+    # Generate: outlined until there is a prompt, pressed at T_CLICK
+    k = 1 - .07 * max(0, 1 - abs(t - T_CLICK) / .12)
     cv.save()
-    cv.translate(cx, top)
-    cv.scale(s, s)
-    fn(cv)
+    cv.translate(BTN.centerX(), BTN.centerY()); cv.scale(k, k); cv.translate(-BTN.centerX(), -BTN.centerY())
+    cv.drawRoundRect(BTN, 10, 10, paint(INK if n else '#BDBDBD'))
+    draw_text(cv, 'Generate', BTN.centerX(), 607, F_BTN, PAPER, 1, -.4, anchor='c')
     cv.restore()
-
-
-def tunger(cv):
-    cv.translate(-419, -112)
-    pen(cv, TUNGER, 99, 0, 1)
-
-
-def kentongan(cv):
-    cv.translate(0, 88)
-    pen(cv, KENT, 99, 0, 1)
-    cv.drawPath(SLIT, paint(INK))
-
-
-def arrow(cv, x0, x1, y, p):
-    if p <= 0:
-        return
-    x = lerp(x0, x1, eout(p))
-    d = 1 if x1 > x0 else -1
-    cv.drawLine(x0, y, x, y, paint(INK, stroke=5))
-    h = skia.Path()
-    h.moveTo(x - d * 15, y - 14); h.lineTo(x, y); h.lineTo(x - d * 15, y + 14)
-    cv.drawPath(h, paint(INK, min(1, p * 3), stroke=5))
+    # the picture
+    box = skia.Rect.MakeXYWH(IX, IY, SZ, SZ)
+    rr = skia.RRect.MakeRectXY(box, 14, 14)
+    cv.save()
+    cv.clipRRect(rr, True)
+    if t < T_GEN[0]:
+        cv.drawRect(box, paint('#F1F1F1'))
+    else:
+        f = STEPS * prog(t, *T_GEN)
+        i = int(f)
+        cv.drawImage(FRAMES[i], IX, IY)
+        if i < STEPS:                                   # short dissolve into the next step
+            a = ease(prog(f - i, .45, 1))
+            cv.drawImage(FRAMES[i + 1], IX, IY, skia.SamplingOptions(), skia.Paint(Alphaf=a))
+    cv.restore()
+    if t < T_GEN[0] + .3:
+        cv.drawRRect(rr, paint(INK, 1 - prog(t, T_GEN[0], T_GEN[0] + .3), stroke=3))
 
 
 def draw(cv, t):
     draw_text_block(cv, t)
-    u = eio(prog(t, T_MOVE, T_MOVE + .8))
-    place(cv, u, (300, 442, 1.03), (160, 690, .6), tunger)
-    place(cv, u, (720, 442, 1.07), (898, 690, .6), kentongan)
-    m = t - START
-    cv.save()
-    cv.translate(MX, MY)
-    cv.scale(MK, MK)
-    man.draw_figure(cv, m)
-    man.draw_shamrock(cv, m)
-    man.draw_impact(cv, m)
-    cv.restore()
-    for cx, s, d in ((160, 'Tunger', .5), (892, 'Kentongan', .7)):
-        a = T_FROM + d
-        w = measure(s, F_LAB, -.5) + 28
-        box_word(cv, s, cx - w / 2, 1222, F_LAB, reveal=prog(t, a, a + .35), text_a=prog(t, a + .1, a + .3),
-                 padx=14, pad_top=37, pad_bot=14, track=-.5)
-    arrow(cv, 222, 292, 860, prog(t, T_FROM + .9, T_FROM + 1.3))
-    arrow(cv, 840, 784, 860, prog(t, T_FROM + 1.1, T_FROM + 1.5))
+    draw_screen(cv, t)
 
 
 if __name__ == '__main__':

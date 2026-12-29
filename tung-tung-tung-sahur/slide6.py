@@ -1,11 +1,12 @@
-"""Slide 6: Drake's voyage to Indonesia, then Tunger beside kentongan. 1080x1440, same look.
+"""Slide 6: Drake's voyage to Indonesia, then Tunger beside pentungan. 1080x1440, same look.
 
   0.0  "English sailors first brought tungers to Indonesia in 1579": the ship follows Drake's course for
        5 seconds, down the Atlantic, through the Strait of Magellan and up the Pacific coast
   5.0  landfall: Indonesia turns black
-  5.7  "It is thought that..."; the globe gives way to outlines of the Tunger and the kentongan
+  5.7  "It is thought that..."; the globe gives way to outlines of the Tunger and the pentungan
   9.9  "The device is traditionally used..."
- 11.5  the beater knocks the kentongan: tung, tung, tung
+  8.2  an arrow runs from the label "Pentungan" to the beater, and is gone before the beater moves
+ 11.5  the beater knocks the pentungan: tung, tung, tung
 
 Run:  python3 slide6.py      STILLS=2,9 OUT=/tmp python3 slide6.py
 """
@@ -16,14 +17,14 @@ from slide import *                                   # noqa
 from slide2 import F, TR, L
 
 NAME = 'tung-06-voyage'
-DUR, COVER = 14.5, 11.3
+DUR, COVER = 14.5, 11.28
 Y0, LH = 140, 70
 T_SAIL, T_TEXT, T_SWAP = (0, 5.0), (5.7, 9.9), (5.8, 6.35)
 SP = measure(' ', F) + 2 * TR + 3
 F_LAB, F_SMALL = font('semi', 36), font('med', 30)
 
 TEXT0 = [['English sailors first brought'], ['#tungers', 'to Indonesia in 1579']]
-TEXT1 = [['It is thought that the Indonesian'], ['#kentongan', 'derives its name from'], ['the English', '#tunger']]
+TEXT1 = [['It is thought that the Indonesian'], ['#pentungan', 'derives its name from'], ['the English', '#tunger']]
 TEXT2 = [['The device is traditionally used'], ['for calling people for', '#Sahur', ', a'],
          ['pre-dawn meal eaten during Ramadan']]
 
@@ -287,7 +288,7 @@ TUNGER = [
     [(448, 590), (446, 620), (449, 648)], [(391, 640), (394, 690), (392, 735)], [(408, 620), (412, 680), (408, 740)],
     [(438, 712), (440, 730), (437, 748)]) + knot(444, 335, 8, 26) + knot(403, 575, 8, 28)
 
-# the kentongan: a hollowed log with a long slit, hung on a cord; origin at its top centre
+# the pentungan: a hollowed log with a long slit, hung on a cord; origin at its top centre
 _body = skia.Path()
 _body.moveTo(-58, 4)
 _body.cubicTo(-63, 110, -56, 210, -60, 330)
@@ -319,6 +320,7 @@ _bat.cubicTo(10, 388, -10, 388, -10, 372)
 _bat.close()
 BEATER = [(_bat, BOLD)] + grain([(-8, 22), (-10, 90), (-6, 160)], [(3, 40), (5, 110), (2, 190)], [(11, 24), (12, 70), (9, 120)],
                                 [(-2, 210), (0, 270), (-2, 340)])
+T_ARROW = (8.2, 10.8)                                  # drawn from, wiped away from
 KNOCKS = [11.5, 11.9, 12.3]
 
 
@@ -391,17 +393,41 @@ def draw_objects(cv, t):
                 c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
                 r0, r1 = 24 + 34 * e, 40 + 56 * e
                 cv.drawLine(812 + c * r0, 690 + q * r0, 812 + c * r1, 690 + q * r1, paint(INK, stroke=6 * (1 - p) + .6))
-    for cx, name, sub, d in ((300, 'Tunger', 'England', .9), (720, 'Kentongan', 'Indonesia', 1.5)):
+    for cx, name, sub, d in ((300, 'Tunger', 'England', .9), (720, 'Pentungan', 'Indonesia', 1.5)):
         w = measure(name, F_LAB, -.5) + 32
         box_word(cv, name, cx - w / 2, 1330, F_LAB, reveal=prog(t, t0 + d, t0 + d + .35),
                  text_a=prog(t, t0 + d + .1, t0 + d + .3), padx=16, pad_top=37, pad_bot=14, track=-.5)
         draw_text(cv, sub, cx, 1384, F_SMALL, INK, prog(t, t0 + d + .3, t0 + d + .6), -.4, anchor='c')
 
 
+def draw_arrow(cv, t):
+    """From the label up to the beater's handle; it leaves the way it came."""
+    p, q = eio(prog(t, T_ARROW[0], T_ARROW[0] + .6)), eio(prog(t, T_ARROW[1], T_ARROW[1] + .4))
+    if p <= 0 or q >= 1:
+        return
+    c = skia.Path()
+    c.moveTo(842, 1319)
+    c.cubicTo(905, 1319, 935, 1240, 893, 1118)
+    m = skia.PathMeasure(c, False)
+    n = m.getLength()
+    seg = skia.Path()
+    m.getSegment(n * q, n * p, seg, True)
+    cv.drawPath(seg, paint(INK, stroke=5))
+    pos, tan = m.getPosTan(n * p)
+    cv.save()
+    cv.translate(pos.x(), pos.y())
+    cv.rotate(math.degrees(math.atan2(tan.y(), tan.x())))
+    h = skia.Path()
+    h.moveTo(-17, -15); h.lineTo(0, 0); h.lineTo(-17, 15)
+    cv.drawPath(h, paint(INK, min(1, p * 4) * (1 - ease(prog(q, .8, 1))), stroke=5))
+    cv.restore()
+
+
 def draw(cv, t):
     draw_words(cv, t)
     draw_globe(cv, t)
     draw_objects(cv, t)
+    draw_arrow(cv, t)
 
 
 if __name__ == '__main__':
