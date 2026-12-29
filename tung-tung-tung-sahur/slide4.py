@@ -24,7 +24,7 @@ def draw(cv, t=0):
     hang = measure('“', F_Q) + TR_Q                   # the opening quote mark hangs outside the text
     for i, ln in enumerate(ql):
         draw_text(cv, ln, L + PAD - (hang if i == 0 else 0), top + PAD + 40 + i * LH, F_Q, INK, 1, TR_Q)
-    draw_text(cv, '— Anglo-Saxon chronicles', L, top + bh + 72, font('semi', 40), INK, 1, -.8)
+    draw_text(cv, '— Anglo-Saxon chronicles, 10th century', L, top + bh + 72, font('semi', 40), INK, 1, -.8)
 
 
 if __name__ == '__main__':
