@@ -1,0 +1,31 @@
+"""Slide 4: the English chroniclers' quote. Static 1080x1440, laid out like the scutter carousel's
+quote slide (scutter_reel/quote_slide.py). Run: python3 slide4.py"""
+import os
+from slide import *                                   # noqa
+
+L, PAD, LH = 84, 60, 74
+TITLE = 'Further details are provided by English chroniclers of the time'
+QUOTE = ['“Iras-folk fear the tuncach,', 'a wilde beast that roams', 'the ground; he who hears',
+         'his rattle-din shall surely', 'die. They say he has a', 'timber-body, hound-legs,',
+         'and wildcat’s eyen”']
+F_T, F_Q = font('med', 76), font('med', 54, italic=True)
+TR_T, TR_Q = -2.4, -1.0
+
+
+def draw(cv, t=0):
+    tl = wrap(TITLE, F_T, W - 2 * L, TR_T)
+    ql = QUOTE
+    for i, ln in enumerate(tl):
+        draw_text(cv, ln, L, 186 + i * 88, F_T, INK, 1, TR_T)
+    bottom = 186 + (len(tl) - 1) * 88 + 24
+    bh = PAD * 2 + (len(ql) - 1) * LH + 54 * .95
+    top = bottom + (H - 80 - bottom - bh) * .42
+    cv.drawRect(skia.Rect.MakeLTRB(L, top, W - L, top + bh), paint(INK, stroke=2.5, join='miter'))
+    hang = measure('“', F_Q) + TR_Q                   # the opening quote mark hangs outside the text
+    for i, ln in enumerate(ql):
+        draw_text(cv, ln, L + PAD - (hang if i == 0 else 0), top + PAD + 40 + i * LH, F_Q, INK, 1, TR_Q)
+
+
+if __name__ == '__main__':
+    out = os.environ.get('OUT', os.path.join(HERE, 'out'))
+    os.replace(render('q', 1, draw, out_dir=out, stills='0')[0], os.path.join(out, 'tung-04-chroniclers.png'))
