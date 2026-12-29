@@ -10,7 +10,8 @@ Same visual language as the scutter carousel (`slide.py` and fonts copied from `
 - `slide4.py`: English chroniclers quote, still.
 - `slide5.py`: he fades off the manuscript (`blank_page.py` makes the bare page) and returns as the Tunger, 8 s.
 - `slide6.py`: Drake's voyage on a globe (`globe.json` from `build_globe.py`, Natural Earth), then Tunger beside pentungan, 14.5 s.
-- `slide6b.py`: Javanese folklore quote in the slide 4 layout for 7.5 s, then luke's clip (`parasite.mov`) with a progress line, 73 s with sound.
+- `slide6b.py`: Javanese folklore quote, still, in the slide 4 layout.
+- `slide6c.py`: luke's clip (`parasite.mov`) with typed text, a progress line and sound, 65.6 s.
 - `slide7.py`: Noxa types the prompt into DALL·E and `noxa.jpeg` (his original image) is generated, 10 s.
 - `slide8.py`: spice bag t-shirt, still.
 - `trace.py`: turns a line drawing into strokes (`strokes.json`) that can be drawn on and bent.
