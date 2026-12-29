@@ -3,8 +3,8 @@
   0.0  title over a globe; the ship follows Drake's real course of 1577-79. America is left off,
        so the course bends round a coast that is not there
   3.9  landfall: Indonesia turns black
-  4.2  second text
-  5.3  the globe gives way to the outlines of the Tunger and the pentungan
+  4.9  second text
+  5.0  the globe gives way to the outlines of the Tunger and the pentungan
   8.8  the beater knocks the pentungan: tung, tung, tung
 
 Run:  python3 slide6.py      STILLS=2,9 OUT=/tmp python3 slide6.py
@@ -17,31 +17,41 @@ from slide2 import F, TR, L
 
 NAME = 'tung-06-voyage'
 DUR, COVER = 11.5, 8.4
-Y0, LH = 140, 66
-T_SAIL, T_TEXT, T_SWAP = (.25, 3.85), 4.2, (5.2, 5.75)
+Y0, LH = 140, 70
+T_SAIL, T_TEXT, T_SWAP = (.25, 3.85), 4.9, (5.0, 5.55)
 SP = measure(' ', F) + 2 * TR + 3
 F_LAB, F_SMALL = font('semi', 36), font('med', 30)
 
-TEXT1 = ['English trading expeditions to', 'Indonesia are what laid the', 'foundations of the figure’s', 'modern iteration']
-TEXT2 = [['Indonesians came to learn of the'], ['English sailors’', '#Tunger', ', with many'],
-         ['drawing comparisons to the'], ['Indonesian', '#pentungan']]
+TEXT1 = [['It is thought that the Indonesian'], ['#pentungan', 'derives its name from'], ['the English', '#tunger']]
+TEXT2 = [['The device is traditionally used'], ['for calling people for', '#Sahur', ', a'],
+         ['pre-dawn meal eaten during Ramadan']]
+
+
+def draw_rows(cv, rows, t, t0, out=0.0):
+    """Lines of text ('#word' sits in a black box); they rise in from t0, or are simply there if t0 is None."""
+    for r, row in enumerate(rows):
+        p = 1.0 if t0 is None else eout(prog(t, t0 + r * .09, t0 + .55 + r * .09))
+        x, y = L, Y0 + r * LH - 16 * out
+        for s in row:
+            if s[0] == '#':
+                rv, ta = 1.0, 1.0
+                if t0 is not None:
+                    b = t0 + .5 + r * .12
+                    rv, ta = prog(t, b, b + .35), prog(t, b + .1, b + .3)
+                gap = 0 if row[-1][0] == ',' else SP - 4
+                x += box_word(cv, s[1:], x, y, F, reveal=rv, text_a=ta, padx=14, pad_top=46, pad_bot=15, track=TR) + gap
+                x += 1 if not gap else 0
+            else:
+                x += draw_text(cv, s, x, y + (1 - p) * 26, F, INK, p, TR) + SP
 
 
 def draw_words(cv, t):
     out = ease(prog(t, T_TEXT, T_TEXT + .25))
     if out < 1:
-        for i, s in enumerate(TEXT1):
-            draw_text(cv, s, L, Y0 + i * LH - 16 * out, F, INK, 1 - out, TR)
-    for r, row in enumerate(TEXT2):
-        p = eout(prog(t, T_TEXT + .2 + r * .09, T_TEXT + .75 + r * .09))
-        x, y = L, Y0 + r * LH
-        for s in row:
-            if s[0] == '#':
-                b = T_TEXT + .7 + r * .12
-                x += 1 + box_word(cv, s[1:], x, y, F, reveal=prog(t, b, b + .35), text_a=prog(t, b + .1, b + .3),
-                                  padx=14, pad_top=48, pad_bot=17, track=TR)
-            else:
-                x += draw_text(cv, s, x, y + (1 - p) * 26, F, INK, p, TR) + SP
+        cv.saveLayerAlpha(None, int(255 * (1 - out)))
+        draw_rows(cv, TEXT1, t, None, out)
+        cv.restore()
+    draw_rows(cv, TEXT2, t, T_TEXT + .2)
 
 
 # ------------------------------------------------------------ globe
